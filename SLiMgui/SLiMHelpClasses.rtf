@@ -2603,8 +2603,7 @@ With
 \f4\fs20 , or (for null haplosomes) 
 \f3\fs18 ~
 \f4\fs20 , rather than the state of a pair of haplosomes being represented as a single call in a way that can sometimes be ambiguous, as discussed above.  However, the resulting output might confuse some VCF parsers that expect diploid calls for individuals, and it will not be as obvious which calls in the output belong to a given diploid individual.\
-\pard\pardeftab720\li547\ri720\sb60\sa60\partightenfactor0
-\cf2 See 
+See 
 \f3\fs18 outputHaplosomesToMS()
 \f4\fs20  and 
 \f3\fs18 outputHaplosomes()
@@ -2705,8 +2704,7 @@ SLiM\'92s VCF parsing is quite primitive.  The header is parsed only inasmuch as
 \f4\fs20  class supports that functionality (because it can work at the level of individuals, rather than haplosomes, making it possible to match calls to the corresponding haplosomes in a reasonable way).  Alternatively, you can call 
 \f3\fs18 readHaplosomesFromVCF()
 \f4\fs20  multiple times to read data for different chromosomes one by one.\
-\pard\pardeftab720\li547\ri720\sb60\sa60\partightenfactor0
-\cf2 The 
+The 
 \f3\fs18 ID
 \f4\fs20 , 
 \f3\fs18 QUAL
@@ -2840,8 +2838,7 @@ A call of
 \f4\fs20  are non-standard; the VCF standard does not seem to say anything about how sex chromosomes should be represented (or anything about other types of chromosomes that might be absent from some individuals), so the usage of 
 \f3\fs18 ~
 \f4\fs20  was invented for SLiM.  This is an area where standardization seems to be needed.\
-\pard\pardeftab720\li547\ri720\sb60\sa60\partightenfactor0
-\cf2 Note that phenotypes and fitness values are not calculated as a side effect of this call (because the simulation will often need to evaluate interactions or modify other state prior to doing so).  It is therefore a good idea to read state in a 
+Note that phenotypes and fitness values are not calculated as a side effect of this call (because the simulation will often need to evaluate interactions or modify other state prior to doing so).  It is therefore a good idea to read state in a 
 \f3\fs18 late()
 \f4\fs20  event in WF models, or in an 
 \f3\fs18 early()
@@ -4477,8 +4474,7 @@ Beginning in SLiM 6.0,
 \f4\fs20  (where 
 \f3\fs18 inds
 \f4\fs20  is the vector of target individuals).\
-\pard\pardeftab397\li547\ri720\sb60\sa60\partightenfactor0
-\cf2 Output is generally done in a 
+Output is generally done in a 
 \f3\fs18 late()
 \f4\fs20  event, so that the output reflects the state of the simulation at the end of a tick.  However, if the output will be read in by 
 \f3\fs18 readIndividualsFromVCF()
@@ -4567,8 +4563,7 @@ As in
 The 
 \f3\fs18 readHaplosomesFromVCF()
 \f4\fs20  method\'92s documentation provides many important details on how SLiM treats various VCF fields during input; those details will not be repeated here, for brevity.\
-\pard\pardeftab397\li547\ri720\sb60\sa60\partightenfactor0
-\cf2 Note that phenotypes and fitness values are not calculated as a side effect of this call (because the simulation will often need to evaluate interactions or modify other state prior to doing so).  It is therefore a good idea to read state in a 
+Note that phenotypes and fitness values are not calculated as a side effect of this call (because the simulation will often need to evaluate interactions or modify other state prior to doing so).  It is therefore a good idea to read state in a 
 \f3\fs18 late()
 \f4\fs20  event in WF models, or in an 
 \f3\fs18 early()
@@ -11278,6 +11273,8 @@ Beginning with SLiM 5.0, the
 \f4\fs20 , 
 \f3\fs18 Substitution
 \f4\fs20 , and beginning in SLiM 6.0, 
+\f3\fs18 Trait
+\f4\fs20  and 
 \f3\fs18 Species
 \f4\fs20 ) will be written.  For individuals, the 
 \f3\fs18 tag
@@ -11315,8 +11312,7 @@ Beginning with SLiM 5.0, the
 \f4\fs20 , but only if the output is in binary format (
 \f3\fs18 binary=T
 \f4\fs20 ).\
-\pard\pardeftab543\li547\ri720\sb60\sa60\partightenfactor0
-\cf2 Output is generally done in a 
+Output is generally done in a 
 \f3\fs18 late()
 \f4\fs20  event, so that the output reflects the state of the simulation at the end of a tick.  However, if the output will be read in by 
 \f3\fs18 readFromPopulationFile()
@@ -11392,22 +11388,19 @@ Beginning with SLiM 5.0, the
 \f4\fs20 , etc.) will be defined to refer to the new 
 \f3\fs18 Subpopulation
 \f4\fs20  objects loaded from the file.\
-\pard\pardeftab543\li547\ri720\sb60\sa60\partightenfactor0
-\cf2 Note that phenotypes and fitness values are not calculated as a side effect of this call (because the simulation will often need to evaluate interactions or modify other state prior to doing so).  It is therefore a good idea to read state in a 
+Note that phenotypes and fitness values are not calculated as a side effect of this call (because the simulation will often need to evaluate interactions or modify other state prior to doing so).  It is therefore a good idea to read state in a 
 \f3\fs18 late()
 \f4\fs20  event in WF models, or in an 
 \f3\fs18 early()
 \f4\fs20  event in nonWF models, so that fitness values can be automatically recalculated by SLiM at the usual time in the tick cycle without the need to force their recalculation.  It is also a good idea to write out the state from the same tick cycle stage that it is read into, so that writing and reading happen at corresponding points in time.\
-\pard\pardeftab543\li547\ri720\sb60\sa60\partightenfactor0
-\cf2 This method changes the tick and cycle counters to the tick and cycle read from the file.  If you do not want these counters to be changed, you can change them back after reading, by setting 
+This method changes the tick and cycle counters to the tick and cycle read from the file.  If you do not want these counters to be changed, you can change them back after reading, by setting 
 \f3\fs18 community.tick
 \f4\fs20  and 
 \f3\fs18 sim.cycle
 \f4\fs20  to whatever values you wish.  Note that restoring a saved past state and running forward again will not yield the same simulation results, because the random number generator\'92s state will not be the same; if you wish to ensure reproducibility from a given time point, 
 \f3\fs18 setSeed()
 \f4\fs20  can be used to establish a new seed value.\
-\pard\pardeftab543\li547\ri720\sb60\sa60\partightenfactor0
-\cf2 Any changes made to the structure of the species (mutation types, genomic element types, traits, etc.) will not be wiped and re-established by 
+Any changes made to the structure of the species (mutation types, genomic element types, traits, etc.) will not be wiped and re-established by 
 \f3\fs18 readFromPopulationFile()
 \f4\fs20 ; this method loads only the population\'92s state, not the species configuration, so care should be taken to ensure that the species structure meshes coherently with the loaded data.  The species configuration state is not checked for such coherence with the saved state, and mismatches will likely result in incorrect behavior or even a crash.  Indeed, state such as the selfing and cloning rates of subpopulations, and values set onto objects with 
 \f3\fs18 setValue()
@@ -11420,8 +11413,7 @@ Beginning with SLiM 5.0, the
 \f4\fs20  only optionally, such as the 
 \f3\fs18 tag
 \f4\fs20  values of individuals; if a given option is enabled and the corresponding information is saved, then that information will be restored, otherwise it will not be.\
-\pard\pardeftab543\li547\ri720\sb60\sa60\partightenfactor0
-\cf2 As of SLiM 2.3, this method will read and restore the spatial positions of individuals if that information is present in the output file and the species has enabled continuous space.  If spatial positions are present in the output file but the species has not enabled continuous space (or the number of spatial dimensions does not match), an error will result.  If the species has enabled continuous space but spatial positions are not present in the output file, the spatial positions of the individuals read will be undefined, but an error is not raised.\
+As of SLiM 2.3, this method will read and restore the spatial positions of individuals if that information is present in the output file and the species has enabled continuous space.  If spatial positions are present in the output file but the species has not enabled continuous space (or the number of spatial dimensions does not match), an error will result.  If the species has enabled continuous space but spatial positions are not present in the output file, the spatial positions of the individuals read will be undefined, but an error is not raised.\
 \expnd0\expndtw0\kerning0
 As of SLiM 3.0, this method will read and restore the ages of individuals if that information is present in the output file and the simulation is based upon the nonWF model.  If ages are present but the simulation uses a WF model, an error will result; the WF model does not use age information.  If ages are not present but the simulation uses a nonWF model, an error will also result; the nonWF model requires age information.\
 As of SLiM 3.3, this method will restore the nucleotides of nucleotide-based mutations, and will restore the ancestral nucleotide sequence, if that information is present in the output file.  Loading an output file that contains nucleotide information in a non-nucleotide-based model, and 
@@ -11434,8 +11426,7 @@ As of SLiM 3.3, this method will restore the nucleotides of nucleotide-based mut
 \f4\i0  if SLiM\'92s pedigree tracking has been enabled with 
 \f3\fs18 initializeSLiMOptions(keepPedigrees=T)
 \f4\fs20 .\
-\pard\pardeftab543\li547\ri720\sb60\sa60\partightenfactor0
-\cf2 As of SLiM 5.0, this method will read and restore tag values for objects of supported classes (
+As of SLiM 5.0, this method will read and restore tag values for objects of supported classes (
 \f3\fs18 Chromosome
 \f4\fs20 , 
 \f3\fs18 Subpopulation
@@ -11448,6 +11439,8 @@ As of SLiM 3.3, this method will restore the nucleotides of nucleotide-based mut
 \f4\fs20 , 
 \f3\fs18 Substitution
 \f4\fs20 , and beginning in SLiM 6.0, 
+\f3\fs18 Trait
+\f4\fs20  and 
 \f3\fs18 Species
 \f4\fs20 ) if they were saved by 
 \f3\fs18 outputFull()
@@ -11458,8 +11451,7 @@ As of SLiM 3.3, this method will restore the nucleotides of nucleotide-based mut
 \f4\fs20 , as chosen by its 
 \f3\fs18 binary=T
 \f4\fs20  option; otherwise, an error will result.\
-\pard\pardeftab543\li547\ri720\sb60\sa60\partightenfactor0
-\cf2 As of SLiM 5.0, this method will read and restore substitutions if they were saved by 
+As of SLiM 5.0, this method will read and restore substitutions if they were saved by 
 \f3\fs18 outputFull()
 \f4\fs20  with its 
 \f3\fs18 substitutions=T
@@ -11468,8 +11460,7 @@ As of SLiM 3.3, this method will restore the nucleotides of nucleotide-based mut
 \f4\fs20 , as chosen by its 
 \f3\fs18 binary=T
 \f4\fs20  option; otherwise, an error will result.\
-\pard\pardeftab543\li547\ri720\sb60\sa60\partightenfactor0
-\cf2 As of SLiM 6.0, this method will read and restore the per-trait information saved by 
+As of SLiM 6.0, this method will read and restore the per-trait information saved by 
 \f3\fs18 outputFull()
 \f4\fs20 , including: 
 \f3\fs18 Mutation
@@ -11478,8 +11469,7 @@ As of SLiM 3.3, this method will restore the nucleotides of nucleotide-based mut
 \f4\fs20  offsets; and 
 \f3\fs18 Trait
 \f4\fs20  baseline offsets and substitution offsets.  This facility is available for both binary and text output.\
-\pard\pardeftab543\li547\ri720\sb60\sa60\partightenfactor0
-\cf2 This method can also be used to read tree-sequence information, in the form of single-chromosome 
+This method can also be used to read tree-sequence information, in the form of single-chromosome 
 \f3\fs18 .trees
 \f4\fs20  files and multi-chromosome trees archives, as saved by 
 \f3\fs18 treeSeqOutput()
