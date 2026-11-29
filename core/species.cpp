@@ -12894,10 +12894,10 @@ void Species::__CreateSubpopulationsFromTabulation(std::unordered_map<slim_objec
 					
 					traits_[trait_index]->_NoteIndividualOffset(per_trait_info.offset_);
 					
-#if DEBUG
-					if (!isnan(per_trait_info.phenotype_))
-						EIDOS_TERMINATION << "ERROR (Species::__CreateSubpopulationsFromTabulation): (internal error) trait value in new individual is not NAN." << EidosTerminate();
-#endif
+					// note that unlike InitializePopulationFromFile() and _InitializePopulationFromBinaryFile(),
+					// here we have actually loaded the phenotype value, so it is not expected to be NAN,
+					// necessarily; it _could_ be, if this is a user-created or user-modified .trees file,
+					// but we shouldn't test for NAN and error if it is not, the way we do in those code paths
 				}
 				
 				individual->spatial_x_ = subpop_info.spatial_positions_[tabulation_index][0];
