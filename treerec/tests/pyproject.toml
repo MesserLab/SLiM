@@ -1,14 +1,14 @@
 [project]
 name = "SLiM_python_tests"
 version = "0.1.0"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 dependencies = [
     "filelock",
-    "msprime>=1.4.4",
+    "msprime>=1.4.5",
     "numpy",
-    "pyslim @ git+https://github.com/tskit-dev/pyslim@main",
+    "pyslim>=1.2.0b1",
     "pytest",
     "pytest-xdist",
     "setuptools",
-    "tskit>=0.4.1",
+    "tskit>=1.0.4",
 ]
