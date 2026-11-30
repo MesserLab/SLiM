@@ -168,11 +168,8 @@
 	
 	if (displaySpecies)
 	{
-		std::map<slim_objectid_t,MutationType*> &mutationTypes = displaySpecies->mutation_types_;
-		
-		for (const auto &mutTypeIter : mutationTypes)
+		for (const MutationType *mutationType : displaySpecies->MutationTypes())
 		{
-			MutationType *mutationType = mutTypeIter.second;
 			slim_objectid_t mutationTypeID = mutationType->mutation_type_id_;
 			int mutationTypeIndex = mutationType->mutation_type_index_;
 			NSString *mutationTypeString = [NSString stringWithFormat:@"m%lld", (long long int)mutationTypeID];
@@ -258,8 +255,8 @@
 		if (subpop_pair.first == _selectedSubpopulationID)	// find our chosen subpop
 			foundSelectedSubpop = YES;
 	
-	for (const std::pair<const slim_objectid_t,MutationType*> &subpop_pair : displaySpecies->mutation_types_)
-		if (subpop_pair.second->mutation_type_index_ == _selectedMutationTypeIndex)	// find our chosen muttype
+	for (const MutationType *mutationType : displaySpecies->MutationTypes())
+		if (mutationType->mutation_type_index_ == _selectedMutationTypeIndex)	// find our chosen muttype
 			foundSelectedMutType = YES;
 	
 	// Make sure we have a selected subpop if possible.  Our menu might not have been loaded, or our chosen subpop might have vanished.

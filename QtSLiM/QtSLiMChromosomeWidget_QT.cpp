@@ -245,13 +245,10 @@ void QtSLiMChromosomeWidget::qtDrawMutations(QRect &interiorRect, Chromosome *ch
 		//	mutations[mutIndex]->gui_scratch_reference_count_ = 0;
 		
 		// Then loop through the declared mutation types
-		std::map<slim_objectid_t,MutationType*> &mut_types = displaySpecies->mutation_types_;
-		bool draw_muttypes_sequentially = (mut_types.size() <= 20);	// with a lot of mutation types, the algorithm below becomes very inefficient
+		bool draw_muttypes_sequentially = (displaySpecies->MutationTypes().size() <= 20);	// with a lot of mutation types, the algorithm below becomes very inefficient
 		
-		for (const auto &mutationTypeIter : mut_types)
+		for (const MutationType *mut_type : displaySpecies->MutationTypes())
 		{
-			MutationType *mut_type = mutationTypeIter.second;
-			
 			if (mut_type->mutation_type_displayed_)
 			{
 				if (draw_muttypes_sequentially)

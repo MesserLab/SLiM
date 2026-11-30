@@ -136,17 +136,15 @@ Species::~Species(void)
 	
 	DeleteAllMutationRuns();
 	
-	for (const auto &mutation_type : mutation_types_)
-		delete mutation_type.second;
-	for (auto &element : mutation_types_)
-		element.second = nullptr;
-	mutation_types_.clear();
+	for (MutationType *mutation_type : mutation_types_VEC_)
+		delete mutation_type;
+	mutation_types_VEC_.clear();
+	mutation_types_MAP_.clear();
 	
-	for (const auto &genomic_element_type : genomic_element_types_)
-		delete genomic_element_type.second;
-	for (auto &element : genomic_element_types_)
-		element.second = nullptr;
-	genomic_element_types_.clear();
+	for (GenomicElementType *genomic_element_type : genomic_element_types_VEC_)
+		delete genomic_element_type;
+	genomic_element_types_VEC_.clear();
+	genomic_element_types_MAP_.clear();
 	
 	// Free the shuffle buffer
 	if (shuffle_buffer_)
@@ -210,8 +208,8 @@ Species::~Species(void)
 		delete mutation_block_;
 		mutation_block_ = nullptr;
 		
-		for (const auto &muttype_iter : mutation_types_)
-			muttype_iter.second->mutation_block_ = nullptr;
+		for (MutationType *muttype : mutation_types_VEC_)
+			muttype->mutation_block_ = nullptr;
 		
 		for (Chromosome *chromosome : chromosomes_)
 			chromosome->mutation_block_ = nullptr;
@@ -259,16 +257,14 @@ void Species::RecalculateOptimizationFlags(bool p_sweep_registry /* = false */)
 	// First we loop through all the mutation types (whether in use by a GEType or not) and validate them
 	type_s_DESs_present_ = false;
 	
-	for (const auto &mut_type_iter : mutation_types_)
+	for (const MutationType *mutation_type_ptr : mutation_types_VEC_)
 	{
-		MutationType *mutation_type_ptr = mut_type_iter.second;
-		
 		// recalculate whether the mutation type's effect distributions are all neutral; note that we assess
 		// the DES of the mutation type here, but we don't change muttype_all_neutral_mutations_ unless the
 		// mutation type is actually in use, which we assess below
 		mutation_type_ptr->all_neutral_DES_ = true;
 		
-		for (EffectSizeDistributionInfo &DES_info : mutation_type_ptr->effect_size_distributions_)
+		for (const EffectSizeDistributionInfo &DES_info : mutation_type_ptr->effect_size_distributions_)
 		{
 			if ((DES_info.DES_type_ != DESType::kFixed) || (DES_info.DES_parameters_[0] != 0.0))
 				mutation_type_ptr->all_neutral_DES_ = false;
@@ -294,12 +290,8 @@ void Species::RecalculateOptimizationFlags(bool p_sweep_registry /* = false */)
 		species_all_neutral_mutations_ = true;
 		species_no_neutral_mutations_ = true;
 		
-		for (const auto &mut_type_iter : mutation_types_)
-		{
-			MutationType *mutation_type_ptr = mut_type_iter.second;
-			
+		for (const MutationType *mutation_type_ptr : mutation_types_VEC_)
 			mutation_type_ptr->muttype_all_neutral_mutations_ = true;
-		}
 		
 		for (const Trait *trait : traits_)
 		{
@@ -318,9 +310,8 @@ void Species::RecalculateOptimizationFlags(bool p_sweep_registry /* = false */)
 	// not really true (the GEType might not be used anywhere, or the mutation rate might be 0.0, or all
 	// new mutations of that type might be rejected...).  Also, this logic could be done per-chromosome
 	// for greater accuracy.  FIXME MULTITRAIT
-	for (const auto &ge_type_iter : genomic_element_types_)
+	for (const GenomicElementType *ge_type_ptr : genomic_element_types_VEC_)
 	{
-		GenomicElementType *ge_type_ptr = ge_type_iter.second;
 		size_t muttype_count = ge_type_ptr->mutation_type_ptrs_.size();
 		
 		for (size_t muttype_index = 0; muttype_index < muttype_count; ++muttype_index)
@@ -414,11 +405,9 @@ void Species::CheckOptimizationFlags(void) const
 	// are in the correct state; incorrect results will be produced if the optimization flags are wrong!
 	
 	// First check that all mutation types are tracked correctly
-	for (const auto &mut_type_iter : mutation_types_)
+	for (const MutationType *mutation_type_ptr : mutation_types_VEC_)
 	{
-		MutationType *mutation_type_ptr = mut_type_iter.second;
-		
-		for (EffectSizeDistributionInfo &DES_info : mutation_type_ptr->effect_size_distributions_)
+		for (const EffectSizeDistributionInfo &DES_info : mutation_type_ptr->effect_size_distributions_)
 		{
 			if ((DES_info.DES_type_ != DESType::kFixed) || (DES_info.DES_parameters_[0] != 0.0))
 				if (mutation_type_ptr->all_neutral_DES_ != false)
@@ -431,9 +420,8 @@ void Species::CheckOptimizationFlags(void) const
 	}
 	
 	// Then check that mutation types used by genomic element types have the correct effect on flags
-	for (const auto &ge_type_iter : genomic_element_types_)
+	for (const GenomicElementType *ge_type_ptr : genomic_element_types_VEC_)
 	{
-		const GenomicElementType *ge_type_ptr = ge_type_iter.second;
 		size_t muttype_count = ge_type_ptr->mutation_type_ptrs_.size();
 		
 		for (size_t muttype_index = 0; muttype_index < muttype_count; ++muttype_index)
@@ -842,25 +830,11 @@ void Species::PrepareForTraitCalculations(std::vector<SLiMEidosBlock*> &mutation
 	last_trait_calculation_regime_DIPLOID_ = current_trait_calculation_regime_DIPLOID_;
 	last_trait_calculation_regime_HAPLOID_ = current_trait_calculation_regime_HAPLOID_;
 	
-	const std::map<slim_objectid_t,MutationType*> &mut_types = MutationTypes();
+	const std::vector<MutationType *> &mut_types = MutationTypes();
 	const std::vector<Trait *> &traits = Traits();
 	TraitCalculationRegime new_trait_calculation_regime_DIPLOID = TraitCalculationRegime::kUndefined;
 	TraitCalculationRegime new_trait_calculation_regime_HAPLOID = TraitCalculationRegime::kUndefined;
 	std::vector<slim_trait_index_t> pure_independent_dominance_traits;
-	
-	// First, save off the old values of flags that influence nonneutral caching.  We don't do this if we're
-	// starting afresh; we will recache completely anyway, and we need to avoid reading uninitialized values.
-	if (last_trait_calculation_regime_DIPLOID_ != TraitCalculationRegime::kUndefined)
-	{
-		for (const auto &muttype_iter : mut_types)
-		{
-			MutationType *muttype = muttype_iter.second;
-			
-			muttype->previous_is_pure_neutral_now_ = muttype->is_pure_neutral_now_;
-			muttype->previous_subject_to_mutationEffect_callback_ = muttype->subject_to_mutationEffect_callback_;
-			muttype->previous_subject_to_non_global_neutral_callback_ = muttype->subject_to_non_global_neutral_callback_;
-		}
-	}
 	
 #if DEBUG
 	// Crosscheck to see whether mutation types and traits agree about whether all mutations are neutral.
@@ -870,8 +844,8 @@ void Species::PrepareForTraitCalculations(std::vector<SLiMEidosBlock*> &mutation
 		bool all_muttypes_all_neutral_mutations = true;
 		bool all_traits_all_neutral_mutations = true;
 		
-		for (const auto &muttype_iter : mut_types)
-			all_muttypes_all_neutral_mutations &= muttype_iter.second->muttype_all_neutral_mutations_;
+		for (const MutationType *muttype : mut_types)
+			all_muttypes_all_neutral_mutations &= muttype->muttype_all_neutral_mutations_;
 		for (const Trait *trait : traits)
 			all_traits_all_neutral_mutations &= trait->trait_all_neutral_mutations_;
 		
@@ -886,13 +860,32 @@ void Species::PrepareForTraitCalculations(std::vector<SLiMEidosBlock*> &mutation
 	
 	// Initially, every mutation type is assumed to be uninfluenced by callbacks, and thus pure-neutral
 	// if all mutations of that type are intrinsically neutral (i.e., have an effect of 0.0), which we track
-	for (const auto &muttype_iter : mut_types)
+	if (last_trait_calculation_regime_DIPLOID_ != TraitCalculationRegime::kUndefined)
 	{
-		MutationType *muttype = muttype_iter.second;
-		
-		muttype->is_pure_neutral_now_ = muttype->muttype_all_neutral_mutations_;
-		muttype->subject_to_mutationEffect_callback_ = false;
-		muttype->subject_to_non_global_neutral_callback_ = false;
+		for (const MutationType *muttype : mut_types)
+		{
+			// First, save off the old values of flags that influence nonneutral caching.  We don't do this if we're
+			// starting afresh; we will recache completely anyway, and we need to avoid reading uninitialized values.
+			muttype->previous_is_pure_neutral_now_ = muttype->is_pure_neutral_now_;
+			muttype->previous_subject_to_mutationEffect_callback_ = muttype->subject_to_mutationEffect_callback_;
+			muttype->previous_subject_to_non_global_neutral_callback_ = muttype->subject_to_non_global_neutral_callback_;
+			
+			muttype->is_pure_neutral_now_ = muttype->muttype_all_neutral_mutations_;
+			muttype->subject_to_mutationEffect_callback_ = false;
+			muttype->subject_to_non_global_neutral_callback_ = false;
+		}
+	}
+	else
+	{
+		for (const MutationType *muttype : mut_types)
+		{
+			// Same work as in the other case above, but without the save-off of the previous flag states.  Note
+			// that the code is structured this way to avoid iterating through the mutation type map twice, which
+			// is very slow.
+			muttype->is_pure_neutral_now_ = muttype->muttype_all_neutral_mutations_;
+			muttype->subject_to_mutationEffect_callback_ = false;
+			muttype->subject_to_non_global_neutral_callback_ = false;
+		}
 	}
 	
 	// Similarly, every trait is assumed to be uninfluenced by callbacks, and thus pure-neutral if all
@@ -990,16 +983,16 @@ void Species::PrepareForTraitCalculations(std::vector<SLiMEidosBlock*> &mutation
 			{
 				// if we know that all mutations are neutral for the trait, we can infer that every muttype is
 				// neutral for the trait (without the effects of callbacks, which we assess below)
-				for (const auto &muttype_iter : mut_types)
-					trait_pure_neutral_for_muttype[muttype_iter.second->mutation_type_index_] = true;
+				for (size_t muttype_index = 0; muttype_index < mut_types.size(); ++muttype_index)
+					trait_pure_neutral_for_muttype[muttype_index] = true;
 			}
 			else
 			{
 				// otherwise, we can take the effect of each mutation type of the trait as simply being whether
 				// it is pure neutral across the board; this misses out on per-trait effects, so this could be
 				// refined if we had per-trait information from the mutation type, but we don't have that.
-				for (const auto &muttype_iter : mut_types)
-					trait_pure_neutral_for_muttype[muttype_iter.second->mutation_type_index_] = muttype_iter.second->is_pure_neutral_now_;
+				for (size_t muttype_index = 0; muttype_index < mut_types.size(); ++muttype_index)
+					trait_pure_neutral_for_muttype[muttype_index] = mut_types[muttype_index]->is_pure_neutral_now_;
 			}
 			
 			// that is our assessment based on mutations alone; now we examine callbacks for their effect
@@ -1070,8 +1063,8 @@ void Species::PrepareForTraitCalculations(std::vector<SLiMEidosBlock*> &mutation
 			// now we can draw an inference about whether this trait is pure neutral or not
 			bool pure_neutral_for_all_muttypes = true;
 			
-			for (const auto &muttype_iter : mut_types)
-				if (!trait_pure_neutral_for_muttype[muttype_iter.second->mutation_type_index_])
+			for (size_t muttype_index = 0; muttype_index < mut_types.size(); ++muttype_index)
+				if (!trait_pure_neutral_for_muttype[muttype_index])
 					pure_neutral_for_all_muttypes = false;
 			
 			if (pure_neutral_for_all_muttypes)
@@ -1091,10 +1084,8 @@ void Species::PrepareForTraitCalculations(std::vector<SLiMEidosBlock*> &mutation
 		// that since it could have side effects
 		bool all_active_callbacks_are_global_neutral_effects = true;
 		
-		for (const auto &muttype_iter : mut_types)
+		for (const MutationType *muttype : mut_types)
 		{
-			const MutationType *muttype = muttype_iter.second;
-			
 			if (muttype->subject_to_non_global_neutral_callback_)
 			{
 				all_active_callbacks_are_global_neutral_effects = false;
@@ -1126,8 +1117,8 @@ void Species::PrepareForTraitCalculations(std::vector<SLiMEidosBlock*> &mutation
 			// to do an extra check and potentially actually call a callback."
 			new_trait_calculation_regime_DIPLOID = TraitCalculationRegime::kNonNeutralCallbacks;
 			
-			for (const auto &muttype_iter : mut_types)
-				(muttype_iter.second)->subject_to_mutationEffect_callback_ = false;
+			for (const MutationType *muttype : mut_types)
+				muttype->subject_to_mutationEffect_callback_ = false;
 			
 			for (const SLiMEidosBlock *mutationEffect_callback : mutationEffect_callbacks)
 			{
@@ -1155,10 +1146,8 @@ void Species::PrepareForTraitCalculations(std::vector<SLiMEidosBlock*> &mutation
 	{
 		bool all_muttypes_are_pure_neutral = true;
 		
-		for (const auto &muttype_iter : mut_types)
+		for (const MutationType *muttype : mut_types)
 		{
-			const MutationType *muttype = muttype_iter.second;
-			
 			if (!muttype->is_pure_neutral_now_)
 			{
 				all_muttypes_are_pure_neutral = false;
@@ -1234,10 +1223,8 @@ void Species::PrepareForTraitCalculations(std::vector<SLiMEidosBlock*> &mutation
 			// but that seems like overkill since it isn't clear that any realistic model would be caught by it.
 			bool all_muttypes_are_nonneutral_by_callbacks = true;
 			
-			for (const auto &muttype_iter : mut_types)
+			for (const MutationType *muttype : mut_types)
 			{
-				MutationType *muttype = muttype_iter.second;
-				
 				if (!muttype->subject_to_non_global_neutral_callback_)
 				{
 					all_muttypes_are_nonneutral_by_callbacks = false;
@@ -1254,10 +1241,8 @@ void Species::PrepareForTraitCalculations(std::vector<SLiMEidosBlock*> &mutation
 		// If we find such a mutation type, the model is not really all nonneutral; mutations of that mutation
 		// type would probably be excluded from the nonneutral cache, so we want to allow the nonneutral caches
 		// to be constructed.  Remember that this heuristic does not need to be exact; see above.
-		for (const auto &muttype_iter : mut_types)
+		for (const MutationType *muttype : mut_types)
 		{
-			MutationType *muttype = muttype_iter.second;
-			
 			if (muttype->is_pure_neutral_now_ && !muttype->subject_to_non_global_neutral_callback_)
 			{
 				species_is_all_nonneutral = false;
@@ -1321,10 +1306,8 @@ void Species::PrepareForTraitCalculations(std::vector<SLiMEidosBlock*> &mutation
 	bool all_muttypes_subject_to_callbacks = true;
 	bool any_muttypes_subject_to_callbacks = false;
 	
-	for (const auto &muttype_iter : mut_types)
+	for (const MutationType *muttype : mut_types)
 	{
-		MutationType *muttype = muttype_iter.second;
-		
 		if (muttype->subject_to_mutationEffect_callback_)
 			any_muttypes_subject_to_callbacks = true;
 		else
@@ -1760,7 +1743,7 @@ void Species::_ValidateNonNeutralCaches(const std::vector<slim_trait_index_t> &p
 	// that we validated before, except when the trait calculation regime changes.
 	MutationBlock *mutation_block = mutation_block_;
 	Mutation *mut_block_ptr = mutation_block->mutation_buffer_;
-	const std::map<slim_objectid_t,MutationType*> &mut_types = MutationTypes();
+	const std::vector<MutationType*> &mut_types = MutationTypes();
 	bool local_doing_mutrun_experiments = DoingAnyMutationRunExperiments();
 	
 	for (Chromosome *chromosome : chromosomes_)
@@ -1822,10 +1805,8 @@ void Species::_ValidateNonNeutralCaches(const std::vector<slim_trait_index_t> &p
 			// carry over any non-neutral caches.  We therefore have to check subject_to_mutationEffect_callback_.
 			bool callback_state_identical = true;
 			
-			for (const auto &muttype_iter : mut_types)
+			for (const MutationType *muttype : mut_types)
 			{
-				MutationType *muttype = muttype_iter.second;
-				
 				if (muttype->subject_to_mutationEffect_callback_ != muttype->previous_subject_to_mutationEffect_callback_)
 				{
 					callback_state_identical = false;
@@ -1848,10 +1829,8 @@ void Species::_ValidateNonNeutralCaches(const std::vector<slim_trait_index_t> &p
 			// and subject_to_non_global_neutral_callback_ both have to be the same for us to carry over nonneutral caches.
 			bool callback_state_identical = true;
 			
-			for (const auto &muttype_iter : mut_types)
+			for (const MutationType *muttype : mut_types)
 			{
-				const MutationType *muttype = muttype_iter.second;
-				
 				if (muttype->subject_to_mutationEffect_callback_ != muttype->previous_subject_to_mutationEffect_callback_)
 					callback_state_identical = false;
 				if (muttype->subject_to_non_global_neutral_callback_ != muttype->previous_subject_to_non_global_neutral_callback_)
@@ -1895,10 +1874,8 @@ void Species::_ValidateNonNeutralCaches(const std::vector<slim_trait_index_t> &p
 			// to be the same for us to carry over our cached values.
 			bool callback_state_identical = true;
 			
-			for (const auto &muttype_iter : mut_types)
+			for (const MutationType *muttype : mut_types)
 			{
-				const MutationType *muttype = muttype_iter.second;
-				
 				if (muttype->subject_to_mutationEffect_callback_ != muttype->previous_subject_to_mutationEffect_callback_)
 					callback_state_identical = false;
 				if (muttype->subject_to_non_global_neutral_callback_ != muttype->previous_subject_to_non_global_neutral_callback_)
@@ -5137,6 +5114,19 @@ void Species::RunInitializeCallbacks(void)
 	for (SLiMEidosBlock *script_block : init_blocks)
 		community_.ExecuteEidosEvent(script_block);
 	
+	// before we do anything else, let's sort the mutation type vector and genomic element type vector
+	// doing this early on hopefully avoids anybody having a dependency on the original order of creation
+	// then we set the indices of all the muttypes, which were -1 up until now
+	std::sort(mutation_types_VEC_.begin(), mutation_types_VEC_.end(),
+			  [](MutationType *mt1, MutationType *mt2) { return mt1->mutation_type_id_ < mt2->mutation_type_id_; });
+	std::sort(genomic_element_types_VEC_.begin(), genomic_element_types_VEC_.end(),
+			  [](GenomicElementType *ge1, GenomicElementType *ge2) { return ge1->genomic_element_type_id_ < ge2->genomic_element_type_id_; });
+	
+	int muttype_index = 0;
+	
+	for (MutationType *muttype : mutation_types_VEC_)
+		muttype->mutation_type_index_ = muttype_index++;
+	
 	//
 	// check for complete initialization
 	//
@@ -5352,9 +5342,8 @@ void Species::RunInitializeCallbacks(void)
 		{
 			bool using_neutral_muttype = false;
 			
-			for (const auto &getype_iter : genomic_element_types_)
+			for (const GenomicElementType *getype : genomic_element_types_VEC_)
 			{
-				const GenomicElementType *getype = getype_iter.second;
 				size_t muttype_count = getype->mutation_type_ptrs_.size();
 				
 				for (size_t muttype_index = 0; muttype_index < muttype_count; ++muttype_index)
@@ -5392,8 +5381,8 @@ void Species::RunInitializeCallbacks(void)
 		{
 			bool no_traits_substitute = true;
 			
-			for (const auto &mut_type_iter : mutation_types_)
-				if (mut_type_iter.second->convert_to_substitution_)
+			for (const MutationType *muttype : mutation_types_VEC_)
+				if (muttype->convert_to_substitution_)
 					no_traits_substitute = false;
 			
 			if (no_traits_substitute && !gEidosSuppressWarnings)
@@ -5415,10 +5404,8 @@ void Species::RunInitializeCallbacks(void)
 				bool muttype_independent_dominance_seen = false;
 				bool any_relevant_muttype = false;
 				
-				for (const auto &mut_type_iter : mutation_types_)
+				for (const MutationType *muttype : mutation_types_VEC_)
 				{
-					MutationType *muttype = mut_type_iter.second;
-					
 					// mutation types with a neutral DES for the trait don't matter for this determination
 					// BCH 3/30/2026: I'm not entirely happy with this condition, because it is commonplace
 					// to have a neutral DES and then set effect sizes in a mutation() callback; in that
@@ -5574,8 +5561,8 @@ void Species::CreateAndPromulgateMutationBlock(void)
 	// of getting it from us), since it is referred to very actively in many places
 	
 	// give it to all MutationType objects in this species
-	for (const auto &muttype_iter : mutation_types_)
-		muttype_iter.second->mutation_block_ = mutation_block_;
+	for (MutationType *muttype : mutation_types_VEC_)
+		muttype->mutation_block_ = mutation_block_;
 	
 	// give it to all Chromosome objects in this species
 	for (Chromosome *chromosome : chromosomes_)
@@ -5673,8 +5660,8 @@ void Species::PrepareForCycle(void)
 	// Optimization; see mutation_type.h for an explanation of what this counter is used for
 	if (population_.any_muttype_call_count_used_)
 	{
-		for (const auto &muttype_iter : mutation_types_)
-			(muttype_iter.second)->muttype_registry_call_count_ = 0;
+		for (const MutationType *muttype : mutation_types_VEC_)
+			muttype->muttype_registry_call_count_ = 0;
 		
 		population_.any_muttype_call_count_used_ = false;
 	}
@@ -6819,16 +6806,14 @@ void Species::CheckMutationStackPolicy(void)
 	// is because it now also maintains the stacked_mutations_possible_ optimization flag, which must be
 	// correct at all times since it is used to make optimization decisions.  That flag is sticky at false;
 	// we check here whether stacking could conceivably happen, and if so, the flag is set true forever.
-	if (mutation_types_.size() > 0)
+	if (mutation_types_VEC_.size() > 0)
 	{
-		MutationType *first_muttype = mutation_types_.begin()->second;
+		MutationType *first_muttype = mutation_types_VEC_[0];
 		int64_t stack_group = first_muttype->stack_group_;
 		MutationStackPolicy stack_policy = first_muttype->stack_policy_;
 		
-		for (const auto &muttype_iter : mutation_types_)
+		for (const MutationType *muttype : mutation_types_VEC_)
 		{
-			MutationType *muttype = muttype_iter.second;
-			
 			if (muttype->stack_group_ != stack_group)
 			{
 				stacked_mutations_possible_ = true;
@@ -6858,10 +6843,8 @@ void Species::CheckMutationStackPolicy(void)
 	// will verify the setup very quickly.
 	bool stacking_nonstandard = false;
 	
-	for (const auto &muttype_iter : mutation_types_)
+	for (const MutationType *muttype : mutation_types_VEC_)
 	{
-		MutationType *muttype = muttype_iter.second;
-		
 		if (muttype->stack_group_ != muttype->mutation_type_id_)
 		{
 			stacking_nonstandard = true;
@@ -6879,9 +6862,8 @@ void Species::CheckMutationStackPolicy(void)
 		// been fixed to use a single mutation stacking group).
 		std::vector<int64_t> checked_groups;
 		
-		for (const auto &muttype_iter : mutation_types_)
+		for (const MutationType *muttype : mutation_types_VEC_)
 		{
-			MutationType *muttype = muttype_iter.second;
 			int64_t stack_group = muttype->stack_group_;
 			
 			if (std::find(checked_groups.begin(), checked_groups.end(), stack_group) == checked_groups.end())
@@ -6889,10 +6871,8 @@ void Species::CheckMutationStackPolicy(void)
 				// This stacking group has not been checked yet
 				MutationStackPolicy stack_policy = muttype->stack_policy_;
 				
-				for (const auto &muttype_iter2 : mutation_types_)
+				for (const MutationType *muttype2 : mutation_types_VEC_)
 				{
-					MutationType *muttype2 = muttype_iter2.second;
-					
 					if ((muttype2->stack_group_ == stack_group) && (muttype2->stack_policy_ != stack_policy))
 						EIDOS_TERMINATION << "ERROR (Species::CheckMutationStackPolicy): inconsistent mutationStackPolicy values within one mutationStackGroup." << EidosTerminate();
 				}
@@ -6920,10 +6900,8 @@ void Species::CacheNucleotideMatrices(void)
 	// and find the maximum mutation rate expressed by any genomic element type for any genomic background.
 	max_nucleotide_mut_rate_ = 0.0;
 	
-	for (const auto &type_entry : genomic_element_types_)
+	for (const GenomicElementType *ge_type : genomic_element_types_VEC_)
 	{
-		GenomicElementType *ge_type = type_entry.second;
-		
 		if (ge_type->mm_thresholds)
 			free(ge_type->mm_thresholds);
 		
@@ -6967,10 +6945,8 @@ void Species::CacheNucleotideMatrices(void)
 	
 	// Now go through the genomic element types again, and calculate normalized mutation rate
 	// threshold values that will allow fast decisions on which derived nucleotide to create
-	for (const auto &type_entry : genomic_element_types_)
+	for (GenomicElementType *ge_type : genomic_element_types_VEC_)
 	{
-		GenomicElementType *ge_type = type_entry.second;
-		
 		if (ge_type->mutation_matrix_)
 		{
 			EidosValue_Float *mm = ge_type->mutation_matrix_.get();
@@ -7116,7 +7092,7 @@ void Species::TabulateSLiMMemoryUsage_Species(SLiMMemoryUsage_Species *p_usage) 
 	
 	// GenomicElementType
 	{
-		p_usage->genomicElementTypeObjects_count = genomic_element_types_.size();
+		p_usage->genomicElementTypeObjects_count = genomic_element_types_VEC_.size();
 		p_usage->genomicElementTypeObjects = sizeof(GenomicElementType) * p_usage->genomicElementTypeObjects_count;
 	}
 	
@@ -7235,7 +7211,7 @@ void Species::TabulateSLiMMemoryUsage_Species(SLiMMemoryUsage_Species *p_usage) 
 	
 	// MutationType
 	{
-		p_usage->mutationTypeObjects_count = mutation_types_.size();
+		p_usage->mutationTypeObjects_count = mutation_types_VEC_.size();
 		p_usage->mutationTypeObjects = sizeof(MutationType) * p_usage->mutationTypeObjects_count;
 	}
 	

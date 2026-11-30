@@ -263,9 +263,23 @@ private:
 	int haplosome_count_per_individual_ = 0;			// the total number of haplosomes per individual, based on the chromosome types
 	bool chromosomes_use_null_haplosomes_ = false;		// set to true if our chromosome types use null haplosomes; check this with CouldContainNullHaplosomes()
 	
-	// std::map is used instead of std::unordered_map mostly for convenience, for sorted order in the UI; these are unlikely to be bottlenecks I think
-	std::map<slim_objectid_t,MutationType*> mutation_types_;						// OWNED POINTERS: this map is the owner of all allocated MutationType objects
-	std::map<slim_objectid_t,GenomicElementType*> genomic_element_types_;			// OWNED POINTERS: this map is the owner of all allocated GenomicElementType objects
+	// Mutation types and genomic element types are now kept in two ways: in a std::vector in sorted order
+	// for fast iteration, and in a hash table for fast lookups by ID; it has turned out that iterating over
+	// these objects is actually a bottleneck for models that define a very large number of them.  Note that
+	// the std::vectors don't get sorted until the end of initialize() callbacks, when they are complete.
+	std::vector<MutationType*> mutation_types_VEC_;					// OWNED: this vector is the owner of all MutationType objects
+	std::vector<GenomicElementType*> genomic_element_types_VEC_;	// OWNED: this vector is the owner of all GenomicElementType objects
+	
+#if EIDOS_ROBIN_HOOD_HASHING()
+	typedef robin_hood::unordered_flat_map<slim_objectid_t,MutationType*> MUTTYPE_HASH;
+	typedef robin_hood::unordered_flat_map<slim_objectid_t,GenomicElementType*> GETYPE_HASH;
+#elif STD_UNORDERED_MAP_HASHING()
+	typedef std::unordered_map<slim_objectid_t,MutationType*> MUTTYPE_HASH;
+	typedef std::unordered_map<slim_objectid_t,GenomicElementType*> GETYPE_HASH;
+#endif
+	
+	MUTTYPE_HASH mutation_types_MAP_;								// NOT OWNED; the vector owns the objects
+	GETYPE_HASH genomic_element_types_MAP_;							// NOT OWNED; the vector owns the objects
 	
 	// for multiple traits, we now have a vector of pointers to Trait objects, as well as hash tables for quick
 	// lookup by name and by string ID; the latter is to make using trait names as properties on Individual fast
@@ -676,8 +690,8 @@ public:
 	
 	inline __attribute__((always_inline)) bool HasGenetics(void) const														{ return has_genetics_; }
 	inline __attribute__((always_inline)) MutationBlock *SpeciesMutationBlock(void) const									{ return mutation_block_; }
-	inline __attribute__((always_inline)) const std::map<slim_objectid_t,MutationType*> &MutationTypes(void) const			{ return mutation_types_; }
-	inline __attribute__((always_inline)) const std::map<slim_objectid_t,GenomicElementType*> &GenomicElementTypes(void) const 	{ return genomic_element_types_; }
+	inline __attribute__((always_inline)) const std::vector<MutationType*> &MutationTypes(void) const						{ return mutation_types_VEC_; }
+	inline __attribute__((always_inline)) const std::vector<GenomicElementType*> &GenomicElementTypes(void) const 			{ return genomic_element_types_VEC_; }
 	inline __attribute__((always_inline)) size_t GraveyardSize(void) const													{ return graveyard_.size(); }
 	
 	inline __attribute__((always_inline)) bool InsideTraitOrFitnessCalculation(void) const									{ return inside_trait_or_fitness_calculation_; }
@@ -689,18 +703,17 @@ public:
 	}
 	Subpopulation *SubpopulationWithName(const std::string &p_subpop_name) const;
 	inline MutationType *MutationTypeWithID(slim_objectid_t p_muttype_id) const {
-		auto id_iter = mutation_types_.find(p_muttype_id);
-		return (id_iter == mutation_types_.end()) ? nullptr : id_iter->second;
+		auto id_iter = mutation_types_MAP_.find(p_muttype_id);
+		return (id_iter == mutation_types_MAP_.end()) ? nullptr : id_iter->second;
 	}
 	inline MutationType *MutationTypeWithIndex(int p_muttype_index) const {
-		for (const std::pair<const slim_objectid_t,MutationType*> &muttype_pair : mutation_types_)
-			if (muttype_pair.second->mutation_type_index_ == p_muttype_index)
-				return muttype_pair.second;
+		if ((p_muttype_index >= 0) && (p_muttype_index < (int)mutation_types_VEC_.size()))
+			return mutation_types_VEC_[p_muttype_index];
 		return nullptr;
 	}
 	inline GenomicElementType *GenomicElementTypeWithID(slim_objectid_t p_getype_id) const {
-		auto id_iter = genomic_element_types_.find(p_getype_id);
-		return (id_iter == genomic_element_types_.end()) ? nullptr : id_iter->second;
+		auto id_iter = genomic_element_types_MAP_.find(p_getype_id);
+		return (id_iter == genomic_element_types_MAP_.end()) ? nullptr : id_iter->second;
 	}
 	
 	inline __attribute__((always_inline)) bool SexEnabled(void) const														{ return sex_enabled_; }

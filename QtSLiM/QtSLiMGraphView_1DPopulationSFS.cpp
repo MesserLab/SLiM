@@ -145,7 +145,7 @@ void QtSLiMGraphView_1DPopulationSFS::drawGraph(QPainter &painter, QRect interio
 {
 	int binCount = histogramBinCount_;
     Species *graphSpecies = focalDisplaySpecies();
-	int mutationTypeCount = static_cast<int>(graphSpecies->mutation_types_.size());
+	int mutationTypeCount = static_cast<int>(graphSpecies->MutationTypes().size());
 	double *spectrum = populationSFS(mutationTypeCount);
 	
 	// plot our histogram bars
@@ -167,12 +167,11 @@ void QtSLiMGraphView_1DPopulationSFS::appendStringForData(QString &string)
     // get the selected chromosome range
     Species *graphSpecies = focalDisplaySpecies();
 	int binCount = histogramBinCount_;
-	int mutationTypeCount = static_cast<int>(graphSpecies->mutation_types_.size());
+	int mutationTypeCount = static_cast<int>(graphSpecies->MutationTypes().size());
 	double *plotData = populationSFS(mutationTypeCount);
 	
-	for (const auto &mutationTypeIter : graphSpecies->mutation_types_)
+	for (const MutationType *mutationType : graphSpecies->MutationTypes())
 	{
-		MutationType *mutationType = mutationTypeIter.second;
 		int mutationTypeIndex = mutationType->mutation_type_index_;		// look up the index used for this mutation type in the history info; not necessarily sequential!
 		
         string.append(QString("\"m%1\", ").arg(mutationType->mutation_type_id_));

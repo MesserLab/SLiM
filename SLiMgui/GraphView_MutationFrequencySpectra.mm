@@ -133,7 +133,7 @@
 {
 	int binCount = [self histogramBinCount];
 	Species *displaySpecies = [self focalDisplaySpecies];
-	int mutationTypeCount = (int)displaySpecies->mutation_types_.size();
+	int mutationTypeCount = (int)displaySpecies->MutationTypes().size();
 	double *spectrum = [self mutationFrequencySpectrumWithController:controller mutationTypeCount:mutationTypeCount];
 	
 	// plot our histogram bars
@@ -159,12 +159,11 @@
 	
 	int binCount = [self histogramBinCount];
 	Species *displaySpecies = [self focalDisplaySpecies];
-	int mutationTypeCount = (int)displaySpecies->mutation_types_.size();
+	int mutationTypeCount = (int)displaySpecies->MutationTypes().size();
 	double *plotData = [self mutationFrequencySpectrumWithController:controller mutationTypeCount:mutationTypeCount];
 	
-	for (const auto &mutationTypeIter : displaySpecies->mutation_types_)
+	for (const MutationType *mutationType : displaySpecies->MutationTypes())
 	{
-		MutationType *mutationType = mutationTypeIter.second;
 		int mutationTypeIndex = mutationType->mutation_type_index_;		// look up the index used for this mutation type in the history info; not necessarily sequential!
 		
 		[string appendFormat:@"\"m%lld\", ", (long long int)mutationType->mutation_type_id_];

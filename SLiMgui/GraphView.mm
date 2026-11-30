@@ -1132,7 +1132,7 @@
 	if (!displaySpecies)
 		return nil;
 	
-	int mutationTypeCount = (int)displaySpecies->mutation_types_.size();
+	int mutationTypeCount = (int)displaySpecies->MutationTypes().size();
 	
 	// if we only have one mutation type, do not show a legend
 	if (mutationTypeCount < 2)
@@ -1141,13 +1141,12 @@
 	NSMutableArray *legendKey = [NSMutableArray array];
 	
 	// first we put in placeholders
-	for (const auto __attribute__ ((unused)) &mutationTypeIter : displaySpecies->mutation_types_)
+	for (const auto __attribute__ ((unused)) &mutationTypeIter : displaySpecies->MutationTypes())
 		[legendKey addObject:@"placeholder"];
 	
 	// then we replace the placeholders with lines, but we do it out of order, according to mutation_type_index_ values
-	for (const auto &mutationTypeIter : displaySpecies->mutation_types_)
+	for (const MutationType *mutationType : displaySpecies->MutationTypes())
 	{
-		MutationType *mutationType = mutationTypeIter.second;
 		int mutationTypeIndex = mutationType->mutation_type_index_;		// look up the index used for this mutation type in the history info; not necessarily sequential!
 		NSString *labelString = [NSString stringWithFormat:@"m%lld", (long long int)mutationType->mutation_type_id_];
 		

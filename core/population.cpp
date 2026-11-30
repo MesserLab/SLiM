@@ -160,10 +160,8 @@ void Population::RemoveAllSubpopulationInfo(void)
     // This design could probably stand to get cleaned up.  FIXME
 	if (keeping_muttype_registries_)
 	{
-		for (const auto &muttype_iter : species_.MutationTypes())
+		for (MutationType *muttype : species_.MutationTypes())
 		{
-			MutationType *muttype = muttype_iter.second;
-			
 			if (muttype->keeping_muttype_registry_)
 			{
 				muttype->muttype_registry_.clear();
@@ -8678,7 +8676,7 @@ void Population::RemoveAllFixedMutations(void)
 	MutationRun removed_mutation_accumulator;
 	
 #ifdef SLIMGUI
-	int mutation_type_count = static_cast<int>(species_.mutation_types_.size());
+	int mutation_type_count = static_cast<int>(species_.MutationTypes().size());
 #endif
 	
 	const std::vector<Chromosome *> &chromosomes = species_.Chromosomes();
@@ -8802,10 +8800,8 @@ void Population::RemoveAllFixedMutations(void)
 	// the main registry is in charge of all bookkeeping, substitution, removal, etc.
 	if (keeping_muttype_registries_ && removed_mutation_accumulator.size())
 	{
-		for (const auto &muttype_iter : species_.MutationTypes())
+		for (MutationType *muttype : species_.MutationTypes())
 		{
-			MutationType *muttype = muttype_iter.second;
-			
 			if (muttype->keeping_muttype_registry_)
 			{
 				MutationRun &registry = muttype->muttype_registry_;

@@ -2376,11 +2376,14 @@ void Community::AllSpecies_RunInitializeCallbacks(void)
 	// compile results from initialization into our overall state
 	for (const Species *species : all_species_)
 	{
-		const std::map<slim_objectid_t,MutationType*> &muttypes = species->MutationTypes();
-		const std::map<slim_objectid_t,GenomicElementType*> &getypes = species->GenomicElementTypes();
+		const std::vector<MutationType*> &muttypes = species->MutationTypes();
+		const std::vector<GenomicElementType*> &getypes = species->GenomicElementTypes();
 		
-		all_mutation_types_.insert(muttypes.begin(), muttypes.end());
-		all_genomic_element_types_.insert(getypes.begin(), getypes.end());
+		for (MutationType *muttype : muttypes)
+			all_mutation_types_.emplace(muttype->mutation_type_id_, muttype);
+		
+		for (GenomicElementType *ge_type : getypes)
+			all_genomic_element_types_.emplace(ge_type->genomic_element_type_id_, ge_type);
 	}
 	
 	// set up global symbols for all species, and for ourselves
@@ -2591,8 +2594,8 @@ void Community::AllSpecies_CheckIntegrity(void)
 		}
 		
 		const Population &population = species->population_;
-		const std::map<slim_objectid_t,MutationType*> &muttypes = species->MutationTypes();
-		const std::map<slim_objectid_t,GenomicElementType*> &getypes = species->GenomicElementTypes();
+		const std::vector<MutationType*> &muttypes = species->MutationTypes();
+		const std::vector<GenomicElementType*> &getypes = species->GenomicElementTypes();
 		
 		if (&population.species_ != species)
 			EIDOS_TERMINATION << "ERROR (Community::AllSpecies_CheckIntegrity): (internal error) population.species_ mismatch." << EidosTerminate();
@@ -2601,12 +2604,12 @@ void Community::AllSpecies_CheckIntegrity(void)
 			if (&subpop_iter.second->species_ != species)
 				EIDOS_TERMINATION << "ERROR (Community::AllSpecies_CheckIntegrity): (internal error) subpopulation->species_ mismatch." << EidosTerminate();
 		
-		for (auto const &muttype_iter : muttypes)
-			if (&muttype_iter.second->species_ != species)
+		for (const MutationType *muttype : muttypes)
+			if (&muttype->species_ != species)
 				EIDOS_TERMINATION << "ERROR (Community::AllSpecies_CheckIntegrity): (internal error) muttype->species_ mismatch." << EidosTerminate();
 		
-		for (auto const &getype_iter : getypes)
-			if (&getype_iter.second->species_ != species)
+		for (const GenomicElementType *getype : getypes)
+			if (&getype->species_ != species)
 				EIDOS_TERMINATION << "ERROR (Community::AllSpecies_CheckIntegrity): (internal error) getype->species_ mismatch." << EidosTerminate();
 	}
 #endif

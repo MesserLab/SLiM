@@ -553,7 +553,8 @@ EidosValue_SP Species::ExecuteContextFunction_initializeGenomicElementType(const
 	if (nucleotide_based_)
 		new_genomic_element_type->SetNucleotideMutationMatrix(EidosValue_Float_SP((EidosValue_Float *)(mutationMatrix_value)));
 	
-	genomic_element_types_.emplace(map_identifier, new_genomic_element_type);
+	genomic_element_types_VEC_.push_back(new_genomic_element_type);
+	genomic_element_types_MAP_.emplace(map_identifier, new_genomic_element_type);
 	
 	// define a new Eidos variable to refer to the new genomic element type
 	EidosSymbolTableEntry &symbol_entry = new_genomic_element_type->SymbolTableEntry();
@@ -665,9 +666,10 @@ EidosValue_SP Species::ExecuteContextFunction_initializeMutationType(const std::
 	}
 	
 	// each new mutation type gets a unique zero-based index, used to categorize mutations
-	MutationType *new_mutation_type = new MutationType(*this, map_identifier, default_dominance, nucleotide_based, DES_type, DES_parameters, DES_strings, num_mutation_type_inits_);
+	MutationType *new_mutation_type = new MutationType(*this, map_identifier, default_dominance, nucleotide_based, DES_type, DES_parameters, DES_strings);
 	
-	mutation_types_.emplace(map_identifier, new_mutation_type);
+	mutation_types_VEC_.push_back(new_mutation_type);
+	mutation_types_MAP_.emplace(map_identifier, new_mutation_type);
 	
 	// define a new Eidos variable to refer to the new mutation type
 	EidosSymbolTableEntry &symbol_entry = new_mutation_type->SymbolTableEntry();
@@ -2349,8 +2351,8 @@ EidosValue_SP Species::GetProperty(EidosGlobalStringID p_property_id)
 			EidosValue_Object *vec = new (gEidosValuePool->AllocateChunk()) EidosValue_Object(gSLiM_GenomicElementType_Class);
 			EidosValue_SP result_SP = EidosValue_SP(vec);
 			
-			for (const auto &ge_type : genomic_element_types_)
-				vec->push_object_element_NORR(ge_type.second);
+			for (GenomicElementType *ge_type : genomic_element_types_VEC_)
+				vec->push_object_element_NORR(ge_type);
 			
 			return result_SP;
 		}
@@ -2387,8 +2389,8 @@ EidosValue_SP Species::GetProperty(EidosGlobalStringID p_property_id)
 			EidosValue_Object *vec = new (gEidosValuePool->AllocateChunk()) EidosValue_Object(gSLiM_MutationType_Class);
 			EidosValue_SP result_SP = EidosValue_SP(vec);
 			
-			for (const auto &mutation_type : mutation_types_)
-				vec->push_object_element_NORR(mutation_type.second);
+			for (MutationType *muttype : mutation_types_VEC_)
+				vec->push_object_element_NORR(muttype);
 			
 			return result_SP;
 		}

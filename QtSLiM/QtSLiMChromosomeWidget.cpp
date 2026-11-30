@@ -729,7 +729,7 @@ Chromosome *QtSLiMChromosomeWidget::focalChromosome(void)
     return nullptr;
 }
 
-double QtSLiMChromosomeWidget::MutationFitnessEffect(Species *displaySpecies, MutationTraitInfo *mut_trait_info)
+double QtSLiMChromosomeWidget::MutationFitnessEffect(const Species *displaySpecies, const MutationTraitInfo *mut_trait_info)
 {
     // This calculates the composite fitness effect of a mutation for all traits that have a direct fitness effect.
     slim_trait_index_t trait_count = displaySpecies->TraitCount();
@@ -738,7 +738,7 @@ double QtSLiMChromosomeWidget::MutationFitnessEffect(Species *displaySpecies, Mu
     
     for (slim_trait_index_t trait_index = 0; trait_index < trait_count; ++trait_index)
     {
-        Trait *trait = traits[trait_index];
+        const Trait *trait = traits[trait_index];
         
         if (trait->HasDirectFitnessEffect())
             fitnessEffect *= (double)mut_trait_info[trait_index].homozygous_effect_;
@@ -747,7 +747,7 @@ double QtSLiMChromosomeWidget::MutationFitnessEffect(Species *displaySpecies, Mu
     return fitnessEffect;
 }
 
-double QtSLiMChromosomeWidget::SubstitutionFitnessEffect(Species *displaySpecies, SubstitutionTraitInfo *sub_trait_info_)
+double QtSLiMChromosomeWidget::SubstitutionFitnessEffect(const Species *displaySpecies, const SubstitutionTraitInfo *sub_trait_info_)
 {
     // This calculates the composite fitness effect of a substitution for all traits that have a direct fitness effect.
     slim_trait_index_t trait_count = displaySpecies->TraitCount();
@@ -756,7 +756,7 @@ double QtSLiMChromosomeWidget::SubstitutionFitnessEffect(Species *displaySpecies
     
     for (slim_trait_index_t trait_index = 0; trait_index < trait_count; ++trait_index)
     {
-        Trait *trait = traits[trait_index];
+        const Trait *trait = traits[trait_index];
         
         if (trait->HasDirectFitnessEffect())
         {
@@ -770,7 +770,7 @@ double QtSLiMChromosomeWidget::SubstitutionFitnessEffect(Species *displaySpecies
     return fitnessEffect;
 }
 
-double QtSLiMChromosomeWidget::MutTypeFixedFitnessEffect(Species *displaySpecies, MutationType *mut_type)
+double QtSLiMChromosomeWidget::MutTypeFixedFitnessEffect(const Species *displaySpecies, const MutationType *mut_type)
 {
     // This calculates the composite fitness effect of a mutation type for all traits that have a direct fitness effect,
     // using the mutation type's fixed (type 'f') effect; if a direct fitness effect is not type 'f', NAN is returned.
@@ -780,11 +780,11 @@ double QtSLiMChromosomeWidget::MutTypeFixedFitnessEffect(Species *displaySpecies
     
     for (slim_trait_index_t trait_index = 0; trait_index < trait_count; ++trait_index)
     {
-        Trait *trait = traits[trait_index];
+        const Trait *trait = traits[trait_index];
         
         if (trait->HasDirectFitnessEffect())
         {
-            EffectSizeDistributionInfo &DES_info = mut_type->effect_size_distributions_[trait_index];
+            const EffectSizeDistributionInfo &DES_info = mut_type->effect_size_distributions_[trait_index];
             
             if (DES_info.DES_type_ != DESType::kFixed)
                 return std::numeric_limits<double>::quiet_NaN();
@@ -801,7 +801,7 @@ double QtSLiMChromosomeWidget::MutTypeFixedFitnessEffect(Species *displaySpecies
     return fitnessEffect;
 }
 
-bool QtSLiMChromosomeWidget::MutationFitnessEffectMatchesMutType(Species *displaySpecies, MutationType *mut_type, MutationTraitInfo *mut_trait_info)
+bool QtSLiMChromosomeWidget::MutationFitnessEffectMatchesMutType(const Species *displaySpecies, const MutationType *mut_type, const MutationTraitInfo *mut_trait_info)
 {
     // This checks that a given mutation matches its mutation type's fixed effects (see MutTypeFixedFitnessEffect())
     slim_trait_index_t trait_count = displaySpecies->TraitCount();
@@ -809,12 +809,12 @@ bool QtSLiMChromosomeWidget::MutationFitnessEffectMatchesMutType(Species *displa
     
     for (slim_trait_index_t trait_index = 0; trait_index < trait_count; ++trait_index)
     {
-        Trait *trait = traits[trait_index];
+        const Trait *trait = traits[trait_index];
         
         if (trait->HasDirectFitnessEffect())
         {
             // all direct fitness effects are guaranteed by MutTypeFixedFitnessEffect() to be type 'f'
-            EffectSizeDistributionInfo &DES_info = mut_type->effect_size_distributions_[trait_index];
+            const EffectSizeDistributionInfo &DES_info = mut_type->effect_size_distributions_[trait_index];
             double fixed_effect = DES_info.DES_parameters_[0];
             
             if ((slim_effect_t)fixed_effect != mut_trait_info[trait_index].effect_size_)
@@ -825,7 +825,7 @@ bool QtSLiMChromosomeWidget::MutationFitnessEffectMatchesMutType(Species *displa
     return true;
 }
 
-void QtSLiMChromosomeWidget::RGBForMutation(Trait *displayTrait, Species *displaySpecies, MutationTraitInfo *mut_trait_info, float *colorRed, float *colorGreen, float *colorBlue)
+void QtSLiMChromosomeWidget::RGBForMutation(const Trait *displayTrait, const Species *displaySpecies, const MutationTraitInfo *mut_trait_info, float *colorRed, float *colorGreen, float *colorBlue)
 {
     if (displayTrait == nullptr)
     {
@@ -846,7 +846,7 @@ void QtSLiMChromosomeWidget::RGBForMutation(Trait *displayTrait, Species *displa
     }
 }
 
-void QtSLiMChromosomeWidget::RGBForSubstitution(Trait *displayTrait, Species *displaySpecies, SubstitutionTraitInfo *sub_trait_info, float *colorRed, float *colorGreen, float *colorBlue)
+void QtSLiMChromosomeWidget::RGBForSubstitution(const Trait *displayTrait, const Species *displaySpecies, const SubstitutionTraitInfo *sub_trait_info, float *colorRed, float *colorGreen, float *colorBlue)
 {
     if (displayTrait == nullptr)
     {
@@ -1599,13 +1599,10 @@ void QtSLiMChromosomeWidget::updateDisplayedMutationTypes(Species *displaySpecie
     {
         if (displaySpecies)
         {
-            std::map<slim_objectid_t,MutationType*> &muttypes = displaySpecies->mutation_types_;
             std::vector<slim_objectid_t> &displayTypes = displayMuttypes();
             
-            for (const auto &muttype_iter : muttypes)
+            for (MutationType *muttype : displaySpecies->MutationTypes())
             {
-                MutationType *muttype = muttype_iter.second;
-                
                 if (displayTypes.size())
                 {
                     slim_objectid_t muttype_id = muttype->mutation_type_id_;

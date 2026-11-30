@@ -1968,7 +1968,7 @@ QtSLiMLegendSpec QtSLiMGraphView::mutationTypeLegendKey(void)
     if (!graphSpecies)
         return QtSLiMLegendSpec();
     
-    int mutationTypeCount = static_cast<int>(graphSpecies->mutation_types_.size());
+    int mutationTypeCount = static_cast<int>(graphSpecies->MutationTypes().size());
     
     // if we only have one mutation type, do not show a legend
     if (mutationTypeCount < 2)
@@ -1977,15 +1977,12 @@ QtSLiMLegendSpec QtSLiMGraphView::mutationTypeLegendKey(void)
     QtSLiMLegendSpec legend_key;
     
     // first we put in placeholders, of swatch type
-    std::map<slim_objectid_t,MutationType*> &mutTypes = graphSpecies->mutation_types_;
-    
-    for (size_t index = 0; index < mutTypes.size(); ++index)
+    for (__attribute__((__unused__)) const MutationType *mutationType : graphSpecies->MutationTypes())
         legend_key.emplace_back("placeholder", QColor());
     
     // then we replace the placeholders with lines, but we do it out of order, according to mutation_type_index_ values
-    for (const auto &mutationTypeIter : mutTypes)
+    for (const MutationType *mutationType : graphSpecies->MutationTypes())
     {
-        MutationType *mutationType = mutationTypeIter.second;
         int mutationTypeIndex = mutationType->mutation_type_index_;		// look up the index used for this mutation type in the history info; not necessarily sequential!
         QString labelString = QString("m%1").arg(mutationType->mutation_type_id_);
         QtSLiMLegendEntry &entry = legend_key[static_cast<size_t>(mutationTypeIndex)];
@@ -2505,11 +2502,8 @@ bool QtSLiMGraphView::addMutationTypesToMenu(QComboBox *mutTypeButton, int selec
 	
 	if (graphSpecies)
 	{
-		std::map<slim_objectid_t,MutationType*> &mutationTypes = graphSpecies->mutation_types_;
-		
-		for (const auto &mutTypeIter : mutationTypes)
+		for (const MutationType *mutationType : graphSpecies->MutationTypes())
 		{
-			MutationType *mutationType = mutTypeIter.second;
 			slim_objectid_t mutationTypeID = mutationType->mutation_type_id_;
 			int mutationTypeIndex = mutationType->mutation_type_index_;
 			QString mutationTypeString = QString("m%1").arg(mutationTypeID);

@@ -159,7 +159,7 @@ static const int spaceBetweenChromosomes = 5;
 	return base;
 }
 
-static double MutationFitnessEffect(Species *displaySpecies, MutationTraitInfo *mut_trait_info)
+static double MutationFitnessEffect(const Species *displaySpecies, const MutationTraitInfo *mut_trait_info)
 {
 	// This calculates the composite fitness effect of a mutation for all traits that have a direct fitness effect.
 	slim_trait_index_t trait_count = displaySpecies->TraitCount();
@@ -168,7 +168,7 @@ static double MutationFitnessEffect(Species *displaySpecies, MutationTraitInfo *
 	
 	for (slim_trait_index_t trait_index = 0; trait_index < trait_count; ++trait_index)
 	{
-		Trait *trait = traits[trait_index];
+		const Trait *trait = traits[trait_index];
 		
 		if (trait->HasDirectFitnessEffect())
 			fitnessEffect *= (double)mut_trait_info[trait_index].homozygous_effect_;
@@ -177,7 +177,7 @@ static double MutationFitnessEffect(Species *displaySpecies, MutationTraitInfo *
 	return fitnessEffect;
 }
 
-static double SubstitutionFitnessEffect(Species *displaySpecies, SubstitutionTraitInfo *sub_trait_info_)
+static double SubstitutionFitnessEffect(const Species *displaySpecies, const SubstitutionTraitInfo *sub_trait_info_)
 {
 	// This calculates the composite fitness effect of a substitution for all traits that have a direct fitness effect.
 	slim_trait_index_t trait_count = displaySpecies->TraitCount();
@@ -186,7 +186,7 @@ static double SubstitutionFitnessEffect(Species *displaySpecies, SubstitutionTra
 	
 	for (slim_trait_index_t trait_index = 0; trait_index < trait_count; ++trait_index)
 	{
-		Trait *trait = traits[trait_index];
+		const Trait *trait = traits[trait_index];
 		
 		if (trait->HasDirectFitnessEffect())
 		{
@@ -200,7 +200,7 @@ static double SubstitutionFitnessEffect(Species *displaySpecies, SubstitutionTra
 	return fitnessEffect;
 }
 
-static double MutTypeFixedFitnessEffect(Species *displaySpecies, MutationType *mut_type)
+static double MutTypeFixedFitnessEffect(const Species *displaySpecies, const MutationType *mut_type)
 {
 	// This calculates the composite fitness effect of a mutation type for all traits that have a direct fitness effect,
 	// using the mutation type's fixed (type 'f') effect; if a direct fitness effect is not type 'f', NAN is returned.
@@ -210,11 +210,11 @@ static double MutTypeFixedFitnessEffect(Species *displaySpecies, MutationType *m
 	
 	for (slim_trait_index_t trait_index = 0; trait_index < trait_count; ++trait_index)
 	{
-		Trait *trait = traits[trait_index];
+		const Trait *trait = traits[trait_index];
 		
 		if (trait->HasDirectFitnessEffect())
 		{
-			EffectSizeDistributionInfo &DES_info = mut_type->effect_size_distributions_[trait_index];
+			const EffectSizeDistributionInfo &DES_info = mut_type->effect_size_distributions_[trait_index];
 			
 			if (DES_info.DES_type_ != DESType::kFixed)
 				return std::numeric_limits<double>::quiet_NaN();
@@ -231,7 +231,7 @@ static double MutTypeFixedFitnessEffect(Species *displaySpecies, MutationType *m
 	return fitnessEffect;
 }
 
-static bool MutationFitnessEffectMatchesMutType(Species *displaySpecies, MutationType *mut_type, MutationTraitInfo *mut_trait_info)
+static bool MutationFitnessEffectMatchesMutType(const Species *displaySpecies, const MutationType *mut_type, const MutationTraitInfo *mut_trait_info)
 {
 	// This checks that a given mutation matches its mutation type's fixed effects (see MutTypeFixedFitnessEffect())
 	slim_trait_index_t trait_count = displaySpecies->TraitCount();
@@ -239,12 +239,12 @@ static bool MutationFitnessEffectMatchesMutType(Species *displaySpecies, Mutatio
 	
 	for (slim_trait_index_t trait_index = 0; trait_index < trait_count; ++trait_index)
 	{
-		Trait *trait = traits[trait_index];
+		const Trait *trait = traits[trait_index];
 		
 		if (trait->HasDirectFitnessEffect())
 		{
 			// all direct fitness effects are guaranteed by MutTypeFixedFitnessEffect() to be type 'f'
-			EffectSizeDistributionInfo &DES_info = mut_type->effect_size_distributions_[trait_index];
+			const EffectSizeDistributionInfo &DES_info = mut_type->effect_size_distributions_[trait_index];
 			double fixed_effect = DES_info.DES_parameters_[0];
 			
 			if ((slim_effect_t)fixed_effect != mut_trait_info[trait_index].effect_size_)
@@ -710,12 +710,8 @@ static bool MutationFitnessEffectMatchesMutType(Species *displaySpecies, Mutatio
 		
 		if (displaySpecies)
 		{
-			std::map<slim_objectid_t,MutationType*> &muttypes = displaySpecies->mutation_types_;
-			
-			for (const auto &muttype_iter : muttypes)
+			for (MutationType *muttype : displaySpecies->MutationTypes())
 			{
-				MutationType *muttype = muttype_iter.second;
-				
 				if (display_muttypes_.size())
 				{
 					slim_objectid_t muttype_id = muttype->mutation_type_id_;
@@ -797,10 +793,8 @@ static bool MutationFitnessEffectMatchesMutType(Species *displaySpecies, Mutatio
 		//	mutations[mutIndex]->gui_scratch_reference_count_ = 0;
 		
 		// Then loop through the declared mutation types
-		for (const auto &mutationTypeIter : displaySpecies->mutation_types_)
+		for (const MutationType *mut_type : displaySpecies->MutationTypes())
 		{
-			MutationType *mut_type = mutationTypeIter.second;
-			
 			if (mut_type->mutation_type_displayed_)
 			{
 				bool mut_type_fixed_color = !mut_type->color_.empty();
@@ -1111,11 +1105,8 @@ static bool MutationFitnessEffectMatchesMutType(Species *displaySpecies, Mutatio
 	{
 		display_muttypes_.clear();
 		
-		std::map<slim_objectid_t,MutationType*> &muttypes = displaySpecies->mutation_types_;
-		
-		for (const auto &muttype_iter : muttypes)
+		for (const MutationType *muttype : displaySpecies->MutationTypes())
 		{
-			MutationType *muttype = muttype_iter.second;
 			slim_objectid_t muttype_id = muttype->mutation_type_id_;
 			
 			if (!muttype->all_neutral_DES_)	// judges based on DES, not based on the actual neutrality of the mutations of this type!
@@ -1136,9 +1127,7 @@ static bool MutationFitnessEffectMatchesMutType(Species *displaySpecies, Mutatio
 		
 		if (displaySpecies)
 		{
-			std::map<slim_objectid_t,MutationType*> &muttypes = displaySpecies->mutation_types_;
-			
-			if (muttypes.size() > 0)
+			if (displaySpecies->MutationTypes().size() > 0)
 			{
 				NSMenu *menu = [[NSMenu alloc] initWithTitle:@"chromosome_menu"];
 				NSMenuItem *menuItem;
@@ -1153,9 +1142,8 @@ static bool MutationFitnessEffectMatchesMutType(Species *displaySpecies, Mutatio
 				// Make a sorted list of all mutation types we know – those that exist, and those that used to exist that we are displaying
 				std::vector<slim_objectid_t> all_muttypes;
 				
-				for (const auto &muttype_iter : muttypes)
+				for (const MutationType *muttype : displaySpecies->MutationTypes())
 				{
-					MutationType *muttype = muttype_iter.second;
 					slim_objectid_t muttype_id = muttype->mutation_type_id_;
 					
 					all_muttypes.emplace_back(muttype_id);
