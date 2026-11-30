@@ -42,6 +42,7 @@
 #include <vector>
 #include <algorithm>
 #include <utility>
+#include <string>
 
 #include "eidos_globals.h"
 #include "subpopulation.h"

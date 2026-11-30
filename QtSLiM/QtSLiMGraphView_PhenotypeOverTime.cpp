@@ -27,6 +27,10 @@
 #include <QDebug>
 
 #include <vector>
+#include <map>
+#include <limits>
+#include <string>
+#include <algorithm>
 
 #include "QtSLiMWindow.h"
 

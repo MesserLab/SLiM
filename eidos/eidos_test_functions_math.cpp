@@ -24,6 +24,7 @@
 #include <limits>
 #include <algorithm>
 #include <vector>
+#include <string>
 
 
 #pragma mark math

@@ -26,6 +26,7 @@
 #include <QDebug>
 
 #include <vector>
+#include <string>
 
 #include "QtSLiMWindow.h"
 #include "mutation_block.h"

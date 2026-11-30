@@ -36,6 +36,7 @@
 #include <algorithm>
 #include <vector>
 #include <string>
+#include <limits>
 
 
 static const int numberOfTicksPlusOne = 4;

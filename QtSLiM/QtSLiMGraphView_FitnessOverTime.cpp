@@ -27,6 +27,7 @@
 
 #include <limits>
 #include <vector>
+#include <string>
 
 #include "QtSLiMWindow.h"
 

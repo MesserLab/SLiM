@@ -45,10 +45,11 @@
 #include <QScreen>
 #include <QWindow>
 #include <QDebug>
-#include <cmath>
 
+#include <cmath>
 #include <string>
 #include <algorithm>
+#include <vector>
 
 #include "QtSLiMPreferences.h"
 #include "QtSLiMAppDelegate.h"
