@@ -70,10 +70,10 @@ void Substitution::_CheckHemizygousAccumulation(void)
 			
 			if (trait->SubstitutionAccumulationEnabled())
 			{
-				if (trait_info_[trait_index].effect_size_ == 0.0)
+				if (trait_info_[trait_index].effect_size_ == (slim_effect_t)0.0)
 					continue;
 				
-				if (trait_info_[trait_index].hemizygous_dominance_coeff_ == 1.0)
+				if (trait_info_[trait_index].hemizygous_dominance_coeff_ == (slim_effect_t)1.0)
 					continue;
 				
 				associated_chromosome->hemi_sub_accumulation_occurred_ = true;

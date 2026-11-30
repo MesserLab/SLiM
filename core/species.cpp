@@ -5175,15 +5175,17 @@ void Species::RunInitializeCallbacks(void)
 	// before we do anything else, let's sort the mutation type vector and genomic element type vector
 	// doing this early on hopefully avoids anybody having a dependency on the original order of creation
 	// then we set the indices of all the muttypes, which were -1 up until now
-	std::sort(mutation_types_VEC_.begin(), mutation_types_VEC_.end(),
-			  [](MutationType *mt1, MutationType *mt2) { return mt1->mutation_type_id_ < mt2->mutation_type_id_; });
-	std::sort(genomic_element_types_VEC_.begin(), genomic_element_types_VEC_.end(),
-			  [](GenomicElementType *ge1, GenomicElementType *ge2) { return ge1->genomic_element_type_id_ < ge2->genomic_element_type_id_; });
-	
-	int muttype_index = 0;
-	
-	for (MutationType *muttype : mutation_types_VEC_)
-		muttype->mutation_type_index_ = muttype_index++;
+	{
+		std::sort(mutation_types_VEC_.begin(), mutation_types_VEC_.end(),
+				  [](MutationType *mt1, MutationType *mt2) { return mt1->mutation_type_id_ < mt2->mutation_type_id_; });
+		std::sort(genomic_element_types_VEC_.begin(), genomic_element_types_VEC_.end(),
+				  [](GenomicElementType *ge1, GenomicElementType *ge2) { return ge1->genomic_element_type_id_ < ge2->genomic_element_type_id_; });
+		
+		int muttype_index = 0;
+		
+		for (MutationType *muttype : mutation_types_VEC_)
+			muttype->mutation_type_index_ = muttype_index++;
+	}
 	
 	//
 	// check for complete initialization
