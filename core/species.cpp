@@ -9535,7 +9535,21 @@ void Species::AddIndividualsToTable(Individual * const *p_individual, size_t p_n
 		// size for the amount of per-trait metadata that will be present for individuals of this species
 		slim_trait_index_t trait_count = TraitCount();
 		size_t total_metadata_size = sizeof(IndividualMetadataRec) + sizeof(_IndividualPerTraitMetadata) * trait_count;
+#pragma GCC diagnostic push
+#if defined(__has_warning)
+#if __has_warning("-Wvla-cxx-extension")
+#pragma GCC diagnostic ignored "-Wvla-cxx-extension"
+#endif
+#endif
+#pragma clang diagnostic push
+#if defined(__has_warning)
+#if __has_warning("-Wvla-cxx-extension")
+#pragma clang diagnostic ignored "-Wvla-cxx-extension"
+#endif
+#endif
 		uint8_t metadata_buffer[total_metadata_size];	// assumes compiler extension for variable-size stack allocation
+#pragma clang diagnostic pop
+#pragma GCC diagnostic pop
 		IndividualMetadataRec &metadata_rec = *(IndividualMetadataRec *)metadata_buffer;
 		MetadataForIndividual(ind, &metadata_rec);		// requires a metadata record of the appropriate size
 		

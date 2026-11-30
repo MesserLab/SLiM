@@ -560,7 +560,7 @@ void EidosClass::AddSignatureForProperty(EidosPropertySignature_CSP p_property_s
 		if (!property_signatures_dispatch_)
 			EIDOS_TERMINATION << "ERROR (EidosClass::AddSignatureForProperty): allocation failed; you may need to raise the memory limit for SLiM." << EidosTerminate(nullptr);
 		
-		EIDOS_BZERO(property_signatures_dispatch_ + property_signatures_dispatch_capacity_, (new_capacity - property_signatures_dispatch_capacity_) * sizeof(EidosPropertySignature_CSP));
+		EIDOS_BZERO((void *)(property_signatures_dispatch_ + property_signatures_dispatch_capacity_), (new_capacity - property_signatures_dispatch_capacity_) * sizeof(EidosPropertySignature_CSP));
 		property_signatures_dispatch_capacity_ = new_capacity;
 		
 		property_signatures_dispatch_[property_id] = p_property_signature;

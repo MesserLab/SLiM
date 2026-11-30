@@ -1382,7 +1382,7 @@ EidosValue_SP Eidos_ExecuteFunction_det(const std::vector<EidosValue_SP> &p_argu
 	{
 		determinant = std::round(determinant);	// in case of numerical error
 		
-		if (!std::isfinite(determinant) || (determinant < INT64_MIN) || (determinant > INT64_MAX))
+		if (!std::isfinite(determinant) || (determinant < (double)INT64_MIN) || (determinant > (double)INT64_MAX))
 			EIDOS_TERMINATION << "ERROR (Eidos_ExecuteFunction_det): integer overflow in function det(); you may wish to cast the matrix to float with asFloat() before calling this function." << EidosTerminate(nullptr);
 		
 		int64_t determinant_int = (int64_t)determinant;

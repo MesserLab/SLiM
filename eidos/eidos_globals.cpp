@@ -1683,7 +1683,21 @@ void Eidos_PrintStacktrace(FILE *p_out, unsigned int p_max_frames)
 	fprintf(p_out, "stack trace:\n");
 	
 	// storage array for stack trace address data
+#pragma GCC diagnostic push
+#if defined(__has_warning)
+#if __has_warning("-Wvla-cxx-extension")
+#pragma GCC diagnostic ignored "-Wvla-cxx-extension"
+#endif
+#endif
+#pragma clang diagnostic push
+#if defined(__has_warning)
+#if __has_warning("-Wvla-cxx-extension")
+#pragma clang diagnostic ignored "-Wvla-cxx-extension"
+#endif
+#endif
 	void* addrlist[p_max_frames+1];
+#pragma clang diagnostic pop
+#pragma GCC diagnostic pop
 	
 	// retrieve current stack addresses
 	int addrlen = backtrace(addrlist, static_cast<int>(sizeof(addrlist) / sizeof(void*)));
@@ -2442,7 +2456,21 @@ std::string Eidos_ResolvedPath(const std::string &p_path)
 		else
 		{
 			// reentrant version using getpwuid_r
+#pragma GCC diagnostic push
+#if defined(__has_warning)
+#if __has_warning("-Wvla-cxx-extension")
+#pragma GCC diagnostic ignored "-Wvla-cxx-extension"
+#endif
+#endif
+#pragma clang diagnostic push
+#if defined(__has_warning)
+#if __has_warning("-Wvla-cxx-extension")
+#pragma clang diagnostic ignored "-Wvla-cxx-extension"
+#endif
+#endif
 			char buffer[bufsize];
+#pragma clang diagnostic pop
+#pragma GCC diagnostic pop
 			struct passwd pwd, *result = NULL;
 			int retval = getpwuid_r(getuid(), &pwd, buffer, bufsize, &result);
 			

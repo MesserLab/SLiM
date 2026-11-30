@@ -1793,9 +1793,23 @@ void Population::EvolveSubpopulation(Subpopulation &p_subpop, bool p_mate_choice
 	// set up to draw migrants; this works the same in the sex and asex cases, and for males / females / hermaphrodites
 	// the way the code is now structured, "migrant" really includes everybody; we are a migrant source subpop for ourselves
 	int migrant_source_count = static_cast<int>(p_subpop.migrant_fractions_.size());
+#pragma GCC diagnostic push
+#if defined(__has_warning)
+#if __has_warning("-Wvla-cxx-extension")
+#pragma GCC diagnostic ignored "-Wvla-cxx-extension"
+#endif
+#endif
+#pragma clang diagnostic push
+#if defined(__has_warning)
+#if __has_warning("-Wvla-cxx-extension")
+#pragma clang diagnostic ignored "-Wvla-cxx-extension"
+#endif
+#endif
 	double migration_rates[migrant_source_count + 1];
 	Subpopulation *migration_sources[migrant_source_count + 1];
 	unsigned int num_migrants[migrant_source_count + 1];			// used by client code below; type constrained by gsl_ran_multinomial()
+#pragma clang diagnostic pop
+#pragma GCC diagnostic pop
 	
 	if (migrant_source_count > 0)
 	{
