@@ -4677,7 +4677,7 @@ EidosValue_SP Species::ExecuteMethod_registerMutationEffectCallback(EidosGlobalS
 	new_script_block->mutation_type_id_ = mut_type_id;
 	new_script_block->subpopulation_id_ = subpop_id;
 	new_script_block->trait_index_ = trait_index;
-	if (trait_index != -1)
+	if (trait_index >= 0)
 		new_script_block->trait_identifier_ = Traits()[trait_index]->Name();
 	
 	// SPECIES CONSISTENCY CHECK (done by AddScriptBlock())

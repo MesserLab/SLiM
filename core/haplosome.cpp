@@ -3007,6 +3007,19 @@ EidosValue_SP Haplosome_Class::ExecuteMethod_addMutations(EidosGlobalStringID p_
 	// TRAIT INVALIDATION: all trait values are invalidated, in each owning individual
 	slim_trait_index_t trait_count = species->TraitCount();
 	
+	// BCH 11/30/2026: if all the values for all traits are already invalidated, skip all this work
+	bool all_traits_invalidated = true;
+	
+	for (Trait *trait : species->Traits())
+		if (!trait->all_trait_values_invalidated_)
+		{
+			all_traits_invalidated = false;
+			break;
+		}
+	
+	if (all_traits_invalidated)
+		return gStaticEidosValueVOID;
+	
 	for (int haplosome_index = 0; haplosome_index < target_size; ++haplosome_index)
 	{
 		Haplosome *target_haplosome = targets[haplosome_index];
@@ -3538,6 +3551,20 @@ EidosValue_SP Haplosome_Class::ExecuteMethod_addNewMutation(EidosGlobalStringID 
 	}
 	
 	// TRAIT INVALIDATION: all trait values are invalidated, in each owning individual
+	
+	// BCH 11/30/2026: if all the values for all traits are already invalidated, skip all this work
+	bool all_traits_invalidated = true;
+	
+	for (Trait *trait : species->Traits())
+		if (!trait->all_trait_values_invalidated_)
+		{
+			all_traits_invalidated = false;
+			break;
+		}
+	
+	if (all_traits_invalidated)
+		return gStaticEidosValueVOID;
+	
 	for (int haplosome_index = 0; haplosome_index < target_size; ++haplosome_index)
 	{
 		Haplosome *target_haplosome = targets[haplosome_index];
@@ -5221,21 +5248,6 @@ EidosValue_SP Haplosome_Class::ExecuteMethod_removeMutations(EidosGlobalStringID
 		}
 	}
 	
-	// TRAIT INVALIDATION: all trait values are invalidated, in each owning individual
-	// FIXME MULTITRAIT: This is overkill; we can avoid invalidating individuals that didn't possess the mutation,
-	// and we can avoid invalidating traits with substitution accumulation if substitution was done by the removal.
-	slim_trait_index_t trait_count = species->TraitCount();
-	
-	for (int haplosome_index = 0; haplosome_index < target_size; ++haplosome_index)
-	{
-		Haplosome *target_haplosome = targets_data[haplosome_index];
-		Individual *target_individual = target_haplosome->OwningIndividual();
-		IndividualTraitInfo *trait_info = target_individual->trait_info_;
-		
-		for (slim_trait_index_t trait_index = 0; trait_index < trait_count; trait_index++)
-			trait_info[trait_index].phenotype_ = SLIM_PHENOTYPE_NAN;
-	}
-	
 	// TIMING RESTRICTION
 	// issue a warning if removeMutations() was called at a questionable time, but only if the mutations removed were non-neutral
 	// BCH: added the !create_substitutions check; if a substitution is being created, then it can be assumed that the mutation is fixed
@@ -5255,6 +5267,34 @@ EidosValue_SP Haplosome_Class::ExecuteMethod_removeMutations(EidosGlobalStringID
 		}
 		// Note that there is no equivalent problem in nonWF models, because fitness values are used for survival,
 		// not reproduction, and there is no event stage in the tick cycle that splits fitness from survival.
+	}
+	
+	// TRAIT INVALIDATION: all trait values are invalidated, in each owning individual
+	// FIXME MULTITRAIT: This is overkill; we can avoid invalidating individuals that didn't possess the mutation,
+	// and we can avoid invalidating traits with substitution accumulation if substitution was done by the removal.
+	slim_trait_index_t trait_count = species->TraitCount();
+	
+	// BCH 11/30/2026: if all the values for all traits are already invalidated, skip all this work
+	bool all_traits_invalidated = true;
+	
+	for (Trait *trait : species->Traits())
+		if (!trait->all_trait_values_invalidated_)
+		{
+			all_traits_invalidated = false;
+			break;
+		}
+	
+	if (all_traits_invalidated)
+		return gStaticEidosValueVOID;
+	
+	for (int haplosome_index = 0; haplosome_index < target_size; ++haplosome_index)
+	{
+		Haplosome *target_haplosome = targets_data[haplosome_index];
+		Individual *target_individual = target_haplosome->OwningIndividual();
+		IndividualTraitInfo *trait_info = target_individual->trait_info_;
+		
+		for (slim_trait_index_t trait_index = 0; trait_index < trait_count; trait_index++)
+			trait_info[trait_index].phenotype_ = SLIM_PHENOTYPE_NAN;
 	}
 	
 	return gStaticEidosValueVOID;

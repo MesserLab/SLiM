@@ -119,6 +119,14 @@ void Population::RemoveAllSubpopulationInfo(void)
 	
 	subpops_.clear();
 	
+	// BCH 11/30/2026: On the assumption that trait values are about to be read in, clear the
+	// "all trait values invalid" flag for all traits so the caller doesn't need to do it
+	const std::vector<Trait *> &traits = species_.Traits();
+	slim_trait_index_t trait_count = species_.TraitCount();
+	
+	for (slim_trait_index_t trait_index = 0; trait_index < trait_count; trait_index++)
+		traits[trait_index]->all_trait_values_invalidated_ = true;
+	
 	// Free all substitutions and clear out the substitution vectors
 	for (Chromosome *chromosome : species_.Chromosomes())
 	{

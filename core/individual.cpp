@@ -2961,6 +2961,7 @@ void Individual::SetProperty(EidosGlobalStringID p_property_id, const EidosValue
 					EIDOS_TERMINATION << "ERROR (Individual::SetProperty): property " << property_string << " is required to be finite or NAN." << EidosTerminate();
 				
 				trait_info_[trait->Index()].phenotype_ = new_phenotype;
+				trait->all_trait_values_invalidated_ = false;
 				
 				// Notify the species that phenotypes have been changed directly by the user, and are thus no longer based on genetics
 				species.PhenotypeChangedDirectly();
@@ -3438,6 +3439,8 @@ void Individual::SetProperty_Accelerated_TRAIT_VALUE(EidosGlobalStringID p_prope
 				value->trait_info_[trait_index].phenotype_ = new_phenotype;
 			}
 		}
+		
+		trait->all_trait_values_invalidated_ = false;
 	}
 	else
 	{
@@ -3465,6 +3468,7 @@ void Individual::SetProperty_Accelerated_TRAIT_VALUE(EidosGlobalStringID p_prope
 				slim_trait_index_t trait_index = trait->Index();
 				
 				value->trait_info_[trait_index].phenotype_ = new_phenotype;
+				trait->all_trait_values_invalidated_ = false;
 			}
 		}
 		else
@@ -3489,6 +3493,7 @@ void Individual::SetProperty_Accelerated_TRAIT_VALUE(EidosGlobalStringID p_prope
 					EIDOS_TERMINATION << "ERROR (Individual::SetProperty): property " << property_string << " is required to be finite or NAN." << EidosTerminate();
 				
 				value->trait_info_[trait_index].phenotype_ = new_phenotype;
+				trait->all_trait_values_invalidated_ = false;
 			}
 		}
 	}
@@ -5861,6 +5866,12 @@ EidosValue_SP Individual_Class::ExecuteMethod_setPhenotypeForTrait(EidosGlobalSt
 	species->GetTraitIndicesFromEidosValue(trait_indices, trait_value, "setPhenotypeForTrait");
 	slim_trait_index_t trait_count = (slim_trait_index_t)trait_indices.size();
 	
+	// mark each trait as not all invalidated, since trait values will be set below; being smarter than this seems too edge to bother
+	const std::vector<Trait *> &traits = species->Traits();
+	
+	for (slim_trait_index_t trait_index : trait_indices)
+		traits[trait_index]->all_trait_values_invalidated_ = false;
+	
 	if (phenotype_count == 1)
 	{
 		// pattern 1: setting a single phenotype value across one or more traits in one or more individuals
@@ -7902,6 +7913,7 @@ void Individual_Class::DemandPhenotype_INDIVIDUALS(Species *species, Individual 
 	// we only want to invalidate phenotypes that we are then going to demand; the goal here is to force
 	// recalculation of specifically the phenotypes that are being demanded, if callbacks affect them.
 	Population &population = species->population_;
+	const std::vector<Trait *> &traits = species->Traits();
 	bool has_active_callbacks = false;
 	
 	for (const SLiMEidosBlock *callback : mutationEffect_callbacks)
@@ -7933,6 +7945,19 @@ void Individual_Class::DemandPhenotype_INDIVIDUALS(Species *species, Individual 
 			if (callback_trait_index == -1)
 			{
 				// the callback applies to every trait that is being demanded
+				// BCH 11/30/2026: if all the values for all traits are already invalidated, skip all callbacks
+				bool all_traits_invalidated = true;
+				
+				for (slim_trait_index_t trait_index : p_trait_indices)
+					if (!traits[trait_index]->all_trait_values_invalidated_)
+					{
+						all_traits_invalidated = false;
+						break;
+					}
+				
+				if (all_traits_invalidated)
+					break;
+				
 				for (int individual_index = 0; individual_index < individuals_count; ++individual_index)
 				{
 					Individual *individual = individuals_buffer[individual_index];
@@ -7949,7 +7974,12 @@ void Individual_Class::DemandPhenotype_INDIVIDUALS(Species *species, Individual 
 			}
 			else
 			{
-				// the callback applies only to one specific trait; is that trait even being demanded?
+				// the callback applies only to one specific trait
+				// BCH 11/30/2026: if all the values we would invalidate are already invalidated, skip this callback
+				if (traits[callback_trait_index]->all_trait_values_invalidated_)
+					continue;
+				
+				// is the trait that the callback applies to even being demanded?
 				if (std::find(p_trait_indices.begin(), p_trait_indices.end(), callback_trait_index) == p_trait_indices.end())
 					continue;
 				
@@ -7996,6 +8026,10 @@ void Individual_Class::DemandPhenotype_INDIVIDUALS(Species *species, Individual 
 #endif
 	
 	// Note that our caller has already validated non-neutral caches and independent-dominance effects.
+	
+	// mark each trait as not all invalidated, since trait values will be set below
+	for (slim_trait_index_t trait_index : p_trait_indices)
+		traits[trait_index]->all_trait_values_invalidated_ = false;
 	
 	// If a trait is known to be "pure neutral" -- neutral even including the effects of callbacks, and not
 	// involving any non-neutral callbacks that need to be called for side effects -- then we want to handle
@@ -8805,6 +8839,7 @@ void Individual_Class::DemandPhenotype_SUBPOP(Species *species, Subpopulation *s
 	// recalculation of specifically the phenotypes that are being demanded, if callbacks affect them.
 	Individual **individuals_buffer = subpop->parent_individuals_.data();
 	int individuals_count = subpop->parent_subpop_size_;
+	const std::vector<Trait *> &traits = species->Traits();
 	
 	if (!f_force_recalc)
 	{
@@ -8835,6 +8870,19 @@ void Individual_Class::DemandPhenotype_SUBPOP(Species *species, Subpopulation *s
 				if (callback_trait_index == -1)
 				{
 					// the callback applies to every trait that is being demanded
+					// BCH 11/30/2026: if all the values for all traits are already invalidated, skip all callbacks
+					bool all_traits_invalidated = true;
+					
+					for (slim_trait_index_t trait_index : p_trait_indices)
+						if (!traits[trait_index]->all_trait_values_invalidated_)
+						{
+							all_traits_invalidated = false;
+							break;
+						}
+					
+					if (all_traits_invalidated)
+						break;
+					
 					for (int individual_index = 0; individual_index < individuals_count; ++individual_index)
 					{
 						Individual *individual = individuals_buffer[individual_index];
@@ -8846,7 +8894,12 @@ void Individual_Class::DemandPhenotype_SUBPOP(Species *species, Subpopulation *s
 				}
 				else
 				{
-					// the callback applies only to one specific trait; is that trait even being demanded?
+					// the callback applies only to one specific trait
+					// BCH 11/30/2026: if all the values we would invalidate are already invalidated, skip this callback
+					if (traits[callback_trait_index]->all_trait_values_invalidated_)
+						continue;
+					
+					// is the trait that the callback applies to even being demanded?
 					if (std::find(p_trait_indices.begin(), p_trait_indices.end(), callback_trait_index) == p_trait_indices.end())
 						continue;
 					
@@ -8864,6 +8917,10 @@ void Individual_Class::DemandPhenotype_SUBPOP(Species *species, Subpopulation *s
 	}
 	
 	// Note that our caller has already validated non-neutral caches and independent-dominance effects.
+	
+	// mark each trait as not all invalidated, since trait values will be set below
+	for (slim_trait_index_t trait_index : p_trait_indices)
+		traits[trait_index]->all_trait_values_invalidated_ = false;
 	
 	// If a trait is known to be "pure neutral" -- neutral even including the effects of callbacks, and not
 	// involving any non-neutral callbacks that need to be called for side effects -- then we want to handle

@@ -203,6 +203,16 @@ void Trait::InvalidateTraitValuesForAllIndividuals(IndividualSex p_sex)
 	// individuals might get validated.  The trait values of all remaining individuals would then need to be set
 	// to NAN to preserve their invalidation; but managing that in general seems tricky.  Let's keep it simple.
 	
+	// BCH 11/30/2026: Instead of that bad approach, here's a good approach: actually invalidate everybody when
+	// asked, but remember that we have done so with an "everybody is invalidated" flag.  Then the state of all
+	// individuals is actually correct, but we can skip further invalidation work downstream.  We just need to
+	// clear the "everybody is invalidated" flag when we set valid trait values, which is only done in a few
+	// places.
+	if (all_trait_values_invalidated_)
+		return;
+	
+	slim_trait_index_t trait_index = Index();
+	
 	if ((p_sex == IndividualSex::kUnspecified) || (p_sex == IndividualSex::kHermaphrodite))
 	{
 		for (const auto &subpop_iter : species_.population_.subpops_)
@@ -210,12 +220,11 @@ void Trait::InvalidateTraitValuesForAllIndividuals(IndividualSex p_sex)
 			const Subpopulation *subpop = subpop_iter.second;
 			
 			for (Individual *individual : subpop->parent_individuals_)
-			{
-				IndividualTraitInfo *trait_info = individual->trait_info_;
-				
-				trait_info[Index()].phenotype_ = SLIM_PHENOTYPE_NAN;
-			}
+				individual->trait_info_[trait_index].phenotype_ = SLIM_PHENOTYPE_NAN;
 		}
+		
+		// remember that all values are invalidated, so we can skip invalidation work later
+		all_trait_values_invalidated_ = true;
 	}
 	else
 	{
@@ -226,14 +235,8 @@ void Trait::InvalidateTraitValuesForAllIndividuals(IndividualSex p_sex)
 			const Subpopulation *subpop = subpop_iter.second;
 			
 			for (Individual *individual : subpop->parent_individuals_)
-			{
 				if (individual->sex_ == p_sex)
-				{
-					IndividualTraitInfo *trait_info = individual->trait_info_;
-					
-					trait_info[Index()].phenotype_ = SLIM_PHENOTYPE_NAN;
-				}
-			}
+					individual->trait_info_[trait_index].phenotype_ = SLIM_PHENOTYPE_NAN;
 		}
 	}
 }

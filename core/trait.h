@@ -150,6 +150,9 @@ public:
 	// callback overrides the nonneutral callback, because the nonneutral callback might have side effects.
 	mutable bool subject_to_non_global_neutral_callback_;
 	
+	// If the trait values of all individuals in the species are known to be invalidated (NAN), this flag gets
+	// set; it allows us to skip further trait value invalidation work, which can be quite time-consuming.
+	mutable bool all_trait_values_invalidated_ = false;
 	
 	Trait(const Trait&) = delete;									// no copying
 	Trait& operator=(const Trait&) = delete;						// no copying

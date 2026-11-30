@@ -661,6 +661,32 @@ void Species::NoteChangedMutationEffectCallback(SLiMEidosBlock *p_callback)
 	slim_objectid_t callback_subpop_id = p_callback->subpopulation_id_;
 	slim_trait_index_t callback_trait_index = p_callback->trait_index_;
 	slim_trait_index_t trait_count = TraitCount();
+	const std::vector<Trait *> &traits = Traits();
+	
+	// BCH 11/30/2026: We now try to be smart and skip work if all trait values are already invalidated.
+	if (callback_trait_index >= 0)
+	{
+		// the callback applies only to one specific trait; if it is invalidated, we're done
+		if (traits[callback_trait_index]->all_trait_values_invalidated_)
+			return;
+	}
+	else
+	{
+		// the callback applies to every trait; if they are all invalidated, skip
+		bool all_traits_invalidated = true;
+		
+		for (slim_trait_index_t trait_index = 0; trait_index < trait_count; trait_index++)
+			if (!traits[trait_index]->all_trait_values_invalidated_)
+			{
+				all_traits_invalidated = false;
+				break;
+			}
+		
+		if (all_traits_invalidated)
+			return;
+	}
+	
+	// at least one trait has (or might have) valid trait values, so we proceed with invalidation
 	
 	for (const auto &subpop_iter : population_.subpops_)
 	{
@@ -671,7 +697,7 @@ void Species::NoteChangedMutationEffectCallback(SLiMEidosBlock *p_callback)
 			slim_popsize_t individuals_count = subpop->parent_subpop_size_;
 			std::vector<Individual *> &individuals_buffer = subpop->parent_individuals_;
 			
-			if (callback_trait_index != -1)
+			if (callback_trait_index >= 0)
 			{
 				// the callback applies only to one specific trait; invalidate just that trait
 				for (int individual_index = 0; individual_index < individuals_count; ++individual_index)
@@ -684,7 +710,7 @@ void Species::NoteChangedMutationEffectCallback(SLiMEidosBlock *p_callback)
 			}
 			else
 			{
-				// the callback applies to every trait that is being demanded; we optimize a few cases here
+				// the callback applies to every trait; we optimize a few cases here
 				if (trait_count == 1)
 				{
 					for (int individual_index = 0; individual_index < individuals_count; ++individual_index)
@@ -732,6 +758,20 @@ void Species::NoteChangedMutationEffectCallback(SLiMEidosBlock *p_callback)
 			}
 		}
 	}
+	
+	if (callback_subpop_id == -1)
+	{
+		// since we just invalidated across every subpopulation, we can set the "all invalid" flag
+		if (callback_trait_index >= 0)
+		{
+			traits[callback_trait_index]->all_trait_values_invalidated_ = true;
+		}
+		else
+		{
+			for (slim_trait_index_t trait_index = 0; trait_index < trait_count; trait_index++)
+				traits[trait_index]->all_trait_values_invalidated_ = true;
+		}
+	}
 }
 
 void Species::InvalidateAllTraitValues(void)
@@ -742,6 +782,20 @@ void Species::InvalidateAllTraitValues(void)
 	// after readFromPopulationFile(), because that creates a new set of Individual objects, and those
 	// have invalidated phenotypes automatically.
 	slim_trait_index_t trait_count = TraitCount();
+	const std::vector<Trait *> &traits = Traits();
+	
+	// BCH 11/30/2026: We now try to be smart and skip work if all trait values are already invalidated.
+	bool all_traits_invalidated = true;
+	
+	for (slim_trait_index_t trait_index = 0; trait_index < trait_count; trait_index++)
+		if (!traits[trait_index]->all_trait_values_invalidated_)
+		{
+			all_traits_invalidated = false;
+			break;
+		}
+	
+	if (all_traits_invalidated)
+		return;
 	
 	for (const auto &subpop_iter : population_.subpops_)
 	{
@@ -758,6 +812,10 @@ void Species::InvalidateAllTraitValues(void)
 				trait_info[trait_index].phenotype_ = SLIM_PHENOTYPE_NAN;
 		}
 	}
+	
+	// since we just invalidated across every subpopulation, we can set the "all invalid" flag
+	for (slim_trait_index_t trait_index = 0; trait_index < trait_count; trait_index++)
+		traits[trait_index]->all_trait_values_invalidated_ = true;
 }
 
 void Species::CrosscheckAllTraitValues(void) const

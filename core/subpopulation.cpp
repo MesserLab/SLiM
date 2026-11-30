@@ -7864,6 +7864,21 @@ EidosValue_SP Subpopulation::ExecuteMethod_takeMigrants(EidosGlobalStringID p_me
 		// do not attempt to determine whether the spatially differential effect means that the migrants
 		// would actually change their trait value, since that would require knowing their original
 		// subpopulation, and that information has been lost; it isn't worth trying to track that.
+		// BCH 11/30/2026: We now try to be smart and skip work if all trait values are already invalidated.
+		bool all_traits_invalidated = true;
+		slim_trait_index_t trait_count = species->TraitCount();
+		const std::vector<Trait *> &traits = species->Traits();
+		
+		for (slim_trait_index_t trait_index = 0; trait_index < trait_count; trait_index++)
+			if (!traits[trait_index]->all_trait_values_invalidated_)
+			{
+				all_traits_invalidated = false;
+				break;
+			}
+		
+		if (all_traits_invalidated)
+			return gStaticEidosValueVOID;
+		
 		std::vector<SLiMEidosBlock*> callbacks = species->CallbackBlocksMatching(community_.Tick(), SLiMEidosBlockType::SLiMEidosMutationEffectCallback, -1, -1, -1, -1, -1, /* p_active_only */ true);
 		
 		if (callbacks.size())
@@ -7872,7 +7887,6 @@ EidosValue_SP Subpopulation::ExecuteMethod_takeMigrants(EidosGlobalStringID p_me
 			
 			static std::vector<bool> trait_needs_invalidation;
 			bool any_trait_needs_invalidation = false;
-			slim_trait_index_t trait_count = species->TraitCount();
 			
 			trait_needs_invalidation.clear();		// ensure that all entries are false by throwing away existing values
 			trait_needs_invalidation.resize(trait_count);
