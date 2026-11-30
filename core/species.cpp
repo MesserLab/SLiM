@@ -1958,8 +1958,9 @@ void Species::_ValidateNonNeutralCaches(const std::vector<slim_trait_index_t> &p
 		
 #if SLIM_PROFILE_NONNEUTRAL_CACHES() || DEBUG_TRAIT_DEMAND()
 		// PROFILING
-		int64_t recached_run_count = 0, total_run_count = 0;
-		int64_t mutations_cached = 0, mutations_omitted = 0, mutations_summarized = 0;
+        // FIXME BCH 11/30/2026: added __attribute__ ((unused)) to these variables for now; they could perhaps be used in profile output, but not yet I guess...
+		int64_t recached_run_count = 0, __attribute__ ((unused)) total_run_count = 0;
+		int64_t __attribute__ ((unused)) mutations_cached = 0, __attribute__ ((unused)) mutations_omitted = 0, __attribute__ ((unused)) mutations_summarized = 0;
 #endif
 		
 		if (local_doing_mutrun_experiments) chromosome->StartMutationRunExperimentClock();
