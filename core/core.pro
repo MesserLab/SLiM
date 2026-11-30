@@ -31,14 +31,18 @@ CONFIG += staticlib
 # Note that these settings are set in eidos.pro, core.pro, and QtSLiM.pro.
 message("Target architecture is: $${QMAKE_TARGET.arch}")
 
+@contains(QMAKE_TARGET.arch, x86_64) {
 QMAKE_CFLAGS += -Xarch_x86_64 -mavx2 -Xarch_x86_64 -mfma
 QMAKE_CXXFLAGS += -Xarch_x86_64 -mavx2 -Xarch_x86_64 -mfma
 
 QMAKE_CFLAGS += -Xarch_x86_64 -DEIDOS_HAS_AVX2=1 -Xarch_x86_64 -DEIDOS_HAS_FMA=1
 QMAKE_CXXFLAGS += -Xarch_x86_64 -DEIDOS_HAS_AVX2=1 -Xarch_x86_64 -DEIDOS_HAS_FMA=1
+}@
 
+@contains(QMAKE_TARGET.arch, arm64) {
 QMAKE_CFLAGS += -Xarch_arm64 -DEIDOS_HAS_NEON=1
 QMAKE_CXXFLAGS += -Xarch_arm64 -DEIDOS_HAS_NEON=1
+}
 
 
 # Set up to build QtSLiM; note that these settings are set in eidos.pro, core.pro, and QtSLiM.pro

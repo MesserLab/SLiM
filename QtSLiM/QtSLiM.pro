@@ -48,14 +48,18 @@ QMAKE_BUNDLE_DATA += docIconFiles
 # Note that these settings are set in eidos.pro, core.pro, and QtSLiM.pro.
 message("Target architecture is: $${QMAKE_TARGET.arch}")
 
+@contains(QMAKE_TARGET.arch, x86_64) {
 QMAKE_CFLAGS += -Xarch_x86_64 -mavx2 -Xarch_x86_64 -mfma
 QMAKE_CXXFLAGS += -Xarch_x86_64 -mavx2 -Xarch_x86_64 -mfma
 
 QMAKE_CFLAGS += -Xarch_x86_64 -DEIDOS_HAS_AVX2=1 -Xarch_x86_64 -DEIDOS_HAS_FMA=1
 QMAKE_CXXFLAGS += -Xarch_x86_64 -DEIDOS_HAS_AVX2=1 -Xarch_x86_64 -DEIDOS_HAS_FMA=1
+}@
 
+@contains(QMAKE_TARGET.arch, arm64) {
 QMAKE_CFLAGS += -Xarch_arm64 -DEIDOS_HAS_NEON=1
 QMAKE_CXXFLAGS += -Xarch_arm64 -DEIDOS_HAS_NEON=1
+}
 
 
 # Get the current Git SHA-1 and put it into a define; see https://stackoverflow.com/questions/27041573/print-git-hash-in-qt-as-macro-created-at-compile-time
