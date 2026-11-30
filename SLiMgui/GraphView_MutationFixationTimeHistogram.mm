@@ -3,7 +3,7 @@
 //  SLiM
 //
 //  Created by Ben Haller on 3/1/15.
-//  Copyright (c) 2015-2025 Benjamin C. Haller.  All rights reserved.
+//  Copyright (c) 2015-2026 Benjamin C. Haller.  All rights reserved.
 //	A product of the Messer Lab, http://messerlab.org/slim/
 //
 
@@ -58,7 +58,7 @@
 {
 	Species *displaySpecies = [self focalDisplaySpecies];
 	int binCount = [self histogramBinCount];
-	int mutationTypeCount = (int)displaySpecies->mutation_types_.size();
+	int mutationTypeCount = (int)displaySpecies->MutationTypes().size();
 	slim_tick_t *histogram = displaySpecies->population_.mutation_fixation_times_;
 	int64_t histogramBins = (int64_t)displaySpecies->population_.mutation_fixation_tick_slots_;	// fewer than binCount * mutationTypeCount may exist
 	static double *rebin = NULL;
@@ -114,7 +114,7 @@
 	Species *displaySpecies = [self focalDisplaySpecies];
 	double *plotData = [self fixationTimeDataWithController:controller];
 	int binCount = [self histogramBinCount];
-	int mutationTypeCount = (int)displaySpecies->mutation_types_.size();
+	int mutationTypeCount = (int)displaySpecies->MutationTypes().size();
 	
 	// plot our histogram bars
 	[self drawGroupedBarplotInInteriorRect:interiorRect withController:controller buffer:plotData subBinCount:mutationTypeCount mainBinCount:binCount firstBinValue:0.0 mainBinWidth:100.0];
@@ -135,11 +135,10 @@
 	Species *displaySpecies = [self focalDisplaySpecies];
 	double *plotData = [self fixationTimeDataWithController:controller];
 	int binCount = [self histogramBinCount];
-	int mutationTypeCount = (int)displaySpecies->mutation_types_.size();
+	int mutationTypeCount = (int)displaySpecies->MutationTypes().size();
 	
-	for (auto mutationTypeIter = displaySpecies->mutation_types_.begin(); mutationTypeIter != displaySpecies->mutation_types_.end(); ++mutationTypeIter)
+	for (const MutationType *mutationType : displaySpecies->MutationTypes())
 	{
-		MutationType *mutationType = (*mutationTypeIter).second;
 		int mutationTypeIndex = mutationType->mutation_type_index_;		// look up the index used for this mutation type in the history info; not necessarily sequential!
 		
 		[string appendFormat:@"\"m%lld\", ", (long long int)mutationType->mutation_type_id_];

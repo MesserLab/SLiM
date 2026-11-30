@@ -3,7 +3,7 @@
 //  SLiM
 //
 //  Created by Ben Haller on 3/30/2020.
-//  Copyright (c) 2020-2025 Benjamin C. Haller.  All rights reserved.
+//  Copyright (c) 2020-2026 Benjamin C. Haller.  All rights reserved.
 //	A product of the Messer Lab, http://messerlab.org/slim/
 //
 
@@ -67,7 +67,7 @@ double *QtSLiMGraphView_LossTimeHistogram::lossTimeData(void)
 {
     int binCount = histogramBinCount_;
     Species *graphSpecies = focalDisplaySpecies();
-	int mutationTypeCount = static_cast<int>(graphSpecies->mutation_types_.size());
+	int mutationTypeCount = static_cast<int>(graphSpecies->MutationTypes().size());
 	slim_tick_t *histogram = graphSpecies->population_.mutation_loss_times_;
 	int64_t histogramBins = static_cast<int64_t>(graphSpecies->population_.mutation_loss_tick_slots_);	// fewer than binCount * mutationTypeCount may exist
 	static double *rebin = nullptr;
@@ -123,7 +123,7 @@ void QtSLiMGraphView_LossTimeHistogram::drawGraph(QPainter &painter, QRect inter
     double *plotData = lossTimeData();
 	int binCount = histogramBinCount_;
     Species *graphSpecies = focalDisplaySpecies();
-    int mutationTypeCount = static_cast<int>(graphSpecies->mutation_types_.size());
+    int mutationTypeCount = static_cast<int>(graphSpecies->MutationTypes().size());
 	
 	// plot our histogram bars
 	drawGroupedBarplot(painter, interiorRect, plotData, mutationTypeCount, binCount, 0.0, 10.0);
@@ -144,11 +144,10 @@ void QtSLiMGraphView_LossTimeHistogram::appendStringForData(QString &string)
 	double *plotData = lossTimeData();
 	int binCount = histogramBinCount_;
     Species *graphSpecies = focalDisplaySpecies();
-    int mutationTypeCount = static_cast<int>(graphSpecies->mutation_types_.size());
+    int mutationTypeCount = static_cast<int>(graphSpecies->MutationTypes().size());
 	
-	for (auto mutationTypeIter : graphSpecies->mutation_types_)
+	for (const MutationType *mutationType : graphSpecies->MutationTypes())
 	{
-		MutationType *mutationType = mutationTypeIter.second;
 		int mutationTypeIndex = mutationType->mutation_type_index_;		// look up the index used for this mutation type in the history info; not necessarily sequential!
 		
         string.append(QString("\"m%1\", ").arg(mutationType->mutation_type_id_));

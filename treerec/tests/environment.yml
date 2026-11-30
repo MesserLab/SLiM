@@ -2,9 +2,9 @@ channels:
   - conda-forge
   - nodefaults
 dependencies:
-  - tskit >= 0.4.1
-  - msprime >= 1.2.0
-  - pyslim >= 1.0.4
+  - tskit >= 1.0.4
+  - msprime >= 1.4.5
+  - pyslim >= 1.1.1
   - setuptools
   - filelock
   - numpy
