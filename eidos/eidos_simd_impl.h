@@ -85,8 +85,10 @@
 
 // Disable certain warnings for the remainder of this file
 #pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunknown-warning-option"
 #pragma GCC diagnostic ignored "-Waggressive-loop-optimizations"
 #pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wunknown-warning-option"
 #pragma clang diagnostic ignored "-Waggressive-loop-optimizations"
 
 
@@ -97,6 +99,39 @@
 // They handle the loop, SIMD processing, and scalar remainder.
 
 namespace EIDOS_SIMD_IMPL_NAMESPACE {
+
+// BCH 11/30/2026: Adding prototypes here to get rid of "no previous prototype" warnings
+void sqrt_float64(const double *input, double *output, int64_t count);
+void abs_float64(const double *input, double *output, int64_t count);
+void floor_float64(const double *input, double *output, int64_t count);
+void ceil_float64(const double *input, double *output, int64_t count);
+void trunc_float64(const double *input, double *output, int64_t count);
+void round_float64(const double *input, double *output, int64_t count);
+void exp_float64(const double *input, double *output, int64_t count);
+void log_float64(const double *input, double *output, int64_t count);
+void log10_float64(const double *input, double *output, int64_t count);
+void log2_float64(const double *input, double *output, int64_t count);
+void sin_float64(const double *input, double *output, int64_t count);
+void cos_float64(const double *input, double *output, int64_t count);
+void tan_float64(const double *input, double *output, int64_t count);
+void asin_float64(const double *input, double *output, int64_t count);
+void acos_float64(const double *input, double *output, int64_t count);
+void atan_float64(const double *input, double *output, int64_t count);
+void atan2_float64(const double *y, const double *x, double *output, int64_t count);
+void pow_float64(const double *base, const double *exp, double *output, int64_t count);
+void pow_float64_scalar_exp(const double *base, double exp_scalar, double *output, int64_t count);
+void pow_float64_scalar_base(double base_scalar, const double *exp, double *output, int64_t count);
+double sum_float64(const double *input, int64_t count);
+double product_float64(const double *input, int64_t count);
+void exp_float32(const float *input, float *output, int64_t count);
+void exp_kernel_float32(float *distances, int64_t count, float fmax, float lambda);
+void normal_kernel_float32(float *distances, int64_t count, float fmax, float two_sigma_sq);
+void tdist_kernel_float32(float *distances, int64_t count, float fmax, float nu, float tau);
+void cauchy_kernel_float32(float *distances, int64_t count, float fmax, float lambda);
+void linear_kernel_float32(float *distances, int64_t count, float fmax, float max_distance);
+void convolve_dot_product_float64(const double *kernel_ptr, const double *pixel_ptr, int64_t count, double &kernel_sum, double &conv_sum);
+void convolve_dot_product_scaled_float64(const double *kernel_ptr, const double *pixel_ptr, int64_t count, double coverage, double &kernel_sum, double &conv_sum);
+
 
 // ---------------------
 // Square Root: sqrt(x)
