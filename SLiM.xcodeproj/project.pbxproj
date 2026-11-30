@@ -7,6 +7,51 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		98015B7330BE07390032DF21 /* eidos_simd_sse42.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B7230BE07390032DF21 /* eidos_simd_sse42.cpp */; };
+		98015B7430BE07390032DF21 /* eidos_simd.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B6E30BE07390032DF21 /* eidos_simd.cpp */; };
+		98015B7530BE07390032DF21 /* eidos_simd_neon.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B7030BE07390032DF21 /* eidos_simd_neon.cpp */; };
+		98015B7630BE07390032DF21 /* eidos_simd_avx2.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B6F30BE07390032DF21 /* eidos_simd_avx2.cpp */; };
+		98015B7730BE07390032DF21 /* eidos_simd_scalar.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B7130BE07390032DF21 /* eidos_simd_scalar.cpp */; };
+		98015B7830BE07390032DF21 /* eidos_simd_sse42.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B7230BE07390032DF21 /* eidos_simd_sse42.cpp */; };
+		98015B7930BE07390032DF21 /* eidos_simd.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B6E30BE07390032DF21 /* eidos_simd.cpp */; };
+		98015B7A30BE07390032DF21 /* eidos_simd_neon.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B7030BE07390032DF21 /* eidos_simd_neon.cpp */; };
+		98015B7B30BE07390032DF21 /* eidos_simd_avx2.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B6F30BE07390032DF21 /* eidos_simd_avx2.cpp */; };
+		98015B7C30BE07390032DF21 /* eidos_simd_scalar.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B7130BE07390032DF21 /* eidos_simd_scalar.cpp */; };
+		98015B7D30BE07390032DF21 /* eidos_simd_sse42.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B7230BE07390032DF21 /* eidos_simd_sse42.cpp */; };
+		98015B7E30BE07390032DF21 /* eidos_simd.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B6E30BE07390032DF21 /* eidos_simd.cpp */; };
+		98015B7F30BE07390032DF21 /* eidos_simd_neon.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B7030BE07390032DF21 /* eidos_simd_neon.cpp */; };
+		98015B8030BE07390032DF21 /* eidos_simd_avx2.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B6F30BE07390032DF21 /* eidos_simd_avx2.cpp */; };
+		98015B8130BE07390032DF21 /* eidos_simd_scalar.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B7130BE07390032DF21 /* eidos_simd_scalar.cpp */; };
+		98015B8230BE07390032DF21 /* eidos_simd_sse42.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B7230BE07390032DF21 /* eidos_simd_sse42.cpp */; };
+		98015B8330BE07390032DF21 /* eidos_simd.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B6E30BE07390032DF21 /* eidos_simd.cpp */; };
+		98015B8430BE07390032DF21 /* eidos_simd_neon.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B7030BE07390032DF21 /* eidos_simd_neon.cpp */; };
+		98015B8530BE07390032DF21 /* eidos_simd_avx2.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B6F30BE07390032DF21 /* eidos_simd_avx2.cpp */; };
+		98015B8630BE07390032DF21 /* eidos_simd_scalar.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B7130BE07390032DF21 /* eidos_simd_scalar.cpp */; };
+		98015B8730BE07390032DF21 /* eidos_simd_sse42.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B7230BE07390032DF21 /* eidos_simd_sse42.cpp */; };
+		98015B8830BE07390032DF21 /* eidos_simd.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B6E30BE07390032DF21 /* eidos_simd.cpp */; };
+		98015B8930BE07390032DF21 /* eidos_simd_neon.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B7030BE07390032DF21 /* eidos_simd_neon.cpp */; };
+		98015B8A30BE07390032DF21 /* eidos_simd_avx2.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B6F30BE07390032DF21 /* eidos_simd_avx2.cpp */; };
+		98015B8B30BE07390032DF21 /* eidos_simd_scalar.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B7130BE07390032DF21 /* eidos_simd_scalar.cpp */; };
+		98015B8C30BE07390032DF21 /* eidos_simd_sse42.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B7230BE07390032DF21 /* eidos_simd_sse42.cpp */; };
+		98015B8D30BE07390032DF21 /* eidos_simd.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B6E30BE07390032DF21 /* eidos_simd.cpp */; };
+		98015B8E30BE07390032DF21 /* eidos_simd_neon.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B7030BE07390032DF21 /* eidos_simd_neon.cpp */; };
+		98015B8F30BE07390032DF21 /* eidos_simd_avx2.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B6F30BE07390032DF21 /* eidos_simd_avx2.cpp */; };
+		98015B9030BE07390032DF21 /* eidos_simd_scalar.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B7130BE07390032DF21 /* eidos_simd_scalar.cpp */; };
+		98015B9130BE07390032DF21 /* eidos_simd_sse42.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B7230BE07390032DF21 /* eidos_simd_sse42.cpp */; };
+		98015B9230BE07390032DF21 /* eidos_simd.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B6E30BE07390032DF21 /* eidos_simd.cpp */; };
+		98015B9330BE07390032DF21 /* eidos_simd_neon.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B7030BE07390032DF21 /* eidos_simd_neon.cpp */; };
+		98015B9430BE07390032DF21 /* eidos_simd_avx2.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B6F30BE07390032DF21 /* eidos_simd_avx2.cpp */; };
+		98015B9530BE07390032DF21 /* eidos_simd_scalar.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B7130BE07390032DF21 /* eidos_simd_scalar.cpp */; };
+		98015B9630BE07390032DF21 /* eidos_simd_sse42.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B7230BE07390032DF21 /* eidos_simd_sse42.cpp */; };
+		98015B9730BE07390032DF21 /* eidos_simd.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B6E30BE07390032DF21 /* eidos_simd.cpp */; };
+		98015B9830BE07390032DF21 /* eidos_simd_neon.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B7030BE07390032DF21 /* eidos_simd_neon.cpp */; };
+		98015B9930BE07390032DF21 /* eidos_simd_avx2.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B6F30BE07390032DF21 /* eidos_simd_avx2.cpp */; };
+		98015B9A30BE07390032DF21 /* eidos_simd_scalar.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B7130BE07390032DF21 /* eidos_simd_scalar.cpp */; };
+		98015B9B30BE07390032DF21 /* eidos_simd_sse42.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B7230BE07390032DF21 /* eidos_simd_sse42.cpp */; };
+		98015B9C30BE07390032DF21 /* eidos_simd.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B6E30BE07390032DF21 /* eidos_simd.cpp */; };
+		98015B9D30BE07390032DF21 /* eidos_simd_neon.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B7030BE07390032DF21 /* eidos_simd_neon.cpp */; };
+		98015B9E30BE07390032DF21 /* eidos_simd_avx2.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B6F30BE07390032DF21 /* eidos_simd_avx2.cpp */; };
+		98015B9F30BE07390032DF21 /* eidos_simd_scalar.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 98015B7130BE07390032DF21 /* eidos_simd_scalar.cpp */; };
 		9801EEB72E9F28A10017C779 /* mutation_block.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 9801EEB62E9F28980017C779 /* mutation_block.cpp */; };
 		9801EEB82E9F28A10017C779 /* mutation_block.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 9801EEB62E9F28980017C779 /* mutation_block.cpp */; };
 		9801EEB92E9F28A10017C779 /* mutation_block.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 9801EEB62E9F28980017C779 /* mutation_block.cpp */; };
@@ -1770,6 +1815,11 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		98015B6E30BE07390032DF21 /* eidos_simd.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = eidos_simd.cpp; sourceTree = "<group>"; };
+		98015B6F30BE07390032DF21 /* eidos_simd_avx2.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = eidos_simd_avx2.cpp; sourceTree = "<group>"; };
+		98015B7030BE07390032DF21 /* eidos_simd_neon.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = eidos_simd_neon.cpp; sourceTree = "<group>"; };
+		98015B7130BE07390032DF21 /* eidos_simd_scalar.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = eidos_simd_scalar.cpp; sourceTree = "<group>"; };
+		98015B7230BE07390032DF21 /* eidos_simd_sse42.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = eidos_simd_sse42.cpp; sourceTree = "<group>"; };
 		9801EEB52E9F28840017C779 /* mutation_block.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = mutation_block.h; sourceTree = "<group>"; };
 		9801EEB62E9F28980017C779 /* mutation_block.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = mutation_block.cpp; sourceTree = "<group>"; };
 		98024741215D85880025D29C /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/FindRecipePanel.xib; sourceTree = "<group>"; };
@@ -2715,6 +2765,11 @@
 			children = (
 				9873B12328CE26CD00582D83 /* eidos_openmp.h */,
 				9860DCB22EEDAADD004B9CC0 /* eidos_simd.h */,
+				98015B6E30BE07390032DF21 /* eidos_simd.cpp */,
+				98015B6F30BE07390032DF21 /* eidos_simd_avx2.cpp */,
+				98015B7030BE07390032DF21 /* eidos_simd_neon.cpp */,
+				98015B7130BE07390032DF21 /* eidos_simd_scalar.cpp */,
+				98015B7230BE07390032DF21 /* eidos_simd_sse42.cpp */,
 				98E9A6B71A3CE35E000AD4FC /* eidos_rng.h */,
 				98E9A6B61A3CE35E000AD4FC /* eidos_rng.cpp */,
 				98321F931B406B67007337A3 /* eidos_globals.h */,
@@ -3725,6 +3780,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				98C8219A1C7A983800548839 /* coerce.c in Sources */,
+				98015B8730BE07390032DF21 /* eidos_simd_sse42.cpp in Sources */,
+				98015B8830BE07390032DF21 /* eidos_simd.cpp in Sources */,
+				98015B8930BE07390032DF21 /* eidos_simd_neon.cpp in Sources */,
+				98015B8A30BE07390032DF21 /* eidos_simd_avx2.cpp in Sources */,
+				98015B8B30BE07390032DF21 /* eidos_simd_scalar.cpp in Sources */,
 				9807663724493E0B00F6CBB4 /* compress.c in Sources */,
 				987A70142AE8032100A049E2 /* laplace.c in Sources */,
 				981DC36728E26F8B000ABE91 /* eidos_functions_distributions.cpp in Sources */,
@@ -3905,6 +3965,11 @@
 				98C8212E1C7A980000548839 /* gausszig.c in Sources */,
 				9836868127CD72E900683639 /* community_eidos.cpp in Sources */,
 				98EDB4CF2E652F4A00CC8798 /* lu.c in Sources */,
+				98015B7830BE07390032DF21 /* eidos_simd_sse42.cpp in Sources */,
+				98015B7930BE07390032DF21 /* eidos_simd.cpp in Sources */,
+				98015B7A30BE07390032DF21 /* eidos_simd_neon.cpp in Sources */,
+				98015B7B30BE07390032DF21 /* eidos_simd_avx2.cpp in Sources */,
+				98015B7C30BE07390032DF21 /* eidos_simd_scalar.cpp in Sources */,
 				984824EE210B9E8F002402A5 /* ddot.c in Sources */,
 				9878A93F1A4E57E70007B9D6 /* species.cpp in Sources */,
 				9893C7DD1CDA2D650029AC94 /* eidos_beep.cpp in Sources */,
@@ -4085,6 +4150,11 @@
 				986152252B167AED0083E68F /* sparse_vector.cpp in Sources */,
 				9861524F2B167B4E0083E68F /* message.c in Sources */,
 				98EDB4D52E652F4A00CC8798 /* lu.c in Sources */,
+				98015B7D30BE07390032DF21 /* eidos_simd_sse42.cpp in Sources */,
+				98015B7E30BE07390032DF21 /* eidos_simd.cpp in Sources */,
+				98015B7F30BE07390032DF21 /* eidos_simd_neon.cpp in Sources */,
+				98015B8030BE07390032DF21 /* eidos_simd_avx2.cpp in Sources */,
+				98015B8130BE07390032DF21 /* eidos_simd_scalar.cpp in Sources */,
 				9861522B2B167B4E0083E68F /* interp2d.c in Sources */,
 				986152692B167B4E0083E68F /* minmax.c in Sources */,
 				986152552B167B4E0083E68F /* inline.c in Sources */,
@@ -4343,6 +4413,11 @@
 				9807663124493E0B00F6CBB4 /* gzwrite.c in Sources */,
 				9893C7E01CDA2FC20029AC94 /* eidos_beep.cpp in Sources */,
 				98C821711C7A983800548839 /* mt.c in Sources */,
+				98015B8230BE07390032DF21 /* eidos_simd_sse42.cpp in Sources */,
+				98015B8330BE07390032DF21 /* eidos_simd.cpp in Sources */,
+				98015B8430BE07390032DF21 /* eidos_simd_neon.cpp in Sources */,
+				98015B8530BE07390032DF21 /* eidos_simd_avx2.cpp in Sources */,
+				98015B8630BE07390032DF21 /* eidos_simd_scalar.cpp in Sources */,
 				980566E425A7C5B9008D3C7F /* fdist.c in Sources */,
 				98C821761C7A983800548839 /* gamma.c in Sources */,
 				984824F6210B9F32002402A5 /* ddot.c in Sources */,
@@ -4406,6 +4481,11 @@
 				98CF520D294A3FC900557BBA /* interaction_type.cpp in Sources */,
 				98CF520E294A3FC900557BBA /* subpopulation.cpp in Sources */,
 				98CF520F294A3FC900557BBA /* community.cpp in Sources */,
+				98015B9130BE07390032DF21 /* eidos_simd_sse42.cpp in Sources */,
+				98015B9230BE07390032DF21 /* eidos_simd.cpp in Sources */,
+				98015B9330BE07390032DF21 /* eidos_simd_neon.cpp in Sources */,
+				98015B9430BE07390032DF21 /* eidos_simd_avx2.cpp in Sources */,
+				98015B9530BE07390032DF21 /* eidos_simd_scalar.cpp in Sources */,
 				98CF5210294A3FC900557BBA /* eidos_test_operators_comparison.cpp in Sources */,
 				98CF5211294A3FC900557BBA /* EidosTextView.mm in Sources */,
 				98CF5212294A3FC900557BBA /* swap.c in Sources */,
@@ -4700,6 +4780,11 @@
 				98CF53F4294A714200557BBA /* gzwrite.c in Sources */,
 				98CF53F5294A714200557BBA /* eidos_beep.cpp in Sources */,
 				98CF53F6294A714200557BBA /* mt.c in Sources */,
+				98015B7330BE07390032DF21 /* eidos_simd_sse42.cpp in Sources */,
+				98015B7430BE07390032DF21 /* eidos_simd.cpp in Sources */,
+				98015B7530BE07390032DF21 /* eidos_simd_neon.cpp in Sources */,
+				98015B7630BE07390032DF21 /* eidos_simd_avx2.cpp in Sources */,
+				98015B7730BE07390032DF21 /* eidos_simd_scalar.cpp in Sources */,
 				98CF53F7294A714200557BBA /* fdist.c in Sources */,
 				98CF53F8294A714200557BBA /* gamma.c in Sources */,
 				98CF53F9294A714200557BBA /* ddot.c in Sources */,
@@ -4763,6 +4848,11 @@
 				98DB3D701E6122AE00E2C200 /* interaction_type.cpp in Sources */,
 				98D4C1E21A6F544800FFB083 /* subpopulation.cpp in Sources */,
 				9836867527CD40CF00683639 /* community.cpp in Sources */,
+				98015B9B30BE07390032DF21 /* eidos_simd_sse42.cpp in Sources */,
+				98015B9C30BE07390032DF21 /* eidos_simd.cpp in Sources */,
+				98015B9D30BE07390032DF21 /* eidos_simd_neon.cpp in Sources */,
+				98015B9E30BE07390032DF21 /* eidos_simd_avx2.cpp in Sources */,
+				98015B9F30BE07390032DF21 /* eidos_simd_scalar.cpp in Sources */,
 				985F3F0724BA310100E712E0 /* eidos_test_operators_comparison.cpp in Sources */,
 				98D218C51B2E213200156FC3 /* EidosTextView.mm in Sources */,
 				98332AF81FDBC42600274FF0 /* swap.c in Sources */,
@@ -4940,6 +5030,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				98D7EB8528CE557C00DEAAC4 /* coerce.c in Sources */,
+				98015B8C30BE07390032DF21 /* eidos_simd_sse42.cpp in Sources */,
+				98015B8D30BE07390032DF21 /* eidos_simd.cpp in Sources */,
+				98015B8E30BE07390032DF21 /* eidos_simd_neon.cpp in Sources */,
+				98015B8F30BE07390032DF21 /* eidos_simd_avx2.cpp in Sources */,
+				98015B9030BE07390032DF21 /* eidos_simd_scalar.cpp in Sources */,
 				98D7EB8628CE557C00DEAAC4 /* compress.c in Sources */,
 				987A70152AE8032100A049E2 /* laplace.c in Sources */,
 				98D7EB8728CE557C00DEAAC4 /* eidos_value.cpp in Sources */,
@@ -5120,6 +5215,11 @@
 				98D7ECBD28CE58FC00DEAAC4 /* gausszig.c in Sources */,
 				98D7ECBE28CE58FC00DEAAC4 /* community_eidos.cpp in Sources */,
 				98EDB4D72E652F4A00CC8798 /* lu.c in Sources */,
+				98015B9630BE07390032DF21 /* eidos_simd_sse42.cpp in Sources */,
+				98015B9730BE07390032DF21 /* eidos_simd.cpp in Sources */,
+				98015B9830BE07390032DF21 /* eidos_simd_neon.cpp in Sources */,
+				98015B9930BE07390032DF21 /* eidos_simd_avx2.cpp in Sources */,
+				98015B9A30BE07390032DF21 /* eidos_simd_scalar.cpp in Sources */,
 				98D7ECBF28CE58FC00DEAAC4 /* ddot.c in Sources */,
 				98D7ECC028CE58FC00DEAAC4 /* species.cpp in Sources */,
 				98D7ECC128CE58FC00DEAAC4 /* eidos_beep.cpp in Sources */,
