@@ -203,6 +203,9 @@ public:
 	inline __attribute__((always_inline)) slim_trait_offset_t IndividualOffsetDistributionMean(void) const { return individualOffsetDistributionMean_; }	// NOTE: this is the mean before the exp() post-transform
 	inline __attribute__((always_inline)) slim_trait_offset_t IndividualOffsetDistributionSD(void) const { return individualOffsetDistributionSD_; }		// NOTE: this is the SD before the exp() post-transform
 	
+	inline __attribute__((always_inline)) bool _IndividualOffsetDistributionIsFixed0(void) const { return (individualOffsetDistributionFixed_ && (individualOffsetDistributionFixedValue_ == (slim_trait_offset_t)0.0)); }
+	inline __attribute__((always_inline)) bool _IndividualOffsetDistributionIsFixed1(void) const { return (individualOffsetDistributionFixed_ && (individualOffsetDistributionFixedValue_ == (slim_trait_offset_t)1.0)); }
+	
 	inline __attribute__((always_inline)) void IndividualOffsetChanged(void) { individualOffsetEverOverridden_ = true; }
 	inline __attribute__((always_inline)) bool IndividualOffsetEverChanged(void) { return individualOffsetEverOverridden_; }
 	inline __attribute__((always_inline)) void _ClearIndividualOffsetChanged(void) { individualOffsetEverOverridden_ = false; }
