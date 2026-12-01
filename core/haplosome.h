@@ -402,7 +402,8 @@ public:
 			if (mutrun_count_ == 1)
 			{
 				// This optimization does seem to make a significant difference...
-				run_buffer_[0] = p_source_haplosome.mutruns_[0];
+				// BCH 12/1/2026: Note that we can use run_buffer directly if there is a single mutrun!
+				run_buffer_[0] = p_source_haplosome.run_buffer_[0];
 			}
 			else
 			{
