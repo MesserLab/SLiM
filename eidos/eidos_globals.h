@@ -324,6 +324,30 @@ void Eidos_GetUserSysTime(double *p_user_time, double *p_sys_time);
 
 // *******************************************************************************************************************
 //
+//	Branch prediction hinting
+//
+
+// Use these on branches like:
+//
+//		if (Eidos_unlikely(pointer == NULL)) {
+//			// error handling
+//		}
+// 
+// Note that there is also __attribute__((cold)), but that is a function attribute, like:
+//
+//		void ErrorExit(void) const __attribute__((__noreturn__)) __attribute__((cold)) __attribute__((analyzer_noreturn));
+//
+
+#ifdef _MSC_VER
+#define Eidos_likely(condition)		condition
+#define Eidos_unlikely(condition)	condition
+#else
+#define Eidos_likely(x)       		__builtin_expect(!!(x), 1)
+#define Eidos_unlikely(x)     		__builtin_expect(!!(x), 0)
+#endif
+
+// *******************************************************************************************************************
+//
 //	Profiling support
 //
 #pragma mark -
