@@ -173,8 +173,7 @@ void _Eidos_InitializeOneRNG(Eidos_RNG_State &r)
 	r.gsl_rng_.state = &r.pcg64_rng_;	// the "state" pointer points to our 64-bit PCG generator
 	//gsl_rng_set(&r.gsl_rng_, 0);      // the generator was already seeded above through pcg64_rng_
 	
-	r.random_bool_bit_counter_ = 0;
-	r.random_bool_bit_buffer_ = 0;
+	r.random_bool_bit_buffer_ = 1;		// initial sentinel value indicating we have no bits
 }
 
 void Eidos_InitializeRNG(void)
@@ -223,8 +222,7 @@ void _Eidos_FreeOneRNG(Eidos_RNG_State &r)
 	r.gsl_rng_.type = NULL;		// not owned
 	r.gsl_rng_.state = NULL;	// not owned
 	
-	r.random_bool_bit_buffer_ = 0;
-	r.random_bool_bit_counter_ = 0;
+	r.random_bool_bit_buffer_ = 1;		// initial sentinel value indicating we have no bits
 }
 
 void Eidos_FreeRNG(void)
@@ -273,9 +271,8 @@ void _Eidos_SetOneRNGSeed(Eidos_RNG_State &r, unsigned long int p_seed)
 	// remember the original user-supplied seed as part of the RNG state
 	r.rng_last_seed_ = p_seed;
 	
-	// The random bit buffer state needs to be zeroed out, too; it is part of our RNG state
-	r.random_bool_bit_counter_ = 0;
-	r.random_bool_bit_buffer_ = 0;
+	// The random bit buffer state needs to be reset, too; it is part of our RNG state
+	r.random_bool_bit_buffer_ = 1;			// initial sentinel value indicating we have no bits
 }
 
 void Eidos_SetRNGSeed(unsigned long int p_seed)

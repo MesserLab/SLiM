@@ -73,7 +73,6 @@ typedef struct Eidos_RNG_State
 	gsl_rng gsl_rng_;
 	
 	// random coin-flip generator; this is based on the pcg64_rng_ generator now
-	int random_bool_bit_counter_;
 	uint64_t random_bool_bit_buffer_;
 } Eidos_RNG_State;
 
@@ -449,53 +448,21 @@ inline __attribute__((always_inline)) bool Eidos_RandomBool(Eidos_RNG_State *rng
 {
 	RNG_INIT_CHECK();
 	
-#if 0
-	// This method gets one uint64_t at a time, and uses all 64 of its bits as random bools.  This is
-	// aesthetically nice, but does have overhead for the branch, and for reading and writing the state.
-	bool retval;
+	// BCH 12/1/2026: This now uses the high-level bit of random_bool_bit_buffer_ as a sentinel, indicating that
+	// the buffer is empty.  We only get 63 bits per generator run, but we avoid having a separate bit-counter
+	// entirely.  We have to write the new bit-buffer each time, but we don't have to read/write a bit counter,
+	// so overall it's one memory read/write versus two memory reads and one write.  Profiling indicates this is
+	// much faster than before.
+	uint64_t bit_buffer = rng_state->random_bool_bit_buffer_;
 	
-	if (rng_state->random_bool_bit_counter_ > 0)
-	{
-		rng_state->random_bool_bit_counter_--;
-		rng_state->random_bool_bit_buffer_ >>= 1;
-		retval = rng_state->random_bool_bit_buffer_ & 0x01;
-	}
-	else
-	{
-		rng_state->random_bool_bit_buffer_ = rng_state->pcg64_rng_();	// pcg64 provides 64 independent bits
-		rng_state->random_bool_bit_counter_ = 63;						// 64 good bits originally, and we're about to use one
-		
-		retval = rng_state->random_bool_bit_buffer_ & 0x01;
-	}
+	if (Eidos_unlikely(bit_buffer == 1))
+		bit_buffer = rng_state->pcg64_rng_() | (1ULL << 63);   // set top bit as sentinel, leaving 63 random bits
 	
-	return retval;
-#elif 1
-	// BCH 11/1/2025: This is an optimized version of the version above.  Rather than shifting the bit buffer
-	// down by 1 and writing it out again, it shifts down by the count each time, so it doesn't need to write it.
-	int bit_counter = rng_state->random_bool_bit_counter_;
+	bool bit = (bit_buffer & 1);
 	
-	if (bit_counter > 0)
-	{
-		rng_state->random_bool_bit_counter_ = --bit_counter;
-		
-		return (rng_state->random_bool_bit_buffer_ >> bit_counter) & 0x01;
-	}
-	else
-	{
-		uint64_t next_uint64 = rng_state->pcg64_rng_();					// pcg64 provides 64 independent bits
-		
-		rng_state->random_bool_bit_buffer_ = next_uint64;
-		rng_state->random_bool_bit_counter_ = 63;						// 64 good bits originally, and we're about to use one
-		
-		return (next_uint64 >> 63);
-	}
-#else
-	// This version simply generates a new uint32 each time and uses its lowest-order bit; I was curious to
-	// see whether, with the pcg32_fast generator, this might actually be faster (no branches), but it isn't.
-	uint32_t next_uint32 = rng_state->pcg32_rng_();					// pcg32 provides a good low-order bit
+	rng_state->random_bool_bit_buffer_ = (bit_buffer >> 1);
 	
-	return (next_uint32 & 0x01);
-#endif
+	return bit;
 }
 
 
