@@ -7718,97 +7718,24 @@ void Population::TallyMutationRunReferencesForPopulationForChromosome(Chromosome
 		int first_mutrun_index = omp_get_thread_num() * mutrun_count_multiplier;
 		int last_mutrun_index = first_mutrun_index + mutrun_count_multiplier - 1;
 		
-		// note this is NOT an OpenMP parallel for loop!  each encountering thread runs every iteration!
-		for (const std::pair<const slim_objectid_t,Subpopulation*> &subpop_pair : subpops_)
+		// BCH 12/1/2026: We now optimize for some special cases here.  That includes (a) tallying across a
+		// single mutation run (first_mutrun_index == last_mutrun_index), and (b) just one mutation run per
+		// haplosome (haplosome->mutruns_ == haplosome->run_buffer_); both are true for (mutrun_count_ == 1).
+		if (p_chromosome->mutrun_count_ == 1)
 		{
-			Subpopulation *subpop = subpop_pair.second;
+			// Single mutrun case: haplosome->mutruns_ == haplosome->run_buffer_
 			
-			if (subpop->CouldContainNullHaplosomes())
+#if DEBUG
+			if ((first_mutrun_index != 0) || (last_mutrun_index != 0))
+				EIDOS_TERMINATION << "ERROR (Population::TallyMutationRunReferencesForPopulationForChromosome): (internal error) logic error with (p_chromosome->mutrun_count_ == 1)." << EidosTerminate();
+#endif
+			
+			// note this is NOT an OpenMP parallel for loop!  each encountering thread runs every iteration!
+			for (const std::pair<const slim_objectid_t,Subpopulation*> &subpop_pair : subpops_)
 			{
-				for (Individual *ind : subpop->parent_individuals_)
-				{
-					Haplosome **haplosomes = ind->haplosomes_;
-					
-					for (int haplosome_index = first_haplosome_index; haplosome_index <= last_haplosome_index; haplosome_index++)
-					{
-						Haplosome *haplosome = haplosomes[haplosome_index];
-						
-						if (!haplosome->IsNull())
-						{
-							for (int run_index = first_mutrun_index; run_index <= last_mutrun_index; ++run_index)
-								haplosome->mutruns_[run_index]->increment_use_count();
-							
-							tallied_haplosome_count++;
-						}
-					}
-				}
-			}
-			else
-			{
-				// optimized case when null haplosomes do not exist in this subpop
+				Subpopulation *subpop = subpop_pair.second;
 				
-				if (last_haplosome_index == first_haplosome_index + 1)
-				{
-					// optimize the simple diploid single-chromosome case
-					if (first_haplosome_index == 0)
-					{
-						// optimize the first-chromosome case
-						if ((first_mutrun_index == last_mutrun_index) && (first_mutrun_index == 0))
-						{
-							// optimize the one-mutrun case (given first-chromosome as well)
-							// this is the hotspot for simple one-chromosome diploid models; note that it
-							// runs about twice as slowly as in 4.3, because we no longer have subpop_genomes
-							// to loop through directly, so we have to gather haplosomes from individuals;
-							// I don't see a way to recover that performance loss easily
-							for (Individual *ind : subpop->parent_individuals_)
-							{
-								ind->haplosomes_[0]->mutruns_[0]->increment_use_count();
-								ind->haplosomes_[1]->mutruns_[0]->increment_use_count();
-							}
-						}
-						else
-						{
-							for (Individual *ind : subpop->parent_individuals_)
-							{
-								Haplosome *haplosome0 = ind->haplosomes_[0];
-								Haplosome *haplosome1 = ind->haplosomes_[1];
-								
-								for (int run_index = first_mutrun_index; run_index <= last_mutrun_index; ++run_index)
-								{
-									haplosome0->mutruns_[run_index]->increment_use_count();
-									haplosome1->mutruns_[run_index]->increment_use_count();
-								}
-							}
-						}
-					}
-					else
-					{
-						if (first_mutrun_index == last_mutrun_index)
-						{
-							// optimize the one-mutrun case
-							for (Individual *ind : subpop->parent_individuals_)
-							{
-								ind->haplosomes_[first_haplosome_index]->mutruns_[first_mutrun_index]->increment_use_count();
-								ind->haplosomes_[first_haplosome_index+1]->mutruns_[first_mutrun_index]->increment_use_count();
-							}
-						}
-						else
-						{
-							for (Individual *ind : subpop->parent_individuals_)
-							{
-								Haplosome *haplosome0 = ind->haplosomes_[first_haplosome_index];
-								Haplosome *haplosome1 = ind->haplosomes_[first_haplosome_index+1];
-								
-								for (int run_index = first_mutrun_index; run_index <= last_mutrun_index; ++run_index)
-								{
-									haplosome0->mutruns_[run_index]->increment_use_count();
-									haplosome1->mutruns_[run_index]->increment_use_count();
-								}
-							}
-						}
-					}
-				}
-				else
+				if (subpop->CouldContainNullHaplosomes())
 				{
 					for (Individual *ind : subpop->parent_individuals_)
 					{
@@ -7818,13 +7745,190 @@ void Population::TallyMutationRunReferencesForPopulationForChromosome(Chromosome
 						{
 							Haplosome *haplosome = haplosomes[haplosome_index];
 							
-							for (int run_index = first_mutrun_index; run_index <= last_mutrun_index; ++run_index)
-								haplosome->mutruns_[run_index]->increment_use_count();
+							if (!haplosome->IsNull())
+							{
+								haplosome->run_buffer_[0]->increment_use_count();
+								tallied_haplosome_count++;
+							}
 						}
 					}
 				}
+				else
+				{
+					// optimized case when null haplosomes do not exist in this subpop
+					
+					if (last_haplosome_index == first_haplosome_index + 1)
+					{
+						// optimize the simple diploid single-chromosome case
+						if (first_haplosome_index == 0)
+						{
+							// optimize the first-chromosome case
+							
+							if (species_.HaplosomeCountPerIndividual() == 2)
+							{
+								// one more optimization: each individual's haplosome buffer is kept internally
+								
+								// this is the hotspot for simple one-chromosome diploid models; note that it
+								// runs about twice as slowly as in 4.3, because we no longer have subpop_genomes
+								// to loop through directly, so we have to gather haplosomes from individuals;
+								// I don't see a way to recover that performance loss easily
+								
+								for (Individual *ind : subpop->parent_individuals_)
+								{
+#if DEBUG
+									if (ind->haplosomes_ != ind->hapbuffer_)
+										EIDOS_TERMINATION << "ERROR (Population::TallyMutationRunReferencesForPopulationForChromosome): (internal error) logic error with (species_.HaplosomeCountPerIndividual() == 2)." << EidosTerminate();
+#endif
+									
+									ind->hapbuffer_[0]->run_buffer_[0]->increment_use_count();
+									ind->hapbuffer_[1]->run_buffer_[0]->increment_use_count();
+								}
+							}
+							else
+							{
+								for (Individual *ind : subpop->parent_individuals_)
+								{
+									ind->haplosomes_[0]->run_buffer_[0]->increment_use_count();
+									ind->haplosomes_[1]->run_buffer_[0]->increment_use_count();
+								}
+							}
+						}
+						else
+						{
+							for (Individual *ind : subpop->parent_individuals_)
+							{
+								ind->haplosomes_[first_haplosome_index]->run_buffer_[0]->increment_use_count();
+								ind->haplosomes_[first_haplosome_index+1]->run_buffer_[0]->increment_use_count();
+							}
+						}
+					}
+					else
+					{
+						for (Individual *ind : subpop->parent_individuals_)
+						{
+							Haplosome **haplosomes = ind->haplosomes_;
+							
+							for (int haplosome_index = first_haplosome_index; haplosome_index <= last_haplosome_index; haplosome_index++)
+								haplosomes[haplosome_index]->run_buffer_[0]->increment_use_count();
+						}
+					}
+					
+					tallied_haplosome_count += (subpop->parent_individuals_.size() * (last_haplosome_index - first_haplosome_index + 1));
+				}
+			}
+		}
+		else
+		{
+			// Multiple mutrun case: haplosome->mutruns_ != haplosome->run_buffer_
+			
+			// note this is NOT an OpenMP parallel for loop!  each encountering thread runs every iteration!
+			for (const std::pair<const slim_objectid_t,Subpopulation*> &subpop_pair : subpops_)
+			{
+				Subpopulation *subpop = subpop_pair.second;
 				
-				tallied_haplosome_count += (subpop->parent_individuals_.size() * (last_haplosome_index - first_haplosome_index + 1));
+				if (subpop->CouldContainNullHaplosomes())
+				{
+					for (Individual *ind : subpop->parent_individuals_)
+					{
+						Haplosome **haplosomes = ind->haplosomes_;
+						
+						for (int haplosome_index = first_haplosome_index; haplosome_index <= last_haplosome_index; haplosome_index++)
+						{
+							Haplosome *haplosome = haplosomes[haplosome_index];
+							
+							if (!haplosome->IsNull())
+							{
+								for (int run_index = first_mutrun_index; run_index <= last_mutrun_index; ++run_index)
+									haplosome->mutruns_[run_index]->increment_use_count();
+								
+								tallied_haplosome_count++;
+							}
+						}
+					}
+				}
+				else
+				{
+					// optimized case when null haplosomes do not exist in this subpop
+					
+					if (last_haplosome_index == first_haplosome_index + 1)
+					{
+						// optimize the simple diploid single-chromosome case
+						if (first_haplosome_index == 0)
+						{
+							// optimize the first-chromosome case
+							if ((first_mutrun_index == last_mutrun_index) && (first_mutrun_index == 0))
+							{
+								// optimize the one-mutrun case (given first-chromosome as well)
+								// this is the hotspot for simple one-chromosome diploid models; note that it
+								// runs about twice as slowly as in 4.3, because we no longer have subpop_genomes
+								// to loop through directly, so we have to gather haplosomes from individuals;
+								// I don't see a way to recover that performance loss easily
+								for (Individual *ind : subpop->parent_individuals_)
+								{
+									ind->haplosomes_[0]->mutruns_[0]->increment_use_count();
+									ind->haplosomes_[1]->mutruns_[0]->increment_use_count();
+								}
+							}
+							else
+							{
+								for (Individual *ind : subpop->parent_individuals_)
+								{
+									Haplosome *haplosome0 = ind->haplosomes_[0];
+									Haplosome *haplosome1 = ind->haplosomes_[1];
+									
+									for (int run_index = first_mutrun_index; run_index <= last_mutrun_index; ++run_index)
+									{
+										haplosome0->mutruns_[run_index]->increment_use_count();
+										haplosome1->mutruns_[run_index]->increment_use_count();
+									}
+								}
+							}
+						}
+						else
+						{
+							if (first_mutrun_index == last_mutrun_index)
+							{
+								// optimize the one-mutrun case
+								for (Individual *ind : subpop->parent_individuals_)
+								{
+									ind->haplosomes_[first_haplosome_index]->mutruns_[first_mutrun_index]->increment_use_count();
+									ind->haplosomes_[first_haplosome_index+1]->mutruns_[first_mutrun_index]->increment_use_count();
+								}
+							}
+							else
+							{
+								for (Individual *ind : subpop->parent_individuals_)
+								{
+									Haplosome *haplosome0 = ind->haplosomes_[first_haplosome_index];
+									Haplosome *haplosome1 = ind->haplosomes_[first_haplosome_index+1];
+									
+									for (int run_index = first_mutrun_index; run_index <= last_mutrun_index; ++run_index)
+									{
+										haplosome0->mutruns_[run_index]->increment_use_count();
+										haplosome1->mutruns_[run_index]->increment_use_count();
+									}
+								}
+							}
+						}
+					}
+					else
+					{
+						for (Individual *ind : subpop->parent_individuals_)
+						{
+							Haplosome **haplosomes = ind->haplosomes_;
+							
+							for (int haplosome_index = first_haplosome_index; haplosome_index <= last_haplosome_index; haplosome_index++)
+							{
+								Haplosome *haplosome = haplosomes[haplosome_index];
+								
+								for (int run_index = first_mutrun_index; run_index <= last_mutrun_index; ++run_index)
+									haplosome->mutruns_[run_index]->increment_use_count();
+							}
+						}
+					}
+					
+					tallied_haplosome_count += (subpop->parent_individuals_.size() * (last_haplosome_index - first_haplosome_index + 1));
+				}
 			}
 		}
 	}
