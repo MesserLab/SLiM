@@ -9032,41 +9032,51 @@ void Species::RecordNewHaplosome(slim_position_t *p_breakpoints, int p_breakpoin
 	else
 		haplosome2TSKID = p_second_parental_haplosome->OwningIndividual()->TskitNodeIdBase() + p_second_parental_haplosome->chromosome_subposition_;
 	
-	// fix possible excess past-the-end breakpoint
-	if (p_breakpoints_count && (p_breakpoints[p_breakpoints_count - 1] > chromosome.last_position_))
-		p_breakpoints_count--;
-	
-	// add an edge for each interval between breakpoints
-	double left = 0.0;
-	double right;
-	bool polarity = true;
-	
-	for (int i = 0; i < p_breakpoints_count; i++)
+	if (p_breakpoints_count)
 	{
-		right = p_breakpoints[i];
+		// fix possible excess past-the-end breakpoint
+		if (p_breakpoints[p_breakpoints_count - 1] > chromosome.last_position_)
+			p_breakpoints_count--;
 		
-		tsk_id_t parent = (tsk_id_t) (polarity ? haplosome1TSKID : haplosome2TSKID);
-		polarity = !polarity;
+		// add an edge for each interval between breakpoints
+		double left = 0.0;
+		double right;
+		bool polarity = true;
 		
-		// Sometimes the user might add a breakpoint at 0, to flip the initial copy strand, as in the meiotic
-		// drive recipe.  If they do that, a left==right breakpoint might make it in to here.  That would be
-		// a bug in the caller.  This has never been seen in the wild, so I'll make it DEBUG only.  In non-
-		// DEBUG runs the tree sequence will fail to pass integrity checks, with TSK_ERR_BAD_EDGE_INTERVAL.
+		for (int i = 0; i < p_breakpoints_count; i++)
+		{
+			right = p_breakpoints[i];
+			
+			tsk_id_t parent = (tsk_id_t) (polarity ? haplosome1TSKID : haplosome2TSKID);
+			polarity = !polarity;
+			
+			// Sometimes the user might add a breakpoint at 0, to flip the initial copy strand, as in the meiotic
+			// drive recipe.  If they do that, a left==right breakpoint might make it in to here.  That would be
+			// a bug in the caller.  This has never been seen in the wild, so I'll make it DEBUG only.  In non-
+			// DEBUG runs the tree sequence will fail to pass integrity checks, with TSK_ERR_BAD_EDGE_INTERVAL.
 #if DEBUG
-		if (left >= right)
-			EIDOS_TERMINATION << "ERROR (Species::RecordNewHaplosome): (internal error) a left==right breakpoint was passed to RecordNewHaplosome()." << EidosTerminate();
+			if (left >= right)
+				EIDOS_TERMINATION << "ERROR (Species::RecordNewHaplosome): (internal error) a left==right breakpoint was passed to RecordNewHaplosome()." << EidosTerminate();
 #endif
+			
+			int ret = tsk_edge_table_add_row(&tsinfo.tables_.edges, left, right, parent, offspringTSKID, NULL, 0);
+			if (ret < 0) handle_error("tsk_edge_table_add_row", ret);
+			
+			left = right;
+		}
 		
+		right = (double)chromosome.last_position_+1;
+		tsk_id_t parent = (tsk_id_t) (polarity ? haplosome1TSKID : haplosome2TSKID);
 		int ret = tsk_edge_table_add_row(&tsinfo.tables_.edges, left, right, parent, offspringTSKID, NULL, 0);
 		if (ret < 0) handle_error("tsk_edge_table_add_row", ret);
-		
-		left = right;
 	}
-	
-	right = (double)chromosome.last_position_+1;
-	tsk_id_t parent = (tsk_id_t) (polarity ? haplosome1TSKID : haplosome2TSKID);
-	int ret = tsk_edge_table_add_row(&tsinfo.tables_.edges, left, right, parent, offspringTSKID, NULL, 0);
-	if (ret < 0) handle_error("tsk_edge_table_add_row", ret);
+	else
+	{
+		// no breakpoints, so we make a single edge spanning the chromosome
+		tsk_id_t parent = (tsk_id_t)haplosome1TSKID;
+		int ret = tsk_edge_table_add_row(&tsinfo.tables_.edges, 0.0, (double)chromosome.last_position_+1, parent, offspringTSKID, NULL, 0);
+		if (ret < 0) handle_error("tsk_edge_table_add_row", ret);
+	}
 }
 
 void Species::RecordNewHaplosome_NULL(Haplosome *p_new_haplosome)
