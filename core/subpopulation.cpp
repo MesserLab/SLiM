@@ -3354,7 +3354,8 @@ bool Subpopulation::MungeIndividualCrossed(Individual *individual, Individual *p
 	
 	// Draw new individual trait offsets from each trait's individual-offset distribution
 	// Note that we reuse the existing trait_info_ buffer, with the same number of traits
-	individual->_InitializePerTraitInformation();
+	// FIXME BCH 12/1/2026: the <2> selects the general case, for now; could be optimized
+	individual->_InitializePerTraitInformation<2>();
 	
 	// Configure the offspring's haplosomes one by one
 	Haplosome **haplosomes = individual->haplosomes_;
@@ -3704,11 +3705,16 @@ template bool Subpopulation::MungeIndividualCrossed<true, true, true, true, fals
 template bool Subpopulation::MungeIndividualCrossed<true, true, true, true, true>(Individual *, Individual *, Individual *, IndividualSex);
 
 // this more limited templated variant assumes there is one chromosome, the chromosome type is "A", and f_mutrunexps=F and f_callbacks=F
-template <const bool f_pedigree_rec, const bool f_treeseq, const bool f_spatial>
+template <const int f_one_fixed_trait_offset, const bool f_pedigree_rec, const bool f_treeseq, const bool f_spatial>
 bool Subpopulation::MungeIndividualCrossed_1CH_A(Individual *individual, Individual *p_parent1, Individual *p_parent2, __attribute__ ((unused)) IndividualSex p_child_sex)
 {
 #if DEBUG
 	// Check template flags
+	if ((f_one_fixed_trait_offset == 0) && ((species_.TraitCount() != 1) || (!species_.Traits()[0]->_IndividualOffsetDistributionIsFixed0())))
+		EIDOS_TERMINATION << "ERROR (Subpopulation::MungeIndividualCrossed_1CH_A): (internal error) f_one_simple_trait flag is incorrect." << EidosTerminate();
+	if ((f_one_fixed_trait_offset == 1) && ((species_.TraitCount() != 1) || (!species_.Traits()[0]->_IndividualOffsetDistributionIsFixed1())))
+		EIDOS_TERMINATION << "ERROR (Subpopulation::MungeIndividualCrossed_1CH_A): (internal error) f_one_simple_trait flag is incorrect." << EidosTerminate();
+	// f_one_fixed_trait_offset == 2 means the trait count/offset could be anything, so use the general case
 	if (f_pedigree_rec != species_.PedigreesEnabled())
 		EIDOS_TERMINATION << "ERROR (Subpopulation::MungeIndividualCrossed_1CH_A): (internal error) f_pedigree_rec flag is incorrect." << EidosTerminate();
 	if (f_treeseq != species_.RecordingTreeSequence())
@@ -3753,7 +3759,7 @@ bool Subpopulation::MungeIndividualCrossed_1CH_A(Individual *individual, Individ
 	
 	// Draw new individual trait offsets from each trait's individual-offset distribution
 	// Note that we reuse the existing trait_info_ buffer, with the same number of traits
-	individual->_InitializePerTraitInformation();
+	individual->_InitializePerTraitInformation<f_one_fixed_trait_offset>();
 	
 	// Configure the offspring's haplosomes one by one
 	Haplosome **haplosomes = individual->haplosomes_;
@@ -3791,21 +3797,42 @@ bool Subpopulation::MungeIndividualCrossed_1CH_A(Individual *individual, Individ
 	return true;
 }
 
-template bool Subpopulation::MungeIndividualCrossed_1CH_A<false, false, false>(Individual *, Individual *, Individual *, IndividualSex);
-template bool Subpopulation::MungeIndividualCrossed_1CH_A<false, false, true>(Individual *, Individual *, Individual *, IndividualSex);
-template bool Subpopulation::MungeIndividualCrossed_1CH_A<false, true, false>(Individual *, Individual *, Individual *, IndividualSex);
-template bool Subpopulation::MungeIndividualCrossed_1CH_A<false, true, true>(Individual *, Individual *, Individual *, IndividualSex);
-template bool Subpopulation::MungeIndividualCrossed_1CH_A<true, false, false>(Individual *, Individual *, Individual *, IndividualSex);
-template bool Subpopulation::MungeIndividualCrossed_1CH_A<true, false, true>(Individual *, Individual *, Individual *, IndividualSex);
-template bool Subpopulation::MungeIndividualCrossed_1CH_A<true, true, false>(Individual *, Individual *, Individual *, IndividualSex);
-template bool Subpopulation::MungeIndividualCrossed_1CH_A<true, true, true>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_A<0, false, false, false>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_A<0, false, false, true>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_A<0, false, true, false>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_A<0, false, true, true>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_A<0, true, false, false>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_A<0, true, false, true>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_A<0, true, true, false>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_A<0, true, true, true>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_A<1, false, false, false>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_A<1, false, false, true>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_A<1, false, true, false>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_A<1, false, true, true>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_A<1, true, false, false>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_A<1, true, false, true>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_A<1, true, true, false>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_A<1, true, true, true>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_A<2, false, false, false>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_A<2, false, false, true>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_A<2, false, true, false>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_A<2, false, true, true>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_A<2, true, false, false>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_A<2, true, false, true>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_A<2, true, true, false>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_A<2, true, true, true>(Individual *, Individual *, Individual *, IndividualSex);
 
 // this more limited templated variant assumes there is one chromosome, the chromosome type is "H", and f_mutrunexps=F and f_callbacks=F
-template <const bool f_pedigree_rec, const bool f_treeseq, const bool f_spatial>
+template <const int f_one_fixed_trait_offset, const bool f_pedigree_rec, const bool f_treeseq, const bool f_spatial>
 bool Subpopulation::MungeIndividualCrossed_1CH_H(Individual *individual, Individual *p_parent1, Individual *p_parent2, __attribute__ ((unused)) IndividualSex p_child_sex)
 {
 #if DEBUG
 	// Check template flags
+	if ((f_one_fixed_trait_offset == 0) && ((species_.TraitCount() != 1) || (!species_.Traits()[0]->_IndividualOffsetDistributionIsFixed0())))
+		EIDOS_TERMINATION << "ERROR (Subpopulation::MungeIndividualCrossed_1CH_H): (internal error) f_one_simple_trait flag is incorrect." << EidosTerminate();
+	if ((f_one_fixed_trait_offset == 1) && ((species_.TraitCount() != 1) || (!species_.Traits()[0]->_IndividualOffsetDistributionIsFixed1())))
+		EIDOS_TERMINATION << "ERROR (Subpopulation::MungeIndividualCrossed_1CH_H): (internal error) f_one_simple_trait flag is incorrect." << EidosTerminate();
+	// f_one_fixed_trait_offset == 2 means the trait count/offset could be anything, so use the general case
 	if (f_pedigree_rec != species_.PedigreesEnabled())
 		EIDOS_TERMINATION << "ERROR (Subpopulation::MungeIndividualCrossed_1CH_H): (internal error) f_pedigree_rec flag is incorrect." << EidosTerminate();
 	if (f_treeseq != species_.RecordingTreeSequence())
@@ -3850,7 +3877,8 @@ bool Subpopulation::MungeIndividualCrossed_1CH_H(Individual *individual, Individ
 	
 	// Draw new individual trait offsets from each trait's individual-offset distribution
 	// Note that we reuse the existing trait_info_ buffer, with the same number of traits
-	individual->_InitializePerTraitInformation();
+	// FIXME BCH 12/1/2026: the <2> selects the general case, for now; could be optimized
+	individual->_InitializePerTraitInformation<f_one_fixed_trait_offset>();
 	
 	// Configure the offspring's haplosomes one by one
 	Haplosome **haplosomes = individual->haplosomes_;
@@ -3877,14 +3905,30 @@ bool Subpopulation::MungeIndividualCrossed_1CH_H(Individual *individual, Individ
 	return true;
 }
 
-template bool Subpopulation::MungeIndividualCrossed_1CH_H<false, false, false>(Individual *, Individual *, Individual *, IndividualSex);
-template bool Subpopulation::MungeIndividualCrossed_1CH_H<false, false, true>(Individual *, Individual *, Individual *, IndividualSex);
-template bool Subpopulation::MungeIndividualCrossed_1CH_H<false, true, false>(Individual *, Individual *, Individual *, IndividualSex);
-template bool Subpopulation::MungeIndividualCrossed_1CH_H<false, true, true>(Individual *, Individual *, Individual *, IndividualSex);
-template bool Subpopulation::MungeIndividualCrossed_1CH_H<true, false, false>(Individual *, Individual *, Individual *, IndividualSex);
-template bool Subpopulation::MungeIndividualCrossed_1CH_H<true, false, true>(Individual *, Individual *, Individual *, IndividualSex);
-template bool Subpopulation::MungeIndividualCrossed_1CH_H<true, true, false>(Individual *, Individual *, Individual *, IndividualSex);
-template bool Subpopulation::MungeIndividualCrossed_1CH_H<true, true, true>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_H<0, false, false, false>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_H<0, false, false, true>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_H<0, false, true, false>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_H<0, false, true, true>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_H<0, true, false, false>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_H<0, true, false, true>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_H<0, true, true, false>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_H<0, true, true, true>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_H<1, false, false, false>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_H<1, false, false, true>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_H<1, false, true, false>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_H<1, false, true, true>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_H<1, true, false, false>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_H<1, true, false, true>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_H<1, true, true, false>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_H<1, true, true, true>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_H<2, false, false, false>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_H<2, false, false, true>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_H<2, false, true, false>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_H<2, false, true, true>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_H<2, true, false, false>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_H<2, true, false, true>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_H<2, true, true, false>(Individual *, Individual *, Individual *, IndividualSex);
+template bool Subpopulation::MungeIndividualCrossed_1CH_H<2, true, true, true>(Individual *, Individual *, Individual *, IndividualSex);
 
 template <const bool f_mutrunexps, const bool f_pedigree_rec, const bool f_treeseq, const bool f_callbacks, const bool f_spatial>
 bool Subpopulation::MungeIndividualSelfed(Individual *individual, Individual *p_parent)
@@ -3948,7 +3992,8 @@ bool Subpopulation::MungeIndividualSelfed(Individual *individual, Individual *p_
 	
 	// Draw new individual trait offsets from each trait's individual-offset distribution
 	// Note that we reuse the existing trait_info_ buffer, with the same number of traits
-	individual->_InitializePerTraitInformation();
+	// FIXME BCH 12/1/2026: the <2> selects the general case, for now; could be optimized
+	individual->_InitializePerTraitInformation<2>();
 	
 	// Configure the offspring's haplosomes one by one
 	Haplosome **haplosomes = individual->haplosomes_;
@@ -4165,7 +4210,8 @@ bool Subpopulation::MungeIndividualCloned(Individual *individual, Individual *p_
 	
 	// Draw new individual trait offsets from each trait's individual-offset distribution
 	// Note that we reuse the existing trait_info_ buffer, with the same number of traits
-	individual->_InitializePerTraitInformation();
+	// FIXME BCH 12/1/2026: the <2> selects the general case, for now; could be optimized
+	individual->_InitializePerTraitInformation<2>();
 	
 	// Configure the offspring's haplosomes one by one
 	Haplosome **haplosomes = individual->haplosomes_;
@@ -4411,11 +4457,16 @@ template bool Subpopulation::MungeIndividualCloned<true, true, true, false, true
 template bool Subpopulation::MungeIndividualCloned<true, true, true, true, false>(Individual *, Individual *);
 template bool Subpopulation::MungeIndividualCloned<true, true, true, true, true>(Individual *, Individual *);
 
-template <const bool f_pedigree_rec, const bool f_treeseq, const bool f_spatial>
+template <const int f_one_fixed_trait_offset, const bool f_pedigree_rec, const bool f_treeseq, const bool f_spatial>
 bool Subpopulation::MungeIndividualCloned_1CH_A(Individual *individual, Individual *p_parent)
 {
 #if DEBUG
 	// Check template flags
+	if ((f_one_fixed_trait_offset == 0) && ((species_.TraitCount() != 1) || (!species_.Traits()[0]->_IndividualOffsetDistributionIsFixed0())))
+		EIDOS_TERMINATION << "ERROR (Subpopulation::MungeIndividualCloned_1CH_A): (internal error) f_one_simple_trait flag is incorrect." << EidosTerminate();
+	if ((f_one_fixed_trait_offset == 1) && ((species_.TraitCount() != 1) || (!species_.Traits()[0]->_IndividualOffsetDistributionIsFixed1())))
+		EIDOS_TERMINATION << "ERROR (Subpopulation::MungeIndividualCloned_1CH_A): (internal error) f_one_simple_trait flag is incorrect." << EidosTerminate();
+	// f_one_fixed_trait_offset == 2 means the trait count/offset could be anything, so use the general case
 	if (f_pedigree_rec != species_.PedigreesEnabled())
 		EIDOS_TERMINATION << "ERROR (Subpopulation::MungeIndividualCloned_1CH_A): (internal error) f_pedigree_rec flag is incorrect." << EidosTerminate();
 	if (f_treeseq != species_.RecordingTreeSequence())
@@ -4452,7 +4503,7 @@ bool Subpopulation::MungeIndividualCloned_1CH_A(Individual *individual, Individu
 	
 	// Draw new individual trait offsets from each trait's individual-offset distribution
 	// Note that we reuse the existing trait_info_ buffer, with the same number of traits
-	individual->_InitializePerTraitInformation();
+	individual->_InitializePerTraitInformation<f_one_fixed_trait_offset>();
 	
 	// Configure the offspring's haplosomes one by one
 	Haplosome **haplosomes = individual->haplosomes_;
@@ -4499,20 +4550,41 @@ bool Subpopulation::MungeIndividualCloned_1CH_A(Individual *individual, Individu
 	return true;
 }
 
-template bool Subpopulation::MungeIndividualCloned_1CH_A<false, false, false>(Individual *, Individual *);
-template bool Subpopulation::MungeIndividualCloned_1CH_A<false, false, true>(Individual *, Individual *);
-template bool Subpopulation::MungeIndividualCloned_1CH_A<false, true, false>(Individual *, Individual *);
-template bool Subpopulation::MungeIndividualCloned_1CH_A<false, true, true>(Individual *, Individual *);
-template bool Subpopulation::MungeIndividualCloned_1CH_A<true, false, false>(Individual *, Individual *);
-template bool Subpopulation::MungeIndividualCloned_1CH_A<true, false, true>(Individual *, Individual *);
-template bool Subpopulation::MungeIndividualCloned_1CH_A<true, true, false>(Individual *, Individual *);
-template bool Subpopulation::MungeIndividualCloned_1CH_A<true, true, true>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_A<0, false, false, false>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_A<0, false, false, true>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_A<0, false, true, false>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_A<0, false, true, true>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_A<0, true, false, false>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_A<0, true, false, true>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_A<0, true, true, false>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_A<0, true, true, true>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_A<1, false, false, false>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_A<1, false, false, true>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_A<1, false, true, false>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_A<1, false, true, true>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_A<1, true, false, false>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_A<1, true, false, true>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_A<1, true, true, false>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_A<1, true, true, true>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_A<2, false, false, false>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_A<2, false, false, true>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_A<2, false, true, false>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_A<2, false, true, true>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_A<2, true, false, false>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_A<2, true, false, true>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_A<2, true, true, false>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_A<2, true, true, true>(Individual *, Individual *);
 
-template <const bool f_pedigree_rec, const bool f_treeseq, const bool f_spatial>
+template <const int f_one_fixed_trait_offset, const bool f_pedigree_rec, const bool f_treeseq, const bool f_spatial>
 bool Subpopulation::MungeIndividualCloned_1CH_H(Individual *individual, Individual *p_parent)
 {
 #if DEBUG
 	// Check template flags
+	if ((f_one_fixed_trait_offset == 0) && ((species_.TraitCount() != 1) || (!species_.Traits()[0]->_IndividualOffsetDistributionIsFixed0())))
+		EIDOS_TERMINATION << "ERROR (Subpopulation::MungeIndividualCloned_1CH_H): (internal error) f_one_simple_trait flag is incorrect." << EidosTerminate();
+	if ((f_one_fixed_trait_offset == 1) && ((species_.TraitCount() != 1) || (!species_.Traits()[0]->_IndividualOffsetDistributionIsFixed1())))
+		EIDOS_TERMINATION << "ERROR (Subpopulation::MungeIndividualCloned_1CH_H): (internal error) f_one_simple_trait flag is incorrect." << EidosTerminate();
+	// f_one_fixed_trait_offset == 2 means the trait count/offset could be anything, so use the general case
 	if (f_pedigree_rec != species_.PedigreesEnabled())
 		EIDOS_TERMINATION << "ERROR (Subpopulation::MungeIndividualCloned_1CH_H): (internal error) f_pedigree_rec flag is incorrect." << EidosTerminate();
 	if (f_treeseq != species_.RecordingTreeSequence())
@@ -4549,7 +4621,7 @@ bool Subpopulation::MungeIndividualCloned_1CH_H(Individual *individual, Individu
 	
 	// Draw new individual trait offsets from each trait's individual-offset distribution
 	// Note that we reuse the existing trait_info_ buffer, with the same number of traits
-	individual->_InitializePerTraitInformation();
+	individual->_InitializePerTraitInformation<f_one_fixed_trait_offset>();
 	
 	// Configure the offspring's haplosomes one by one
 	Haplosome **haplosomes = individual->haplosomes_;
@@ -4581,14 +4653,30 @@ bool Subpopulation::MungeIndividualCloned_1CH_H(Individual *individual, Individu
 	return true;
 }
 
-template bool Subpopulation::MungeIndividualCloned_1CH_H<false, false, false>(Individual *, Individual *);
-template bool Subpopulation::MungeIndividualCloned_1CH_H<false, false, true>(Individual *, Individual *);
-template bool Subpopulation::MungeIndividualCloned_1CH_H<false, true, false>(Individual *, Individual *);
-template bool Subpopulation::MungeIndividualCloned_1CH_H<false, true, true>(Individual *, Individual *);
-template bool Subpopulation::MungeIndividualCloned_1CH_H<true, false, false>(Individual *, Individual *);
-template bool Subpopulation::MungeIndividualCloned_1CH_H<true, false, true>(Individual *, Individual *);
-template bool Subpopulation::MungeIndividualCloned_1CH_H<true, true, false>(Individual *, Individual *);
-template bool Subpopulation::MungeIndividualCloned_1CH_H<true, true, true>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_H<0, false, false, false>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_H<0, false, false, true>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_H<0, false, true, false>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_H<0, false, true, true>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_H<0, true, false, false>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_H<0, true, false, true>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_H<0, true, true, false>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_H<0, true, true, true>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_H<1, false, false, false>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_H<1, false, false, true>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_H<1, false, true, false>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_H<1, false, true, true>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_H<1, true, false, false>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_H<1, true, false, true>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_H<1, true, true, false>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_H<1, true, true, true>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_H<2, false, false, false>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_H<2, false, false, true>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_H<2, false, true, false>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_H<2, false, true, true>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_H<2, true, false, false>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_H<2, true, false, true>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_H<2, true, true, false>(Individual *, Individual *);
+template bool Subpopulation::MungeIndividualCloned_1CH_H<2, true, true, true>(Individual *, Individual *);
 
 // nonWF only:
 void Subpopulation::ApplyReproductionCallbacks(const std::vector<SLiMEidosBlock*> &p_reproduction_callbacks, slim_popsize_t p_individual_index)

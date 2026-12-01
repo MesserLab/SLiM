@@ -85,8 +85,9 @@ Individual::Individual(Subpopulation *p_subpopulation, slim_popsize_t p_individu
 	}
 	
 	// Set up per-trait information such as phenotype caches and individual offsets
+	// FIXME BCH 12/1/2026: the <2> selects the general case, for now; could be optimized
 	trait_info_ = nullptr;
-	_InitializePerTraitInformation();
+	_InitializePerTraitInformation<2>();
 	
 	// Initialize tag values to the "unset" value
 	tag_value_ = SLIM_TAG_UNSET_VALUE;
@@ -105,6 +106,7 @@ Individual::Individual(Subpopulation *p_subpopulation, slim_popsize_t p_individu
 #endif
 }
 
+template <const int f_one_fixed_trait_offset>
 void Individual::_InitializePerTraitInformation(void)
 {
 	// Set up per-trait individual-level information such as individual offsets.  This is called by Individual::Individual(),
@@ -130,12 +132,9 @@ void Individual::_InitializePerTraitInformation(void)
 	// FIXME MULTITRAIT: also, _DrawIndividualOffset() looks up the RNG; when doing this work in bulk, we can look up the RNG
 	// once and then pass it in to DrawIndividualOffset() instead of having it look it up.  Much optimization to do in bulk.
 	
-	Species &species = subpopulation_->species_;
-	const std::vector<Trait *> &traits = species.Traits();
-	slim_trait_index_t trait_count = species.TraitCount();
-	
-	if (trait_count == 1)
+	if (f_one_fixed_trait_offset == 0)
 	{
+		// there is one trait in the species, and it has a fixed individual offset distribution with a value of 0.0
 #if DEBUG
 		// If there is existing trait info, the number of traits should not have changed, so we should not need to adjust
 		if (trait_info_ && (trait_info_ != &trait_info_0_))
@@ -147,43 +146,85 @@ void Individual::_InitializePerTraitInformation(void)
 		
 		trait_info_ = &trait_info_0_;
 		trait_info_0_.phenotype_ = SLIM_PHENOTYPE_NAN;					// "uncalculated"
-		trait_info_0_.offset_ = traits[0]->DrawIndividualOffset();
+		trait_info_0_.offset_ = (slim_trait_offset_t)0.0;
 	}
-	else if (trait_count == 0)
+	else if (f_one_fixed_trait_offset == 1)
 	{
+		// there is one trait in the species, and it has a fixed individual offset distribution with a value of 1.0
 #if DEBUG
 		// If there is existing trait info, the number of traits should not have changed, so we should not need to adjust
-		if (trait_info_)
+		if (trait_info_ && (trait_info_ != &trait_info_0_))
 		{
-			if (trait_info_ != &trait_info_0_)
-				free(trait_info_);
-			std::cout << "_InitializePerTraitInformation(): (internal error) unmatched trait info! (case 2)" << std::endl;
+			free(trait_info_);
+			std::cout << "_InitializePerTraitInformation(): (internal error) unmatched trait info! (case 1)" << std::endl;
 		}
 #endif
 		
-		trait_info_ = nullptr;
+		trait_info_ = &trait_info_0_;
+		trait_info_0_.phenotype_ = SLIM_PHENOTYPE_NAN;					// "uncalculated"
+		trait_info_0_.offset_ = (slim_trait_offset_t)1.0;
 	}
 	else
 	{
+		Species &species = subpopulation_->species_;
+		const std::vector<Trait *> &traits = species.Traits();
+		slim_trait_index_t trait_count = species.TraitCount();
+		
+		if (trait_count == 1)
+		{
 #if DEBUG
-		// If there is existing trait info, the number of traits should not have changed, so we should not need to adjust
-		// Note that in this case if there is allocated trait info we assume it is the correct size; we have no way to check that
-		if (trait_info_ && (trait_info_ == &trait_info_0_))
-		{
-			std::cout << "_InitializePerTraitInformation(): (internal error) unmatched trait info! (case 3)" << std::endl;
-		}
+			// If there is existing trait info, the number of traits should not have changed, so we should not need to adjust
+			if (trait_info_ && (trait_info_ != &trait_info_0_))
+			{
+				free(trait_info_);
+				std::cout << "_InitializePerTraitInformation(): (internal error) unmatched trait info! (case 1)" << std::endl;
+			}
 #endif
-		
-		if (!trait_info_)
-			trait_info_ = static_cast<IndividualTraitInfo *>(malloc(trait_count * sizeof(IndividualTraitInfo)));
-		
-		for (slim_trait_index_t trait_index = 0; trait_index < trait_count; ++trait_index)
+			
+			trait_info_ = &trait_info_0_;
+			trait_info_0_.phenotype_ = SLIM_PHENOTYPE_NAN;					// "uncalculated"
+			trait_info_0_.offset_ = traits[0]->DrawIndividualOffset();
+		}
+		else if (trait_count == 0)
 		{
-			trait_info_[trait_index].phenotype_ = SLIM_PHENOTYPE_NAN;	// "uncalculated"
-			trait_info_[trait_index].offset_ = traits[trait_index]->DrawIndividualOffset();
+#if DEBUG
+			// If there is existing trait info, the number of traits should not have changed, so we should not need to adjust
+			if (trait_info_)
+			{
+				if (trait_info_ != &trait_info_0_)
+					free(trait_info_);
+				std::cout << "_InitializePerTraitInformation(): (internal error) unmatched trait info! (case 2)" << std::endl;
+			}
+#endif
+			
+			trait_info_ = nullptr;
+		}
+		else
+		{
+#if DEBUG
+			// If there is existing trait info, the number of traits should not have changed, so we should not need to adjust
+			// Note that in this case if there is allocated trait info we assume it is the correct size; we have no way to check that
+			if (trait_info_ && (trait_info_ == &trait_info_0_))
+			{
+				std::cout << "_InitializePerTraitInformation(): (internal error) unmatched trait info! (case 3)" << std::endl;
+			}
+#endif
+			
+			if (!trait_info_)
+				trait_info_ = static_cast<IndividualTraitInfo *>(malloc(trait_count * sizeof(IndividualTraitInfo)));
+			
+			for (slim_trait_index_t trait_index = 0; trait_index < trait_count; ++trait_index)
+			{
+				trait_info_[trait_index].phenotype_ = SLIM_PHENOTYPE_NAN;	// "uncalculated"
+				trait_info_[trait_index].offset_ = traits[trait_index]->DrawIndividualOffset();
+			}
 		}
 	}
 }
+
+template void Individual::_InitializePerTraitInformation<0>(void);
+template void Individual::_InitializePerTraitInformation<1>(void);
+template void Individual::_InitializePerTraitInformation<2>(void);
 
 Individual::~Individual(void)
 {

@@ -308,7 +308,8 @@ public:
 			
 			// Draw new individual trait offsets from each trait's individual-offset distribution
 			// Note that we reuse the existing trait_info_ buffer, with the same number of traits
-			back->_InitializePerTraitInformation();
+			// FIXME BCH 12/1/2026: the <2> selects the general case, for now; could be optimized
+			back->_InitializePerTraitInformation<2>();
 			
 			return back;
 		}
@@ -415,10 +416,10 @@ public:
 	template <const bool f_mutrunexps, const bool f_pedigree_rec, const bool f_treeseq, const bool f_callbacks, const bool f_spatial>
 	bool MungeIndividualCrossed(Individual *p_child, Individual *p_parent1, Individual *p_parent2, IndividualSex p_child_sex);
 	
-	template <const bool f_pedigree_rec, const bool f_treeseq, const bool f_spatial>
+	template <const int f_one_fixed_trait_offset, const bool f_pedigree_rec, const bool f_treeseq, const bool f_spatial>
 	bool MungeIndividualCrossed_1CH_A(Individual *p_child, Individual *p_parent1, Individual *p_parent2, IndividualSex p_child_sex);
 	
-	template <const bool f_pedigree_rec, const bool f_treeseq, const bool f_spatial>
+	template <const int f_one_fixed_trait_offset, const bool f_pedigree_rec, const bool f_treeseq, const bool f_spatial>
 	bool MungeIndividualCrossed_1CH_H(Individual *p_child, Individual *p_parent1, Individual *p_parent2, IndividualSex p_child_sex);
 	
 	template <const bool f_mutrunexps, const bool f_pedigree_rec, const bool f_treeseq, const bool f_callbacks, const bool f_spatial>
@@ -427,10 +428,10 @@ public:
 	template <const bool f_mutrunexps, const bool f_pedigree_rec, const bool f_treeseq, const bool f_callbacks, const bool f_spatial>
 	bool MungeIndividualCloned(Individual *p_child, Individual *p_parent);
 	
-	template <const bool f_pedigree_rec, const bool f_treeseq, const bool f_spatial>
+	template <const int f_one_fixed_trait_offset, const bool f_pedigree_rec, const bool f_treeseq, const bool f_spatial>
 	bool MungeIndividualCloned_1CH_A(Individual *p_child, Individual *p_parent);
 	
-	template <const bool f_pedigree_rec, const bool f_treeseq, const bool f_spatial>
+	template <const int f_one_fixed_trait_offset, const bool f_pedigree_rec, const bool f_treeseq, const bool f_spatial>
 	bool MungeIndividualCloned_1CH_H(Individual *p_child, Individual *p_parent);
 	
 	// WF only:

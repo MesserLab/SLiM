@@ -200,6 +200,7 @@ public:
 	Individual(Subpopulation *p_subpopulation, slim_popsize_t p_individual_index, IndividualSex p_sex, slim_age_t p_age, slim_fitness_t p_fitness, float p_mean_parent_age);
 	virtual ~Individual(void) override;
 	
+	template <const int f_one_fixed_trait_offset>
 	void _InitializePerTraitInformation(void);
 	
 	inline __attribute__((always_inline)) void ClearColor(void) {
