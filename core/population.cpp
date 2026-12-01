@@ -1648,138 +1648,420 @@ void Population::EvolveSubpopulation(Subpopulation &p_subpop, bool p_mate_choice
 		
 		if (chromosome_type == ChromosomeType::kA_DiploidAutosome)
 		{
-			if (pedigrees_enabled)
+			if ((species_.TraitCount() == 1) && species_.Traits()[0]->_IndividualOffsetDistributionIsFixed0())
 			{
-				if (recording_tree_sequence)
+				if (pedigrees_enabled)
 				{
-					if (is_spatial)
+					if (recording_tree_sequence)
 					{
-						MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<true, true, true>;
-						//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<true, true, true>;
-						MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<true, true, true>;
+						if (is_spatial)
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<0, true, true, true>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<0, true, true, true>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<0, true, true, true>;
+						}
+						else
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<0, true, true, false>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<0, true, true, false>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<0, true, true, false>;
+						}
 					}
 					else
 					{
-						MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<true, true, false>;
-						//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<true, true, false>;
-						MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<true, true, false>;
+						if (is_spatial)
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<0, true, false, true>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<0, true, false, true>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<0, true, false, true>;
+						}
+						else
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<0, true, false, false>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<0, true, false, false>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<0, true, false, false>;
+						}
 					}
 				}
 				else
 				{
-					if (is_spatial)
+					if (recording_tree_sequence)
 					{
-						MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<true, false, true>;
-						//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<true, false, true>;
-						MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<true, false, true>;
+						if (is_spatial)
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<0, false, true, true>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<0, false, true, true>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<0, false, true, true>;
+						}
+						else
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<0, false, true, false>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<0, false, true, false>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<0, false, true, false>;
+						}
 					}
 					else
 					{
-						MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<true, false, false>;
-						//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<true, false, false>;
-						MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<true, false, false>;
+						if (is_spatial)
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<0, false, false, true>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<0, false, false, true>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<0, false, false, true>;
+						}
+						else
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<0, false, false, false>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<0, false, false, false>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<0, false, false, false>;
+						}
+					}
+				}
+			}
+			else if ((species_.TraitCount() == 1) && species_.Traits()[0]->_IndividualOffsetDistributionIsFixed1())
+			{
+				if (pedigrees_enabled)
+				{
+					if (recording_tree_sequence)
+					{
+						if (is_spatial)
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<1, true, true, true>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<1, true, true, true>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<1, true, true, true>;
+						}
+						else
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<1, true, true, false>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<1, true, true, false>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<1, true, true, false>;
+						}
+					}
+					else
+					{
+						if (is_spatial)
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<1, true, false, true>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<1, true, false, true>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<1, true, false, true>;
+						}
+						else
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<1, true, false, false>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<1, true, false, false>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<1, true, false, false>;
+						}
+					}
+				}
+				else
+				{
+					if (recording_tree_sequence)
+					{
+						if (is_spatial)
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<1, false, true, true>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<1, false, true, true>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<1, false, true, true>;
+						}
+						else
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<1, false, true, false>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<1, false, true, false>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<1, false, true, false>;
+						}
+					}
+					else
+					{
+						if (is_spatial)
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<1, false, false, true>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<1, false, false, true>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<1, false, false, true>;
+						}
+						else
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<1, false, false, false>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<1, false, false, false>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<1, false, false, false>;
+						}
 					}
 				}
 			}
 			else
 			{
-				if (recording_tree_sequence)
+				if (pedigrees_enabled)
 				{
-					if (is_spatial)
+					if (recording_tree_sequence)
 					{
-						MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<false, true, true>;
-						//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<false, true, true>;
-						MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<false, true, true>;
+						if (is_spatial)
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<2, true, true, true>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<2, true, true, true>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<2, true, true, true>;
+						}
+						else
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<2, true, true, false>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<2, true, true, false>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<2, true, true, false>;
+						}
 					}
 					else
 					{
-						MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<false, true, false>;
-						//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<false, true, false>;
-						MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<false, true, false>;
+						if (is_spatial)
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<2, true, false, true>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<2, true, false, true>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<2, true, false, true>;
+						}
+						else
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<2, true, false, false>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<2, true, false, false>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<2, true, false, false>;
+						}
 					}
 				}
 				else
 				{
-					if (is_spatial)
+					if (recording_tree_sequence)
 					{
-						MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<false, false, true>;
-						//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<false, false, true>;
-						MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<false, false, true>;
+						if (is_spatial)
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<2, false, true, true>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<2, false, true, true>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<2, false, true, true>;
+						}
+						else
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<2, false, true, false>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<2, false, true, false>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<2, false, true, false>;
+						}
 					}
 					else
 					{
-						MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<false, false, false>;
-						//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<false, false, false>;
-						MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<false, false, false>;
+						if (is_spatial)
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<2, false, false, true>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<2, false, false, true>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<2, false, false, true>;
+						}
+						else
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_A<2, false, false, false>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_A<2, false, false, false>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_A<2, false, false, false>;
+						}
 					}
 				}
 			}
 		}
 		else if (chromosome_type == ChromosomeType::kH_HaploidAutosome)
 		{
-			if (pedigrees_enabled)
+			if ((species_.TraitCount() == 1) && species_.Traits()[0]->_IndividualOffsetDistributionIsFixed0())
 			{
-				if (recording_tree_sequence)
+				if (pedigrees_enabled)
 				{
-					if (is_spatial)
+					if (recording_tree_sequence)
 					{
-						MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<true, true, true>;
-						//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<true, true, true>;
-						MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<true, true, true>;
+						if (is_spatial)
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<0, true, true, true>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<0, true, true, true>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<0, true, true, true>;
+						}
+						else
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<0, true, true, false>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<0, true, true, false>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<0, true, true, false>;
+						}
 					}
 					else
 					{
-						MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<true, true, false>;
-						//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<true, true, false>;
-						MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<true, true, false>;
+						if (is_spatial)
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<0, true, false, true>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<0, true, false, true>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<0, true, false, true>;
+						}
+						else
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<0, true, false, false>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<0, true, false, false>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<0, true, false, false>;
+						}
 					}
 				}
 				else
 				{
-					if (is_spatial)
+					if (recording_tree_sequence)
 					{
-						MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<true, false, true>;
-						//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<true, false, true>;
-						MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<true, false, true>;
+						if (is_spatial)
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<0, false, true, true>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<0, false, true, true>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<0, false, true, true>;
+						}
+						else
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<0, false, true, false>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<0, false, true, false>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<0, false, true, false>;
+						}
 					}
 					else
 					{
-						MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<true, false, false>;
-						//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<true, false, false>;
-						MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<true, false, false>;
+						if (is_spatial)
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<0, false, false, true>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<0, false, false, true>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<0, false, false, true>;
+						}
+						else
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<0, false, false, false>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<0, false, false, false>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<0, false, false, false>;
+						}
+					}
+				}
+			}
+			else if ((species_.TraitCount() == 1) && species_.Traits()[0]->_IndividualOffsetDistributionIsFixed1())
+			{
+				if (pedigrees_enabled)
+				{
+					if (recording_tree_sequence)
+					{
+						if (is_spatial)
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<1, true, true, true>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<1, true, true, true>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<1, true, true, true>;
+						}
+						else
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<1, true, true, false>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<1, true, true, false>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<1, true, true, false>;
+						}
+					}
+					else
+					{
+						if (is_spatial)
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<1, true, false, true>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<1, true, false, true>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<1, true, false, true>;
+						}
+						else
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<1, true, false, false>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<1, true, false, false>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<1, true, false, false>;
+						}
+					}
+				}
+				else
+				{
+					if (recording_tree_sequence)
+					{
+						if (is_spatial)
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<1, false, true, true>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<1, false, true, true>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<1, false, true, true>;
+						}
+						else
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<1, false, true, false>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<1, false, true, false>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<1, false, true, false>;
+						}
+					}
+					else
+					{
+						if (is_spatial)
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<1, false, false, true>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<1, false, false, true>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<1, false, false, true>;
+						}
+						else
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<1, false, false, false>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<1, false, false, false>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<1, false, false, false>;
+						}
 					}
 				}
 			}
 			else
 			{
-				if (recording_tree_sequence)
+				if (pedigrees_enabled)
 				{
-					if (is_spatial)
+					if (recording_tree_sequence)
 					{
-						MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<false, true, true>;
-						//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<false, true, true>;
-						MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<false, true, true>;
+						if (is_spatial)
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<2, true, true, true>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<2, true, true, true>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<2, true, true, true>;
+						}
+						else
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<2, true, true, false>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<2, true, true, false>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<2, true, true, false>;
+						}
 					}
 					else
 					{
-						MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<false, true, false>;
-						//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<false, true, false>;
-						MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<false, true, false>;
+						if (is_spatial)
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<2, true, false, true>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<2, true, false, true>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<2, true, false, true>;
+						}
+						else
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<2, true, false, false>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<2, true, false, false>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<2, true, false, false>;
+						}
 					}
 				}
 				else
 				{
-					if (is_spatial)
+					if (recording_tree_sequence)
 					{
-						MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<false, false, true>;
-						//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<false, false, true>;
-						MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<false, false, true>;
+						if (is_spatial)
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<2, false, true, true>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<2, false, true, true>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<2, false, true, true>;
+						}
+						else
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<2, false, true, false>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<2, false, true, false>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<2, false, true, false>;
+						}
 					}
 					else
 					{
-						MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<false, false, false>;
-						//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<false, false, false>;
-						MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<false, false, false>;
+						if (is_spatial)
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<2, false, false, true>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<2, false, false, true>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<2, false, false, true>;
+						}
+						else
+						{
+							MungeIndividualCrossed_TEMPLATED = &Subpopulation::MungeIndividualCrossed_1CH_H<2, false, false, false>;
+							//MungeIndividualSelfed_TEMPLATED = &Subpopulation::MungeIndividualSelfed_1CH_H<2, false, false, false>;
+							MungeIndividualCloned_TEMPLATED = &Subpopulation::MungeIndividualCloned_1CH_H<2, false, false, false>;
+						}
 					}
 				}
 			}
