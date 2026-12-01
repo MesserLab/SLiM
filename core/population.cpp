@@ -3324,14 +3324,9 @@ void Population::HaplosomeCrossed(Chromosome &p_chromosome, Haplosome &p_child_h
 		}
 	}
 	
-	// swap strands in half of cases to assure random assortment (or in all cases, if use_only_strand_1 == true, meaning that crossover cannot occur)
-	bool do_swap = true;				// if true, we are to swap the parental strands at the beginning 50% of the time
-	
-	if (do_swap)
-	{
-		if (Eidos_RandomBool(EIDOS_STATE_RNG(omp_get_thread_num())))
-			std::swap(parent_haplosome_1, parent_haplosome_2);
-	}
+	// swap strands in half of cases to assure random assortment; in the present design we _always_ randomize
+	if (Eidos_RandomBool(EIDOS_STATE_RNG(omp_get_thread_num())))
+		std::swap(parent_haplosome_1, parent_haplosome_2);
 	
 	// some behaviors -- which callbacks to use, which recombination/mutation rate to use, subpop of origin for mutations, etc. --
 	// depend upon characteristics of the first parent, so we fetch the necessary properties here
@@ -3342,15 +3337,28 @@ void Population::HaplosomeCrossed(Chromosome &p_chromosome, Haplosome &p_child_h
 	// determine how many mutations and breakpoints we have
 	int num_mutations, num_breakpoints;
 	
+	// avoid buffer reallocs, etc., for local buffers; we are guaranteed not to be re-entrant by the addX() methods
+	// note that we only clear `all_breakpoints` to empty in the code paths where we draw 1+ breakpoints, and
+	// similarly, we only clear `mut_positions` and `mutations_to_add` in paths where we draw 1+ mutations!
+#ifdef _OPENMP
 #if defined(__GNUC__) && !defined(__clang__)
 	// Work around GCC bug: https://gcc.gnu.org/bugzilla/show_bug.cgi?id=27557
 	static thread_local std::vector<slim_position_t> all_breakpoints;
+	static thread_local std::vector<std::pair<slim_position_t, GenomicElement *>> mut_positions;
+	static thread_local std::vector<MutationIndex> mutations_to_add;
 #else
-	static std::vector<slim_position_t> all_breakpoints;	// avoid buffer reallocs, etc.; we are guaranteed not to be re-entrant by the addX() methods
+	static std::vector<slim_position_t> all_breakpoints;
 #pragma omp threadprivate (all_breakpoints)
+	static std::vector<std::pair<slim_position_t, GenomicElement *>> mut_positions;
+#pragma omp threadprivate (mut_positions)
+	static std::vector<MutationIndex> mutations_to_add;
+#pragma omp threadprivate (mutations_to_add)
 #endif
-	
-	all_breakpoints.resize(0);
+#else
+	static std::vector<slim_position_t> all_breakpoints;
+	static std::vector<std::pair<slim_position_t, GenomicElement *>> mut_positions;
+	static std::vector<MutationIndex> mutations_to_add;
+#endif
 	
 	std::vector<slim_position_t> heteroduplex;				// a vector of heteroduplex starts/ends, used only with complex gene conversion tracts
 															// this is not static since we don't want to call resize(0) every time for a rare edge case
@@ -3363,6 +3371,9 @@ void Population::HaplosomeCrossed(Chromosome &p_chromosome, Haplosome &p_child_h
 		(!f_callbacks || !p_recombination_callbacks))
 	{
 		num_mutations = p_chromosome.DrawMutationCount(parent_sex);
+		
+		// about to actually use all_breakpoints, so clear it
+		all_breakpoints.resize(0);
 		
 		p_chromosome._DrawCrossoverBreakpoints_R05(all_breakpoints);
 		num_breakpoints = (int)all_breakpoints.size();
@@ -3385,10 +3396,22 @@ void Population::HaplosomeCrossed(Chromosome &p_chromosome, Haplosome &p_child_h
 		// we don't use Chromosome::DrawBreakpoints(), for speed, but this code mirrors it
 		if (num_breakpoints)
 		{
+			// about to actually use all_breakpoints, so clear it
+			all_breakpoints.resize(0);
+			
 			if (p_chromosome.using_DSB_model_)
+			{
 				p_chromosome._DrawDSBBreakpoints(parent_sex, num_breakpoints, all_breakpoints, heteroduplex);
+				
+#if DEBUG
+				if (heteroduplex.size() && !all_breakpoints.size())
+					EIDOS_TERMINATION << "ERROR (Population::HaplosomeCrossed): (internal error) heteroduplex is non-empty even though we ended up with no breakpoints; the logic here assumes that that cannot be true." << EidosTerminate();
+#endif
+			}
 			else
+			{
 				p_chromosome._DrawCrossoverBreakpoints(parent_sex, num_breakpoints, all_breakpoints);
+			}
 			
 			// all_breakpoints is sorted and uniqued at this point
 			
@@ -3419,6 +3442,9 @@ void Population::HaplosomeCrossed(Chromosome &p_chromosome, Haplosome &p_child_h
 			if (p_chromosome.using_DSB_model_ && (p_chromosome.simple_conversion_fraction_ != 1.0))
 				EIDOS_TERMINATION << "ERROR (Population::HaplosomeCrossed): recombination() callbacks may not be used when complex gene conversion tracts are in use, since recombination() callbacks have no support for heteroduplex regions." << EidosTerminate();
 			
+			// about to actually use all_breakpoints, so clear it
+			all_breakpoints.resize(0);
+			
 			ApplyRecombinationCallbacks(parent_individual, parent_haplosome_1, parent_haplosome_2, all_breakpoints, *p_recombination_callbacks);
 			num_breakpoints = (int)all_breakpoints.size();
 			
@@ -3434,21 +3460,27 @@ void Population::HaplosomeCrossed(Chromosome &p_chromosome, Haplosome &p_child_h
 		}
 	}
 	
-	// we need a defined end breakpoint, so we add it now
-	all_breakpoints.emplace_back(p_chromosome.last_position_mutrun_ + 10);
+	slim_position_t *breakpoints_ptr = nullptr;
+	int breakpoints_count = 0;
 	
-	// A leading zero in the breakpoints vector switches copy strands before copying begins.
-	// We want to handle that up front, primarily because we don't want to record it in treeseq.
-	// We only need to do this once, since the breakpoints vector is sorted/uniqued here.
-	// For efficiency, we switch to a head pointer here; DO NOT USE all_breakpoints HEREAFTER!
-	slim_position_t *breakpoints_ptr = all_breakpoints.data();
-	int breakpoints_count = (int)all_breakpoints.size();
-	
-	if (*breakpoints_ptr == 0)	// guaranteed to exist since we added an element above
+	if (num_breakpoints > 0)
 	{
-		breakpoints_ptr++;
-		breakpoints_count--;
-		std::swap(parent_haplosome_1, parent_haplosome_2);
+		// we need a defined end breakpoint, so we add it now
+		all_breakpoints.emplace_back(p_chromosome.last_position_mutrun_ + 10);
+		
+		// A leading zero in the breakpoints vector switches copy strands before copying begins.
+		// We want to handle that up front, primarily because we don't want to record it in treeseq.
+		// We only need to do this once, since the breakpoints vector is sorted/uniqued here.
+		// For efficiency, we switch to a head pointer here; DO NOT USE all_breakpoints HEREAFTER!
+		breakpoints_ptr = all_breakpoints.data();
+		breakpoints_count = (int)all_breakpoints.size();
+		
+		if (*breakpoints_ptr == 0)	// guaranteed to exist since we added an element above
+		{
+			breakpoints_ptr++;
+			breakpoints_count--;
+			std::swap(parent_haplosome_1, parent_haplosome_2);
+		}
 	}
 	
 	// TREE SEQUENCE RECORDING
@@ -3577,6 +3609,10 @@ void Population::HaplosomeCrossed(Chromosome &p_chromosome, Haplosome &p_child_h
 					parent_haplosome = parent_haplosome_1;
 				}
 			}
+			
+			if (heteroduplex.size() > 0)
+				DoHeteroduplexRepair(heteroduplex, breakpoints_ptr, breakpoints_count, parent_haplosome_1, parent_haplosome_2, &p_child_haplosome);
+
 		}
 	}
 	else
@@ -3584,27 +3620,8 @@ void Population::HaplosomeCrossed(Chromosome &p_chromosome, Haplosome &p_child_h
 		// we have at least one new mutation, so set up for that case (which splits into two cases below)
 		
 		// Generate all of the mutation positions as a separate stage, because we need to unique them.  See DrawSortedUniquedMutationPositions.
-#if defined(__GNUC__) && !defined(__clang__)
-		// Work around GCC bug: https://gcc.gnu.org/bugzilla/show_bug.cgi?id=27557
-		static thread_local std::vector<std::pair<slim_position_t, GenomicElement *>> mut_positions;
-#else
-		static std::vector<std::pair<slim_position_t, GenomicElement *>> mut_positions;
-#pragma omp threadprivate (mut_positions)
-#endif
-		
 		mut_positions.resize(0);
-		
 		num_mutations = p_chromosome.DrawSortedUniquedMutationPositions(num_mutations, parent_sex, mut_positions);
-		
-		// Create vector with the mutations to be added
-#if defined(__GNUC__) && !defined(__clang__)
-		// Work around GCC bug: https://gcc.gnu.org/bugzilla/show_bug.cgi?id=27557
-		static thread_local std::vector<MutationIndex> mutations_to_add;
-#else
-		static std::vector<MutationIndex> mutations_to_add;
-#pragma omp threadprivate (mutations_to_add)
-#endif
-		
 		mutations_to_add.resize(0);
 		
 #ifdef _OPENMP
@@ -4089,6 +4106,9 @@ void Population::HaplosomeCrossed(Chromosome &p_chromosome, Haplosome &p_child_h
 					EIDOS_TERMINATION << "ERROR (Population::HaplosomeCrossed): (internal error) logic fail." << EidosTerminate();
 				}
 			}
+			
+			if (heteroduplex.size() > 0)
+				DoHeteroduplexRepair(heteroduplex, breakpoints_ptr, breakpoints_count, parent_haplosome_1, parent_haplosome_2, &p_child_haplosome);
 		}
 	}
 	
@@ -4098,9 +4118,6 @@ void Population::HaplosomeCrossed(Chromosome &p_chromosome, Haplosome &p_child_h
 		if (child_haplosome.mutruns_[i].get() == nullptr)
 			EIDOS_TERMINATION << "ERROR (Population::HaplosomeCrossed): (internal error) null mutation run left at end of crossover-mutation." << EidosTerminate();
 #endif
-	
-	if (heteroduplex.size() > 0)
-		DoHeteroduplexRepair(heteroduplex, breakpoints_ptr, breakpoints_count, parent_haplosome_1, parent_haplosome_2, &p_child_haplosome);
 }
 
 template void Population::HaplosomeCrossed<false, false>(Chromosome &, Haplosome &, Haplosome *, Haplosome *, std::vector<SLiMEidosBlock*> *, std::vector<SLiMEidosBlock*> *);
@@ -4443,6 +4460,7 @@ void Population::HaplosomeCrossed_R05(Chromosome &p_chromosome, Haplosome &p_chi
 		// for a very long chromosome, but nobody should be doing that anyway with unlinked loci; for 1e7 sites
 		// it will take about 1 MB, which is not the end of the world, and nobody should do bigger than that.
 		// We allocate this buffer of coin flips statically, with a separate version of it per thread.
+#ifdef _OPENMP
 #if defined(__GNUC__) && !defined(__clang__)
 		// Work around GCC bug: https://gcc.gnu.org/bugzilla/show_bug.cgi?id=27557
 		static thread_local uint64_t *strand_choices = nullptr;
@@ -4452,6 +4470,10 @@ void Population::HaplosomeCrossed_R05(Chromosome &p_chromosome, Haplosome &p_chi
 #pragma omp threadprivate (strand_choices)
 		static size_t strand_choices_capacity = 0;
 #pragma omp threadprivate (strand_choices_capacity)
+#endif
+#else
+		static uint64_t *strand_choices = nullptr;
+		static size_t strand_choices_capacity = 0;
 #endif
 		
 		size_t chromosome_length = (size_t)(p_chromosome.last_position_ + 1);
@@ -4472,6 +4494,7 @@ void Population::HaplosomeCrossed_R05(Chromosome &p_chromosome, Haplosome &p_chi
 #define STRAND_CHOICE_AT_POSITION_IS_1(pos) (!((strand_choices[pos / 64] >> (pos % 64)) & 0x01))
 		
 		// Generate all of the mutation positions as a separate stage, because we need to unique them.  See DrawSortedUniquedMutationPositions.
+#ifdef _OPENMP
 #if defined(__GNUC__) && !defined(__clang__)
 		// Work around GCC bug: https://gcc.gnu.org/bugzilla/show_bug.cgi?id=27557
 		static thread_local std::vector<std::pair<slim_position_t, GenomicElement *>> mut_positions;
@@ -4479,18 +4502,25 @@ void Population::HaplosomeCrossed_R05(Chromosome &p_chromosome, Haplosome &p_chi
 		static std::vector<std::pair<slim_position_t, GenomicElement *>> mut_positions;
 #pragma omp threadprivate (mut_positions)
 #endif
+#else
+		static std::vector<std::pair<slim_position_t, GenomicElement *>> mut_positions;
+#endif
 		
 		mut_positions.resize(0);
 		
 		num_mutations = p_chromosome.DrawSortedUniquedMutationPositions(num_mutations, parent_sex, mut_positions);
 		
 		// Create vector with the mutations to be added
+#ifdef _OPENMP
 #if defined(__GNUC__) && !defined(__clang__)
 		// Work around GCC bug: https://gcc.gnu.org/bugzilla/show_bug.cgi?id=27557
 		static thread_local std::vector<MutationIndex> mutations_to_add;
 #else
 		static std::vector<MutationIndex> mutations_to_add;
 #pragma omp threadprivate (mutations_to_add)
+#endif
+#else
+		static std::vector<MutationIndex> mutations_to_add;
 #endif
 		
 		mutations_to_add.resize(0);
@@ -5287,6 +5317,7 @@ void Population::HaplosomeCloned(Chromosome &p_chromosome, Haplosome &p_child_ha
 	else
 	{
 		// Generate all of the mutation positions as a separate stage, because we need to unique them.  See DrawSortedUniquedMutationPositions.
+#ifdef _OPENMP
 #if defined(__GNUC__) && !defined(__clang__)
 		// Work around GCC bug: https://gcc.gnu.org/bugzilla/show_bug.cgi?id=27557
 		static thread_local std::vector<std::pair<slim_position_t, GenomicElement *>> mut_positions;
@@ -5294,18 +5325,25 @@ void Population::HaplosomeCloned(Chromosome &p_chromosome, Haplosome &p_child_ha
 		static std::vector<std::pair<slim_position_t, GenomicElement *>> mut_positions;
 #pragma omp threadprivate (mut_positions)
 #endif
+#else
+		static std::vector<std::pair<slim_position_t, GenomicElement *>> mut_positions;
+#endif
 		
 		mut_positions.resize(0);
 		
 		num_mutations = p_chromosome.DrawSortedUniquedMutationPositions(num_mutations, parent_sex, mut_positions);
 		
 		// Create vector with the mutations to be added
+#ifdef _OPENMP
 #if defined(__GNUC__) && !defined(__clang__)
 		// Work around GCC bug: https://gcc.gnu.org/bugzilla/show_bug.cgi?id=27557
 		static thread_local std::vector<MutationIndex> mutations_to_add;
 #else
 		static std::vector<MutationIndex> mutations_to_add;
 #pragma omp threadprivate (mutations_to_add)
+#endif
+#else
+		static std::vector<MutationIndex> mutations_to_add;
 #endif
 		
 		mutations_to_add.resize(0);
@@ -5685,6 +5723,7 @@ void Population::HaplosomeRecombined(Chromosome &p_chromosome, Haplosome &p_chil
 		// we have at least one new mutation, so set up for that case (which splits into two cases below)
 		
 		// Generate all of the mutation positions as a separate stage, because we need to unique them.  See DrawSortedUniquedMutationPositions.
+#ifdef _OPENMP
 #if defined(__GNUC__) && !defined(__clang__)
 		// Work around GCC bug: https://gcc.gnu.org/bugzilla/show_bug.cgi?id=27557
 		static thread_local std::vector<std::pair<slim_position_t, GenomicElement *>> mut_positions;
@@ -5692,18 +5731,25 @@ void Population::HaplosomeRecombined(Chromosome &p_chromosome, Haplosome &p_chil
 		static std::vector<std::pair<slim_position_t, GenomicElement *>> mut_positions;
 #pragma omp threadprivate (mut_positions)
 #endif
+#else
+		static std::vector<std::pair<slim_position_t, GenomicElement *>> mut_positions;
+#endif
 		
 		mut_positions.resize(0);
 		
 		num_mutations = p_chromosome.DrawSortedUniquedMutationPositions(num_mutations, parent_sex, mut_positions);
 		
 		// Create vector with the mutations to be added
+#ifdef _OPENMP
 #if defined(__GNUC__) && !defined(__clang__)
 		// Work around GCC bug: https://gcc.gnu.org/bugzilla/show_bug.cgi?id=27557
 		static thread_local std::vector<MutationIndex> mutations_to_add;
 #else
 		static std::vector<MutationIndex> mutations_to_add;
 #pragma omp threadprivate (mutations_to_add)
+#endif
+#else
+		static std::vector<MutationIndex> mutations_to_add;
 #endif
 		
 		mutations_to_add.resize(0);
