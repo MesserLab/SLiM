@@ -793,27 +793,8 @@ inline __attribute__((always_inline)) Haplosome *Chromosome::NewHaplosome_NONNUL
 		if (back->mutrun_count_ != mutrun_count_)
 		{
 			// the number of mutruns has changed; need to reallocate
-			if (back->mutruns_ != back->run_buffer_)
-				free(back->mutruns_);
-			
-			back->mutrun_count_ = mutrun_count_;
-			back->mutrun_length_ = mutrun_length_;
-			
-			if (mutrun_count_ <= SLIM_HAPLOSOME_MUTRUN_BUFSIZE)
-			{
-				back->mutruns_ = back->run_buffer_;
-#if SLIM_CLEAR_HAPLOSOMES()
-				EIDOS_BZERO(back->run_buffer_, SLIM_HAPLOSOME_MUTRUN_BUFSIZE * sizeof(const MutationRun *));
-#endif
-			}
-			else
-			{
-#if SLIM_CLEAR_HAPLOSOMES()
-				back->mutruns_ = (const MutationRun **)calloc(mutrun_count_, sizeof(const MutationRun *));
-#else
-				back->mutruns_ = (const MutationRun **)malloc(mutrun_count_ * sizeof(const MutationRun *));
-#endif
-			}
+			back->_FreeMutationRunBuffer();
+			back->_AllocateMutationRunBuffer(mutrun_count_, mutrun_length_);
 		}
 		else
 		{

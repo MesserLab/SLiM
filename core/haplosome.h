@@ -159,24 +159,10 @@ public:
 	// make a non-null haplosome; the Haplosome::NonNullHaplosome{} parameter is just a tag to select this constructor
 	// this constructor is for internal use only, and does not set chromosome_subposition_; use NewHaplosome_NONNULL()
 	inline Haplosome(NonNullHaplosome, Individual *p_individual, Chromosome *p_chromosome) :
-		chromosome_index_(p_chromosome->Index()), mutrun_count_(p_chromosome->mutrun_count_), mutrun_length_(p_chromosome->mutrun_length_), individual_(p_individual), haplosome_id_(-1)
+		chromosome_index_(p_chromosome->Index()), individual_(p_individual), haplosome_id_(-1)
 	{
-		if (mutrun_count_ <= SLIM_HAPLOSOME_MUTRUN_BUFSIZE)
-		{
-			mutruns_ = run_buffer_;
-#if SLIM_CLEAR_HAPLOSOMES()
-			EIDOS_BZERO(run_buffer_, SLIM_HAPLOSOME_MUTRUN_BUFSIZE * sizeof(const MutationRun *));
-#endif
-		}
-		else
-		{
-#if SLIM_CLEAR_HAPLOSOMES()
-			mutruns_ = (const MutationRun **)calloc(mutrun_count_, sizeof(const MutationRun *));
-#else
-			mutruns_ = (const MutationRun **)malloc(mutrun_count_ * sizeof(const MutationRun *));
-#endif
-		}
-	};
+		_AllocateMutationRunBuffer(p_chromosome->mutrun_count_, p_chromosome->mutrun_length_);
+	}
 	
 	~Haplosome(void);
 	
@@ -199,6 +185,34 @@ public:
 	}
 	
 	void MakeNull(void) __attribute__((cold));	// transform into a null haplosome
+	
+	inline __attribute__((always_inline)) void _FreeMutationRunBuffer(void)
+	{
+		if (mutruns_ != run_buffer_)
+			free(mutruns_);
+		mutruns_ = nullptr;
+	}
+	inline __attribute__((always_inline)) void _AllocateMutationRunBuffer(int32_t p_mutrun_count_, slim_position_t p_mutrun_length_)
+	{
+		mutrun_count_ = p_mutrun_count_;
+		mutrun_length_ = p_mutrun_length_;
+		
+		if (mutrun_count_ <= SLIM_HAPLOSOME_MUTRUN_BUFSIZE)
+		{
+			mutruns_ = run_buffer_;
+#if SLIM_CLEAR_HAPLOSOMES()
+			EIDOS_BZERO(run_buffer_, SLIM_HAPLOSOME_MUTRUN_BUFSIZE * sizeof(const MutationRun *));
+#endif
+		}
+		else
+		{
+#if SLIM_CLEAR_HAPLOSOMES()
+			mutruns_ = (const MutationRun **)calloc(mutrun_count_, sizeof(const MutationRun *));
+#else
+			mutruns_ = (const MutationRun **)malloc(mutrun_count_ * sizeof(const MutationRun *));
+#endif
+		}
+	}
 	
 	// used to re-initialize haplosomes to a new state, reusing them for efficiency
 	void ReinitializeHaplosomeToNull(Individual *individual);

@@ -51,9 +51,7 @@ SLiMBulkOperationHashTable Haplosome::s_bulk_operation_runs_;
 
 Haplosome::~Haplosome(void)
 {
-	if (mutruns_ != run_buffer_)
-		free(mutruns_);
-	mutruns_ = nullptr;
+	_FreeMutationRunBuffer();
 	
 	mutrun_count_ = 0;
 }
@@ -247,9 +245,7 @@ void Haplosome::MakeNull(void)
 {
 	if (mutrun_count_)
 	{
-		if (mutruns_ != run_buffer_)
-			free(mutruns_);
-		mutruns_ = nullptr;
+		_FreeMutationRunBuffer();
 		
 		mutrun_count_ = 0;
 		mutrun_length_ = 0;
@@ -264,9 +260,7 @@ void Haplosome::ReinitializeHaplosomeToNull(Individual *individual)
 	if (mutrun_count_)
 	{
 		// was a non-null haplosome, needs to become null
-		if (mutruns_ != run_buffer_)
-			free(mutruns_);
-		mutruns_ = nullptr;
+		_FreeMutationRunBuffer();
 		
 		// chromosome_index_ remains untouched; we still belong to the same chromosome
 		mutrun_count_ = 0;
@@ -289,49 +283,13 @@ void Haplosome::ReinitializeHaplosomeToNonNull(Individual *individual, const Chr
 	if (mutrun_count_ == 0)
 	{
 		// was a null haplosome, needs to become not null
-		mutrun_count_ = p_chromosome->mutrun_count_;
-		mutrun_length_ = p_chromosome->mutrun_length_;
-		
-		if (mutrun_count_ <= SLIM_HAPLOSOME_MUTRUN_BUFSIZE)
-		{
-			mutruns_ = run_buffer_;
-#if SLIM_CLEAR_HAPLOSOMES()
-			EIDOS_BZERO(run_buffer_, SLIM_HAPLOSOME_MUTRUN_BUFSIZE * sizeof(const MutationRun *));
-#endif
-		}
-		else
-		{
-#if SLIM_CLEAR_HAPLOSOMES()
-			mutruns_ = (const MutationRun **)calloc(mutrun_count_, sizeof(const MutationRun *));
-#else
-			mutruns_ = (const MutationRun **)malloc(mutrun_count_ * sizeof(const MutationRun *));
-#endif
-		}
+		_AllocateMutationRunBuffer(p_chromosome->mutrun_count_, p_chromosome->mutrun_length_);
 	}
 	else if (mutrun_count_ != p_chromosome->mutrun_count_)
 	{
 		// the number of mutruns has changed; need to reallocate
-		if (mutruns_ != run_buffer_)
-			free(mutruns_);
-		
-		mutrun_count_ = p_chromosome->mutrun_count_;
-		mutrun_length_ = p_chromosome->mutrun_length_;
-		
-		if (mutrun_count_ <= SLIM_HAPLOSOME_MUTRUN_BUFSIZE)
-		{
-			mutruns_ = run_buffer_;
-#if SLIM_CLEAR_HAPLOSOMES()
-			EIDOS_BZERO(run_buffer_, SLIM_HAPLOSOME_MUTRUN_BUFSIZE * sizeof(const MutationRun *));
-#endif
-		}
-		else
-		{
-#if SLIM_CLEAR_HAPLOSOMES()
-			mutruns_ = (const MutationRun **)calloc(mutrun_count_, sizeof(const MutationRun *));
-#else
-			mutruns_ = (const MutationRun **)malloc(mutrun_count_ * sizeof(const MutationRun *));
-#endif
-		}
+		_FreeMutationRunBuffer();
+		_AllocateMutationRunBuffer(p_chromosome->mutrun_count_, p_chromosome->mutrun_length_);
 	}
 	else
 	{

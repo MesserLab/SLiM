@@ -6874,30 +6874,8 @@ void Population::SplitMutationRunsForChromosome(int32_t p_new_mutrun_count, Chro
 						int32_t new_mutrun_count = old_mutrun_count << 1;
 						slim_position_t new_mutrun_length = old_mutrun_length >> 1;
 						
-						if (haplosome->mutruns_ != haplosome->run_buffer_)
-							free(haplosome->mutruns_);
-						haplosome->mutruns_ = nullptr;
-						
-						haplosome->mutrun_count_ = new_mutrun_count;
-						haplosome->mutrun_length_ = new_mutrun_length;
-						
-						if (new_mutrun_count <= SLIM_HAPLOSOME_MUTRUN_BUFSIZE)
-						{
-							haplosome->mutruns_ = haplosome->run_buffer_;
-#if SLIM_CLEAR_HAPLOSOMES()
-							EIDOS_BZERO(haplosome->run_buffer_, SLIM_HAPLOSOME_MUTRUN_BUFSIZE * sizeof(const MutationRun *));
-#endif
-						}
-						else
-						{
-#if SLIM_CLEAR_HAPLOSOMES()
-							haplosome->mutruns_ = (const MutationRun **)calloc(new_mutrun_count, sizeof(const MutationRun *));
-#else
-							haplosome->mutruns_ = (const MutationRun **)malloc(new_mutrun_count * sizeof(const MutationRun *));
-#endif
-						}
-						
-						// we leave the haplosome cleared to nullptr, as expected by the WF code
+						haplosome->_FreeMutationRunBuffer();
+						haplosome->_AllocateMutationRunBuffer(new_mutrun_count, new_mutrun_length);
 					}
 				}
 			}
@@ -6992,17 +6970,8 @@ void Population::SplitMutationRunsForChromosome(int32_t p_new_mutrun_count, Chro
 						}
 						
 						// now replace the runs in the haplosome with those in mutrun_buf
-						if (haplosome->mutruns_ != haplosome->run_buffer_)
-							free(haplosome->mutruns_);
-						haplosome->mutruns_ = nullptr;
-						
-						haplosome->mutrun_count_ = new_mutrun_count;
-						haplosome->mutrun_length_ = new_mutrun_length;
-						
-						if (new_mutrun_count <= SLIM_HAPLOSOME_MUTRUN_BUFSIZE)
-							haplosome->mutruns_ = haplosome->run_buffer_;
-						else
-							haplosome->mutruns_ = (const MutationRun **)malloc(new_mutrun_count * sizeof(const MutationRun *));	// not calloc() because overwritten below
+						haplosome->_FreeMutationRunBuffer();
+						haplosome->_AllocateMutationRunBuffer(new_mutrun_count, new_mutrun_length);
 						
 						for (int run_index = 0; run_index < new_mutrun_count; ++run_index)
 							haplosome->mutruns_[run_index] = mutruns_buf[run_index];
@@ -7085,30 +7054,8 @@ void Population::JoinMutationRunsForChromosome(int32_t p_new_mutrun_count, Chrom
 						int32_t new_mutrun_count = old_mutrun_count >> 1;
 						slim_position_t new_mutrun_length = old_mutrun_length << 1;
 						
-						if (haplosome->mutruns_ != haplosome->run_buffer_)
-							free(haplosome->mutruns_);
-						haplosome->mutruns_ = nullptr;
-						
-						haplosome->mutrun_count_ = new_mutrun_count;
-						haplosome->mutrun_length_ = new_mutrun_length;
-						
-						if (new_mutrun_count <= SLIM_HAPLOSOME_MUTRUN_BUFSIZE)
-						{
-							haplosome->mutruns_ = haplosome->run_buffer_;
-#if SLIM_CLEAR_HAPLOSOMES()
-							EIDOS_BZERO(haplosome->run_buffer_, SLIM_HAPLOSOME_MUTRUN_BUFSIZE * sizeof(const MutationRun *));
-#endif
-						}
-						else
-						{
-#if SLIM_CLEAR_HAPLOSOMES()
-							haplosome->mutruns_ = (const MutationRun **)calloc(new_mutrun_count, sizeof(const MutationRun *));
-#else
-							haplosome->mutruns_ = (const MutationRun **)malloc(new_mutrun_count * sizeof(const MutationRun *));
-#endif
-						}
-						
-						// we leave the haplosome cleared to nullptr, as expected by the WF code
+						haplosome->_FreeMutationRunBuffer();
+						haplosome->_AllocateMutationRunBuffer(new_mutrun_count, new_mutrun_length);
 					}
 				}
 			}
@@ -7204,17 +7151,8 @@ void Population::JoinMutationRunsForChromosome(int32_t p_new_mutrun_count, Chrom
 						}
 						
 						// now replace the runs in the haplosome with those in mutrun_buf
-						if (haplosome->mutruns_ != haplosome->run_buffer_)
-							free(haplosome->mutruns_);
-						haplosome->mutruns_ = nullptr;
-						
-						haplosome->mutrun_count_ = new_mutrun_count;
-						haplosome->mutrun_length_ = new_mutrun_length;
-						
-						if (new_mutrun_count <= SLIM_HAPLOSOME_MUTRUN_BUFSIZE)
-							haplosome->mutruns_ = haplosome->run_buffer_;
-						else
-							haplosome->mutruns_ = (const MutationRun **)malloc(new_mutrun_count * sizeof(const MutationRun *));	// not calloc() because overwritten below
+						haplosome->_FreeMutationRunBuffer();
+						haplosome->_AllocateMutationRunBuffer(new_mutrun_count, new_mutrun_length);
 						
 						for (int run_index = 0; run_index < new_mutrun_count; ++run_index)
 							haplosome->mutruns_[run_index] = mutruns_buf[run_index];
