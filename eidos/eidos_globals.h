@@ -337,6 +337,12 @@ void Eidos_GetUserSysTime(double *p_user_time, double *p_sys_time);
 //
 //		void ErrorExit(void) const __attribute__((__noreturn__)) __attribute__((cold)) __attribute__((analyzer_noreturn));
 //
+// The price paid for stating the wrong prediction is large, whereas the savings from a correct prediction are
+// small (because the CPU keeps a branch history buffer that makes its predictions pretty accurate anyway), so
+// in general it is not a good idea to put a prediction on a branch unless it is really quite solid.  The exact
+// trade-off will be platform-specific, of course.  Error cases can almost always be marked unlikely; but for
+// Eidos/SLiM such cases usually use EidosTerminate() anyway, which is marked cold.  So, use with caution, and
+// profile to make sure you're actually improving things (at least on your own platform).
 
 #ifdef _MSC_VER
 #define Eidos_likely(condition)		condition
