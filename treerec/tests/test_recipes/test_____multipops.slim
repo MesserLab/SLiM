@@ -18,10 +18,11 @@ initialize() {
 
 50 late() {
     sim.addSubpop("p0", 100);
-	// permanently remember the first 5 individuals
+	// permanently remember some individuals
+    num_keep = 15;
     for (p in sim.subpopulations) {
-      sim.treeSeqRememberIndividuals(p.individuals[1:5], permanent=T);
-      addIndividuals(p.individuals[1:5]);
+      sim.treeSeqRememberIndividuals(p.individuals[1:num_keep], permanent=T);
+      addIndividuals(p.individuals[1:num_keep]);
     }
 }
 

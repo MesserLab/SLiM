@@ -19,7 +19,7 @@ initialize() {
 	for (id in ids, symbol in symbols, type in types)
 	{
 		initializeChromosome(id, length, type, symbol);
-		initializeMutationRate(1e-5);
+		initializeMutationRate(5e-5);
 		initializeRecombinationRate(1e-5);
 		initializeGenomicElement(g1, 0, length-1);
 	}
