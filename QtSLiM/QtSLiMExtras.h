@@ -70,11 +70,11 @@ QColor QtSLiMColorWithWhite(double p_white, double p_alpha);
 QColor QtSLiMColorWithRGB(double p_red, double p_green, double p_blue, double p_alpha);
 QColor QtSLiMColorWithHSV(double p_hue, double p_saturation, double p_value, double p_alpha);
 
-// A color scale widget that shows the color scales for fitness and selection coefficients
-class QtSLiMColorScaleWidget : public QWidget
+// A widget that shows the default palettes for fitness and selection coefficients
+class QtSLiMDefaultPaletteWidget : public QWidget
 {
 public:
-    QtSLiMColorScaleWidget(QWidget *p_parent);
+    QtSLiMDefaultPaletteWidget(QWidget *p_parent);
     
     void MeasureOrPaint(QPainter *painter, int *p_panel_width, int *p_panel_height);
     

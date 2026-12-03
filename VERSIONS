@@ -67,6 +67,8 @@ development head (in the master branch):
 	fix #690, round-trip test bugs: mutation registry order was not being preserved, the shuffle buffer keeps RNG state across a call to setSeed()
 	update to JSON for Modern C++ version 3.12.0
 	update to lodepng from 12/1/2026 snapshot (it does not use release versions)
+	Palette improvements for easier setup of good Trait palettes:
+		tweak the UI appearance of the Default Palettes window in SLiMgui
 
 	MULTITRAIT CHANGES:
 	constant SLIM_MAX_TRAITS defines a max of 256 traits per species, but so far there is no actual need for this maximum

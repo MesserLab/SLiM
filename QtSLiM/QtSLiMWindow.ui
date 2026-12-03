@@ -1540,7 +1540,7 @@ QSlider::handle:horizontal:disabled {
     <addaction name="separator"/>
     <addaction name="actionShowColorChart"/>
     <addaction name="actionShowPlotSymbols"/>
-    <addaction name="actionShowColorScales"/>
+    <addaction name="actionShowDefaultPalettes"/>
     <addaction name="separator"/>
     <addaction name="actionQtSLiMHelp"/>
     <addaction name="actionSLiMWorkshops"/>
@@ -2177,12 +2177,12 @@ QSlider::handle:horizontal:disabled {
     <string>Ctrl+D</string>
    </property>
   </action>
-  <action name="actionShowColorScales">
+  <action name="actionShowDefaultPalettes">
    <property name="text">
-    <string>Show SLiMgui Color Scales</string>
+    <string>Show Default Palettes</string>
    </property>
    <property name="toolTip">
-    <string>Show a chart depicting the color scales used by SLiMgui for mutation effects and individual fitness</string>
+    <string>Show a chart depicting the default palettes used by SLiMgui for mutation effects and individual fitness</string>
    </property>
   </action>
   <action name="actionGraph_Multispecies_Multitrait_Phenotype_Time">

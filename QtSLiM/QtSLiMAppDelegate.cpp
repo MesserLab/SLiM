@@ -942,10 +942,10 @@ void QtSLiMAppDelegate::addActionsForGlobalMenuItems(QWidget *window)
         window->addAction(actionShowPlotSymbols);
     }
     {
-        QAction *actionShowColorScales = new QAction("Show SLiMgui Color Scales", this);
-        //actionShowColorScales->setShortcut(flagsAndKey(Qt::ControlModifier, Qt::Key_Comma));
-        connect(actionShowColorScales, &QAction::triggered, qtSLiMAppDelegate, &QtSLiMAppDelegate::dispatch_showColorScales);
-        window->addAction(actionShowColorScales);
+        QAction *actionShowDefaultPalettes = new QAction("Show Default Palettes", this);
+        //actionShowDefaultPalettes->setShortcut(flagsAndKey(Qt::ControlModifier, Qt::Key_Comma));
+        connect(actionShowDefaultPalettes, &QAction::triggered, qtSLiMAppDelegate, &QtSLiMAppDelegate::dispatch_showDefaultPalettes);
+        window->addAction(actionShowDefaultPalettes);
     }
     {
         QAction *actionHelp = new QAction("Help", this);
@@ -1374,21 +1374,21 @@ void QtSLiMAppDelegate::dispatch_showPlotSymbols(void)
         QtSLiMMakeWindowVisibleAndExposed(imageWindow);
 }
 
-void QtSLiMAppDelegate::dispatch_showColorScales(void)
+void QtSLiMAppDelegate::dispatch_showDefaultPalettes(void)
 {
-    // This shows a global window that displays SLiMgui's color scales.  Unlike the above global image
+    // This shows a global window that displays SLiMgui's default palettes.  Unlike the above global image
     // windows shown by globalImageWindowWithPath(), this window is drawn dynamically by a custom widget.
     // This code is based on the code in globalImageWindowWithPath(), with that custom widget.
     
     QWidget *image_window = new QWidget(nullptr, Qt::Window | Qt::Tool);    // a parentless standalone window
     
-    image_window->setWindowTitle("SLiMgui Color Scales");
+    image_window->setWindowTitle("Default Palettes");
     
     // Make the custom widget and ask it to measure itself; its size is platform-dependent due to fonts
-    QtSLiMColorScaleWidget *colorScaleView = new QtSLiMColorScaleWidget(image_window);
+    QtSLiMDefaultPaletteWidget *defaultPaletteView = new QtSLiMDefaultPaletteWidget(image_window);
     int window_width, window_height;
     
-    colorScaleView->MeasureOrPaint(nullptr, &window_width, &window_height);
+    defaultPaletteView->MeasureOrPaint(nullptr, &window_width, &window_height);
     
     image_window->setFixedSize(window_width, window_height);
     
@@ -1398,7 +1398,7 @@ void QtSLiMAppDelegate::dispatch_showColorScales(void)
     image_window->setLayout(topLayout);
     topLayout->setContentsMargins(0, 0, 0, 0);
     topLayout->setSpacing(0);
-    topLayout->addWidget(colorScaleView);
+    topLayout->addWidget(defaultPaletteView);
     
     // Position the window nicely
     //positionNewSubsidiaryWindow(image_window);

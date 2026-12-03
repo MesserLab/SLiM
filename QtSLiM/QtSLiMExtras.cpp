@@ -342,7 +342,7 @@ void RGBForMultiplicativeTraitValue(double value, float *colorRed, float *colorG
 #endif
 
 
-QtSLiMColorScaleWidget::QtSLiMColorScaleWidget(QWidget *p_parent) : QWidget(p_parent),
+QtSLiMDefaultPaletteWidget::QtSLiMDefaultPaletteWidget(QWidget *p_parent) : QWidget(p_parent),
     // these are ranges that seem reasonable as a default, but they are not the bounds of these axes
     // in general, the effect ranges are half the width of the phenotype ranges (except for logistic)
     fitnessTicks({"0.0", "0.5", "1.0", "1.5", "2.0"}),
@@ -366,7 +366,7 @@ QtSLiMColorScaleWidget::QtSLiMColorScaleWidget(QWidget *p_parent) : QWidget(p_pa
     setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Ignored);
 }
 
-void QtSLiMColorScaleWidget::MeasureOrPaint(QPainter *painter, int *p_panel_width, int *p_panel_height)
+void QtSLiMDefaultPaletteWidget::MeasureOrPaint(QPainter *painter, int *p_panel_width, int *p_panel_height)
 {
     // fonts and font metrics that we will use are constructed once and cached
     static QFont *headerFont = nullptr, *labelFont = nullptr, *tickFont = nullptr, *noteFont = nullptr, *noteItalicFont = nullptr;
@@ -387,22 +387,22 @@ void QtSLiMColorScaleWidget::MeasureOrPaint(QPainter *painter, int *p_panel_widt
     }
     
     // long strings are constructed here and measured, to allow us to size the panel correctly
-    static QString headerLine1("SLiM supports eight conceptually distinct color scales, each of which");
-    static QString headerLine2("is configurable.  This panel shows SLiMgui’s default color scales (see");
-    static QString headerLine3("the object tables window for the color scales actually in use).");
-    static QString sectionHeader1("Color scales for fitness and fitness effects:");
-    static QString sectionHeader2("Color scales for multiplicative traits:");
-    static QString sectionHeader3("Color scales for additive traits:");
-    static QString sectionHeader4("Color scales for logistic traits:");
+    static QString headerLine1("SLiM supports eight conceptually distinct default palettes, each of which");
+    static QString headerLine2("is configurable.  This panel shows SLiMgui’s default color palettes (see");
+    static QString headerLine3("the object tables window for the palettes actually in use).");
+    static QString sectionHeader1("Palettes for fitness and fitness effects:");
+    static QString sectionHeader2("Palettes for multiplicative traits:");
+    static QString sectionHeader3("Palettes for additive traits:");
+    static QString sectionHeader4("Palettes for logistic traits:");
     static QString sectionSubhead1("fitness and fitness effects are in [0, ∞), with 1.0 being neutral");
     static QString sectionSubhead2("multiplicative phenotypes/effects are in [0, ∞), with 1.0 neutral");
     static QString sectionSubhead3("additive phenotypes/effects are in (-∞, ∞), with 0.0 neutral");
     static QString sectionSubhead4("phenotypes are in [0, 1], 0.5 neutral; effects are in (-∞, ∞), 0.0 neutral");
-    static QString footerLine1("A representative sub-range of each scale is shown, not the full range.");
-    static QString footerLine2("Yellow represents a neutral fitness/phenotype/effect on each scale.");
-    static QString footerLine3("Gray represents NAN (uncalculated) phenotypes (not shown here).");
-    static QString footerLine4("Scales fade towards black/white for values outside the range shown.");
-    static QString footerLine5("Mutation effect scales are based upon homozygous effects (1+s, 2a).");
+    static QString footerLine1("The main range of each color palette is shown, not its full range; note");
+    static QString footerLine2("palettes fade towards black/white for values outside their main range.");
+    static QString footerLine3("Yellow represents a neutral fitness/phenotype/effect on each scale.");
+    static QString footerLine4("Gray represents NAN (uncalculated) phenotypes (not shown here).");
+    static QString footerLine5("Mutation effect palettes are based upon homozygous effects (1+s, 2a).");
     static QString labelLine1("Individual fitness:");
     static QString labelLine2("Individual phenotype:");
     static QString labelLine3("Mutation effect:");
@@ -528,7 +528,7 @@ void QtSLiMColorScaleWidget::MeasureOrPaint(QPainter *painter, int *p_panel_widt
     if (p_panel_height) *p_panel_height = y + bottomMargin;
 }
 
-void QtSLiMColorScaleWidget::paintEvent(QPaintEvent * /*p_paintEvent*/)
+void QtSLiMDefaultPaletteWidget::paintEvent(QPaintEvent * /*p_paintEvent*/)
 {
     QPainter painter(this);
     
