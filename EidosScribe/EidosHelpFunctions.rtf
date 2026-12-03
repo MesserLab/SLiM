@@ -1538,50 +1538,7 @@ The result for all of these
 \pard\pardeftab397\li720\fi-446\ri720\sb180\sa60\partightenfactor0
 
 \f1\b0\fs18 \cf2 \expnd0\expndtw0\kerning0
-(float)dmvnorm(float\'a0x, numeric\'a0mu, numeric\'a0sigma)\
-\pard\pardeftab397\li547\ri720\sb60\sa60\partightenfactor0
-
-\f3\fs20 \cf2 Returns a vector of 
-\f0\b probability densities for a 
-\f4\i k
-\f0\i0 -dimensional multivariate normal distribution
-\f3\b0  with a length 
-\f7\i k
-\f3\i0  mean vector 
-\f1\fs18 mu
-\f3\fs20  and a 
-\f7\i k
-\f3\i0  \'d7 
-\f7\i k
-\f3\i0  variance-covariance matrix 
-\f1\fs18 sigma
-\f3\fs20 .  The 
-\f1\fs18 mu
-\f3\fs20  and 
-\f1\fs18 sigma
-\f3\fs20  parameters are used for all densities.  The quantile values, 
-\f1\fs18 x
-\f3\fs20 , should be supplied as a matrix with one row per vector of quantile values and 
-\f7\i k
-\f3\i0  columns (one column per dimension); for convenience, a single quantile may be supplied as a vector rather than a matrix with just one row.  The number of dimensions 
-\f7\i k
-\f3\i0  must be at least two; for 
-\f7\i k
-\f3\i0 =1, use 
-\f1\fs18 dnorm()
-\f3\fs20 .\
-Cholesky decomposition of the variance-covariance matrix 
-\f1\fs18 sigma
-\f3\fs20  is involved as an internal step, and this requires that 
-\f1\fs18 sigma
-\f3\fs20  be positive-definite; if it is not, an error will result.  When more than one density is needed, it is much more efficient to call 
-\f1\fs18 dmvnorm()
-\f3\fs20  once to generate all of the densities, since the Cholesky decomposition of 
-\f1\fs18 sigma
-\f3\fs20  can then be done just once.\
-\pard\pardeftab397\li720\fi-446\ri720\sb180\sa60\partightenfactor0
-
-\f1\fs18 \cf2 (float)dbeta(float\'a0x, numeric\'a0alpha, numeric\'a0beta)\
+(float)dbeta(float\'a0x, numeric\'a0alpha, numeric\'a0beta)\
 \pard\pardeftab397\li547\ri720\sb60\sa60\partightenfactor0
 
 \f3\fs20 \cf2 Returns a vector of 
@@ -1703,6 +1660,49 @@ Cholesky decomposition of the variance-covariance matrix
 \f3\fs20  is equal to 
 \f8\i \uc0\u945 \u946 
 \f3\i0 .\
+\pard\pardeftab397\li720\fi-446\ri720\sb180\sa60\partightenfactor0
+
+\f1\fs18 \cf2 (float)dmvnorm(float\'a0x, numeric\'a0mu, numeric\'a0sigma)\
+\pard\pardeftab397\li547\ri720\sb60\sa60\partightenfactor0
+
+\f3\fs20 \cf2 Returns a vector of 
+\f0\b probability densities for a 
+\f4\i k
+\f0\i0 -dimensional multivariate normal distribution
+\f3\b0  with a length 
+\f7\i k
+\f3\i0  mean vector 
+\f1\fs18 mu
+\f3\fs20  and a 
+\f7\i k
+\f3\i0  \'d7 
+\f7\i k
+\f3\i0  variance-covariance matrix 
+\f1\fs18 sigma
+\f3\fs20 .  The 
+\f1\fs18 mu
+\f3\fs20  and 
+\f1\fs18 sigma
+\f3\fs20  parameters are used for all densities.  The quantile values, 
+\f1\fs18 x
+\f3\fs20 , should be supplied as a matrix with one row per vector of quantile values and 
+\f7\i k
+\f3\i0  columns (one column per dimension); for convenience, a single quantile may be supplied as a vector rather than a matrix with just one row.  The number of dimensions 
+\f7\i k
+\f3\i0  must be at least two; for 
+\f7\i k
+\f3\i0 =1, use 
+\f1\fs18 dnorm()
+\f3\fs20 .\
+Cholesky decomposition of the variance-covariance matrix 
+\f1\fs18 sigma
+\f3\fs20  is involved as an internal step, and this requires that 
+\f1\fs18 sigma
+\f3\fs20  be positive-definite; if it is not, an error will result.  When more than one density is needed, it is much more efficient to call 
+\f1\fs18 dmvnorm()
+\f3\fs20  once to generate all of the densities, since the Cholesky decomposition of 
+\f1\fs18 sigma
+\f3\fs20  can then be done just once.\
 \pard\pardeftab397\li720\fi-446\ri720\sb180\sa60\partightenfactor0
 
 \f1\fs18 \cf0 \kerning1\expnd0\expndtw0 (float)dnorm(float\'a0x, [numeric\'a0mean\'a0=\'a00], [numeric\'a0sd\'a0=\'a01])\
@@ -5184,30 +5184,7 @@ Both
 \f3\fs20  is negative.\
 \pard\pardeftab720\li720\fi-446\ri720\sb180\sa60\partightenfactor0
 
-\f1\fs18 \cf0 (integer$)nrow(*\'a0x)
-\f2 \
-\pard\pardeftab720\li547\ri720\sb60\sa60\partightenfactor0
-
-\f0\b\fs20 \cf2 \expnd0\expndtw0\kerning0
-Returns the number of rows
-\f3\b0  in matrix or array 
-\f1\fs18 x
-\f3\fs20 .  For vector 
-\f1\fs18 x
-\f3\fs20 , 
-\f1\fs18 nrow()
-\f3\fs20  returns 
-\f1\fs18 NULL
-\f3\fs20 ; 
-\f1\fs18 size()
-\f3\fs20  should be used.  An equivalent of R\'92s 
-\f1\fs18 NROW()
-\f3\fs20  function, which treats vectors as 
-\f1\fs18 1
-\f3\fs20 -column matrices, is not provided but would be trivial to implement as a user-defined function.\
-\pard\pardeftab720\li720\fi-446\ri720\sb180\sa60\partightenfactor0
-
-\f1\fs18 \cf0 \kerning1\expnd0\expndtw0 (integer$)ncol(*\'a0x)
+\f1\fs18 \cf0 (integer$)ncol(*\'a0x)
 \f2 \
 \pard\pardeftab720\li547\ri720\sb60\sa60\partightenfactor0
 
@@ -5225,6 +5202,29 @@ Returns the number of columns
 \f1\fs18 size()
 \f3\fs20  should be used.  An equivalent of R\'92s 
 \f1\fs18 NCOL()
+\f3\fs20  function, which treats vectors as 
+\f1\fs18 1
+\f3\fs20 -column matrices, is not provided but would be trivial to implement as a user-defined function.\
+\pard\pardeftab720\li720\fi-446\ri720\sb180\sa60\partightenfactor0
+
+\f1\fs18 \cf0 \kerning1\expnd0\expndtw0 (integer$)nrow(*\'a0x)
+\f2 \
+\pard\pardeftab720\li547\ri720\sb60\sa60\partightenfactor0
+
+\f0\b\fs20 \cf2 \expnd0\expndtw0\kerning0
+Returns the number of rows
+\f3\b0  in matrix or array 
+\f1\fs18 x
+\f3\fs20 .  For vector 
+\f1\fs18 x
+\f3\fs20 , 
+\f1\fs18 nrow()
+\f3\fs20  returns 
+\f1\fs18 NULL
+\f3\fs20 ; 
+\f1\fs18 size()
+\f3\fs20  should be used.  An equivalent of R\'92s 
+\f1\fs18 NROW()
 \f3\fs20  function, which treats vectors as 
 \f1\fs18 1
 \f3\fs20 -column matrices, is not provided but would be trivial to implement as a user-defined function.\
@@ -7009,8 +7009,9 @@ Named
 \f1\fs18 c()
 \f3\fs20  function (including the possibility of type promotion).\
 Since this function can be hard to understand at first, here is an example:\
+\pard\pardeftab397\li547\ri720\sb60\sa60\partightenfactor0
 
-\f1\fs18 sapply(1:10, "if (applyValue % 2) applyValue ^ 2; else NULL;");\
+\f1\fs18 \cf2 sapply(1:10, "if (applyValue % 2) applyValue ^ 2; else NULL;");\
 \pard\pardeftab397\li547\ri720\sb60\sa60\partightenfactor0
 
 \f3\fs20 \cf2 \kerning1\expnd0\expndtw0 This produces the output 

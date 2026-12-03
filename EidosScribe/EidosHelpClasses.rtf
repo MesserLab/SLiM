@@ -1269,83 +1269,21 @@ Passed an
 \f1\fs22  properties\
 \pard\pardeftab397\li720\fi-446\ri720\sb180\sa60\partightenfactor0
 
-\f3\i0\fs18 \cf2 width => (integer$)\
-\pard\pardeftab397\li547\ri720\sb60\sa60\partightenfactor0
-
-\f4\fs20 \cf2 The width of the image, in pixels.\
-\pard\pardeftab397\li720\fi-446\ri720\sb180\sa60\partightenfactor0
-
-\f3\fs18 \cf2 height => (integer$)\
-\pard\pardeftab397\li547\ri720\sb60\sa60\partightenfactor0
-
-\f4\fs20 \cf2 The height of the image, in pixels.\
-\pard\pardeftab397\li720\fi-446\ri720\sb180\sa60\partightenfactor0
-
-\f3\fs18 \cf2 isGrayscale => (logical$)\
-\pard\pardeftab397\li547\ri720\sb60\sa60\partightenfactor0
-
-\f4\fs20 \cf2 This flag is 
-\f3\fs18 T
-\f4\fs20  if the image is grayscale, with only a K channel; it is 
-\f3\fs18 F
-\f4\fs20  if the image is color, with R/G/B channels.\
-\pard\pardeftab397\li720\fi-446\ri720\sb180\sa60\partightenfactor0
-
-\f3\fs18 \cf2 bitsPerChannel => (integer$)\
+\f3\i0\fs18 \cf2 bitsPerChannel => (integer$)\
 \pard\pardeftab397\li547\ri720\sb60\sa60\partightenfactor0
 
 \f4\fs20 \cf2 The number of bits used to represent a single pixel, in one channel of the image.  At present this is always 8; grayscale (K) images are 8-bit, color (RGB) images are 24-bit.  It could be extended to support 16-bit channels in future.\
 \pard\pardeftab397\li720\fi-446\ri720\sb180\sa60\partightenfactor0
 
-\f3\fs18 \cf2 integerR => (integer)\
+\f3\fs18 \cf2 floatB => (float)\
 \pard\pardeftab397\li547\ri720\sb60\sa60\partightenfactor0
 
-\f4\fs20 \cf2 The red (R) channel of the image, represented as a 2D 
-\f3\fs18 integer
-\f4\fs20  matrix.  Values will be in [0,255].  See the 
-\f3\fs18 floatR
-\f4\fs20  property for an alternative representation.  If the image is grayscale, this property is unavailable.\
-\pard\pardeftab397\li720\fi-446\ri720\sb180\sa60\partightenfactor0
-
-\f3\fs18 \cf2 integerG => (integer)\
-\pard\pardeftab397\li547\ri720\sb60\sa60\partightenfactor0
-
-\f4\fs20 \cf2 The green (G) channel of the image, represented as a 2D 
-\f3\fs18 integer
-\f4\fs20  matrix.  Values will be in [0,255].  See the 
-\f3\fs18 floatG
-\f4\fs20  property for an alternative representation.  If the image is grayscale, this property is unavailable.\
-\pard\pardeftab397\li720\fi-446\ri720\sb180\sa60\partightenfactor0
-
-\f3\fs18 \cf2 integerB => (integer)\
-\pard\pardeftab397\li547\ri720\sb60\sa60\partightenfactor0
-
-\f4\fs20 \cf2 The blue (R) channel of the image, represented as a 2D 
-\f3\fs18 integer
-\f4\fs20  matrix.  Values will be in [0,255].  See the 
-\f3\fs18 floatB
-\f4\fs20  property for an alternative representation.  If the image is grayscale, this property is unavailable.\
-\pard\pardeftab397\li720\fi-446\ri720\sb180\sa60\partightenfactor0
-
-\f3\fs18 \cf2 integerK => (integer)\
-\pard\pardeftab397\li547\ri720\sb60\sa60\partightenfactor0
-
-\f4\fs20 \cf2 The gray (K) channel of the image, represented as a 2D 
-\f3\fs18 integer
-\f4\fs20  matrix.  Values will be in [0,255].  See the 
-\f3\fs18 floatK
-\f4\fs20  property for an alternative representation.  If the image is color, this property is unavailable.\
-\pard\pardeftab397\li720\fi-446\ri720\sb180\sa60\partightenfactor0
-
-\f3\fs18 \cf2 floatR => (float)\
-\pard\pardeftab397\li547\ri720\sb60\sa60\partightenfactor0
-
-\f4\fs20 \cf2 The red (R) channel of the image, represented as a 2D 
+\f4\fs20 \cf2 The blue (B) channel of the image, represented as a 2D 
 \f3\fs18 float
 \f4\fs20  matrix.  Values will be in [0,1], obtained by dividing the 
-\f3\fs18 integerR
+\f3\fs18 integerB
 \f4\fs20  layer by 255.  See the 
-\f3\fs18 integerR
+\f3\fs18 integerB
 \f4\fs20  property for an alternative representation.  If the image is grayscale, this property is unavailable.\
 \pard\pardeftab397\li720\fi-446\ri720\sb180\sa60\partightenfactor0
 
@@ -1361,18 +1299,6 @@ Passed an
 \f4\fs20  property for an alternative representation.  If the image is grayscale, this property is unavailable.\
 \pard\pardeftab397\li720\fi-446\ri720\sb180\sa60\partightenfactor0
 
-\f3\fs18 \cf2 floatB => (float)\
-\pard\pardeftab397\li547\ri720\sb60\sa60\partightenfactor0
-
-\f4\fs20 \cf2 The blue (B) channel of the image, represented as a 2D 
-\f3\fs18 float
-\f4\fs20  matrix.  Values will be in [0,1], obtained by dividing the 
-\f3\fs18 integerB
-\f4\fs20  layer by 255.  See the 
-\f3\fs18 integerB
-\f4\fs20  property for an alternative representation.  If the image is grayscale, this property is unavailable.\
-\pard\pardeftab397\li720\fi-446\ri720\sb180\sa60\partightenfactor0
-
 \f3\fs18 \cf2 floatK => (float)\
 \pard\pardeftab397\li547\ri720\sb60\sa60\partightenfactor0
 
@@ -1383,6 +1309,80 @@ Passed an
 \f4\fs20  layer by 255.  See the 
 \f3\fs18 integerK
 \f4\fs20  property for an alternative representation.  If the image is color, this property is unavailable.\
+\pard\pardeftab397\li720\fi-446\ri720\sb180\sa60\partightenfactor0
+
+\f3\fs18 \cf2 floatR => (float)\
+\pard\pardeftab397\li547\ri720\sb60\sa60\partightenfactor0
+
+\f4\fs20 \cf2 The red (R) channel of the image, represented as a 2D 
+\f3\fs18 float
+\f4\fs20  matrix.  Values will be in [0,1], obtained by dividing the 
+\f3\fs18 integerR
+\f4\fs20  layer by 255.  See the 
+\f3\fs18 integerR
+\f4\fs20  property for an alternative representation.  If the image is grayscale, this property is unavailable.\
+\pard\pardeftab397\li720\fi-446\ri720\sb180\sa60\partightenfactor0
+
+\f3\fs18 \cf2 height => (integer$)\
+\pard\pardeftab397\li547\ri720\sb60\sa60\partightenfactor0
+
+\f4\fs20 \cf2 The height of the image, in pixels.\
+\pard\pardeftab397\li720\fi-446\ri720\sb180\sa60\partightenfactor0
+
+\f3\fs18 \cf2 integerB => (integer)\
+\pard\pardeftab397\li547\ri720\sb60\sa60\partightenfactor0
+
+\f4\fs20 \cf2 The blue (R) channel of the image, represented as a 2D 
+\f3\fs18 integer
+\f4\fs20  matrix.  Values will be in [0,255].  See the 
+\f3\fs18 floatB
+\f4\fs20  property for an alternative representation.  If the image is grayscale, this property is unavailable.\
+\pard\pardeftab397\li720\fi-446\ri720\sb180\sa60\partightenfactor0
+
+\f3\fs18 \cf2 integerG => (integer)\
+\pard\pardeftab397\li547\ri720\sb60\sa60\partightenfactor0
+
+\f4\fs20 \cf2 The green (G) channel of the image, represented as a 2D 
+\f3\fs18 integer
+\f4\fs20  matrix.  Values will be in [0,255].  See the 
+\f3\fs18 floatG
+\f4\fs20  property for an alternative representation.  If the image is grayscale, this property is unavailable.\
+\pard\pardeftab397\li720\fi-446\ri720\sb180\sa60\partightenfactor0
+
+\f3\fs18 \cf2 integerK => (integer)\
+\pard\pardeftab397\li547\ri720\sb60\sa60\partightenfactor0
+
+\f4\fs20 \cf2 The gray (K) channel of the image, represented as a 2D 
+\f3\fs18 integer
+\f4\fs20  matrix.  Values will be in [0,255].  See the 
+\f3\fs18 floatK
+\f4\fs20  property for an alternative representation.  If the image is color, this property is unavailable.\
+\pard\pardeftab397\li720\fi-446\ri720\sb180\sa60\partightenfactor0
+
+\f3\fs18 \cf2 integerR => (integer)\
+\pard\pardeftab397\li547\ri720\sb60\sa60\partightenfactor0
+
+\f4\fs20 \cf2 The red (R) channel of the image, represented as a 2D 
+\f3\fs18 integer
+\f4\fs20  matrix.  Values will be in [0,255].  See the 
+\f3\fs18 floatR
+\f4\fs20  property for an alternative representation.  If the image is grayscale, this property is unavailable.\
+\pard\pardeftab397\li720\fi-446\ri720\sb180\sa60\partightenfactor0
+
+\f3\fs18 \cf2 isGrayscale => (logical$)\
+\pard\pardeftab397\li547\ri720\sb60\sa60\partightenfactor0
+
+\f4\fs20 \cf2 This flag is 
+\f3\fs18 T
+\f4\fs20  if the image is grayscale, with only a K channel; it is 
+\f3\fs18 F
+\f4\fs20  if the image is color, with R/G/B channels.\
+\pard\pardeftab397\li720\fi-446\ri720\sb180\sa60\partightenfactor0
+
+\f3\fs18 \cf2 width => (integer$)\
+\pard\pardeftab397\li547\ri720\sb60\sa60\partightenfactor0
+
+\f4\fs20 \cf2 The width of the image, in pixels.\
 \pard\pardeftab720\ri720\sb120\sa60\partightenfactor0
 
 \f1\i\fs22 \cf2 5.4.2  
