@@ -252,7 +252,10 @@ EidosPalette *EidosPalette::AddNode(double value, double r, double g, double b, 
 		EIDOS_TERMINATION << "ERROR (EidosPalette::AddNode): (internal error) the palette cannot be changed, because it is immutable." << EidosTerminate();
 	
 	if (value <= range_end_)
-		EIDOS_TERMINATION << "ERROR (EidosPalette::AddNode): (internal error) nodes must be added in strictly ascending order." << EidosTerminate();
+		EIDOS_TERMINATION << "ERROR (EidosPalette::AddNode): nodes must be added in strictly ascending order." << EidosTerminate();
+	
+	if (main_range_set_)
+		EIDOS_TERMINATION << "ERROR (EidosPalette::AddNode): nodes may not be added after the main range of the palette has been set; the main range should be set after the palette is otherwise fully configured." << EidosTerminate();
 	
 	range_end_ = value;
 	nodes_.emplace_back(value, r, g, b, transition, blend);
@@ -260,6 +263,19 @@ EidosPalette *EidosPalette::AddNode(double value, double r, double g, double b, 
 	_InvalidateColorCache();
 	
 	return this;
+}
+
+void EidosPalette::SetMainRange(double p_main_range_start, double p_main_range_end)
+{
+	if ((p_main_range_start < range_start_) || (p_main_range_end > range_end_))
+		EIDOS_TERMINATION << "ERROR (EidosPalette::SetMainRange): (internal error) the main range of the palette must be a (non-strict) subset of its range." << EidosTerminate();
+	
+	if (p_main_range_start >= p_main_range_end)
+		EIDOS_TERMINATION << "ERROR (EidosPalette::SetMainRange): (internal error) the main range start value must be less than or equal to the main range end value." << EidosTerminate();
+	
+	main_range_set_ = true;
+	main_range_start_ = p_main_range_start;
+	main_range_end_ = p_main_range_end;
 }
 
 EidosPalette *EidosPalette::SetFixedValue(double value)
@@ -624,8 +640,17 @@ EidosValue_SP EidosPalette::GetProperty(EidosGlobalStringID p_property_id)
 	switch (p_property_id)
 	{
 			// constants
+		case gEidosID_mainRange:
+		{
+			if (main_range_set_)
+				return EidosValue_SP(new (gEidosValuePool->AllocateChunk()) EidosValue_Float{main_range_start_, main_range_end_});
+			else
+				return EidosValue_SP(new (gEidosValuePool->AllocateChunk()) EidosValue_Float{range_start_, range_end_});
+		}
 		case gEidosID_range:
+		{
 			return EidosValue_SP(new (gEidosValuePool->AllocateChunk()) EidosValue_Float{range_start_, range_end_});
+		}
 			
 			// all others, including gID_none
 		default:
@@ -640,6 +665,7 @@ EidosValue_SP EidosPalette::ExecuteInstanceMethod(EidosGlobalStringID p_method_i
 		case gEidosID_addNode:					return ExecuteMethod_addNode(p_method_id, p_arguments, p_interpreter);
 		case gEidosID_colorForValue:			return ExecuteMethod_colorForValue(p_method_id, p_arguments, p_interpreter);
 		case gEidosID_setFixedPoint:			return ExecuteMethod_setFixedPoint(p_method_id, p_arguments, p_interpreter);
+		case gEidosID_setMainRange:				return ExecuteMethod_setMainRange(p_method_id, p_arguments, p_interpreter);
 		default:								return super::ExecuteInstanceMethod(p_method_id, p_arguments, p_interpreter);
 	}
 }
@@ -769,6 +795,34 @@ EidosValue_SP EidosPalette::ExecuteMethod_setFixedPoint(EidosGlobalStringID p_me
 		EIDOS_TERMINATION << "ERROR (EidosPalette::ExecuteMethod_setFixedPoint): setFixedPoint() requires value be in the interior of the palette's range." << EidosTerminate();
 	
 	SetFixedValue(value);
+	
+	return EidosValue_SP(new (gEidosValuePool->AllocateChunk()) EidosValue_Object(this, gEidosPalette_Class));
+}
+
+
+//	*********************	– (o<Palette>$)setMainRange(numeric range)
+//
+EidosValue_SP EidosPalette::ExecuteMethod_setMainRange(EidosGlobalStringID p_method_id, const std::vector<EidosValue_SP> &p_arguments, EidosInterpreter &p_interpreter)
+{
+#pragma unused (p_method_id, p_arguments, p_interpreter)
+	if (immutable_)
+		EIDOS_TERMINATION << "ERROR (EidosPalette::ExecuteMethod_setMainRange): setMainRange() cannot modify this palette because it is immutable; make a new palette instead." << EidosTerminate();
+	
+	EidosValue *range_value = p_arguments[0].get();
+
+	if (range_value->Count() != 2)
+		EIDOS_TERMINATION << "ERROR (EidosPalette::ExecuteMethod_setMainRange): setMainRange() requires range to be of length two." << EidosTerminate();
+	
+	double mainRange_start = range_value->IntAtIndex_NOCAST(0, nullptr);
+	double mainRange_end = range_value->IntAtIndex_NOCAST(1, nullptr);
+	
+	if ((mainRange_start < range_start_) || (mainRange_end > range_end_))
+		EIDOS_TERMINATION << "ERROR (EidosPalette::ExecuteMethod_setMainRange): setMainRange() requires range to be a (non-strict) subset of the palette's range." << EidosTerminate();
+	
+	if (mainRange_start > mainRange_end)
+		EIDOS_TERMINATION << "ERROR (EidosPalette::ExecuteMethod_setMainRange): setMainRange() requires range to have start <= end." << EidosTerminate();
+	
+	SetMainRange(mainRange_start, mainRange_end);
 	
 	return EidosValue_SP(new (gEidosValuePool->AllocateChunk()) EidosValue_Object(this, gEidosPalette_Class));
 }
@@ -1046,33 +1100,47 @@ static EidosValue_SP Eidos_Instantiate_EidosPalette(const std::vector<EidosValue
 		if (!std::isfinite(rescaledRange_start) || !std::isfinite(rescaledRange_end) || (rescaledRange_start > rescaledRange_end))
 			EIDOS_TERMINATION << "ERROR (Eidos_Instantiate_EidosPalette): for Palette() variant 5, rescaledRange must be a two-element float vector, [start, end], and start and end must be finite values with start < end." << EidosTerminate();
 		
+		// save off the original rescaled range supplied by the user; this will become the main range of the
+		// new palette if the new palette spans a wider range (i.e., if fullPalette == T in the end)
+		double original_rescaledRange_start = rescaledRange_start;
+		double original_rescaledRange_end = rescaledRange_end;
+		
 		// get the existing range in the existing palette
-		bool existingRange_is_NULL;
 		double existingRange_start, existingRange_end;
 		
 		if (existingRange_value->Type() == EidosValueType::kValueNULL)
 		{
-			existingRange_is_NULL = true;
-			existingPalette->Range(&existingRange_start, &existingRange_end);
+			// BCH 12/3/2026: now we use the main range, not the range; with the default of fullPalette == T,
+			// the full range of existingPalette will still be copied but the main range of existingPalette
+			// will be translated and preserved to be the main range of the new palette.
+			existingPalette->MainRange(&existingRange_start, &existingRange_end);
 		}
 		else
 		{
-			existingRange_is_NULL = false;
 			existingRange_start = existingRange_value->FloatAtIndex_NOCAST(0, nullptr);
 			existingRange_end = existingRange_value->FloatAtIndex_NOCAST(1, nullptr);
 			
 			if (!std::isfinite(existingRange_start) || !std::isfinite(existingRange_end) || (existingRange_start == existingRange_end))
 				EIDOS_TERMINATION << "ERROR (Eidos_Instantiate_EidosPalette): for Palette() variant 5, existingRange must be a two-element float vector, [start, end], and start and end must be finite values with start != end." << EidosTerminate();
-			
-			if ((existingRange_start == existingFull_start) && (existingRange_end == existingFull_end))
-			{
-				// the specified range is the full range of the existing palette, so it's as if NULL was passed
-				existingRange_is_NULL = true;
-			}
 		}
 		
-		// get fullPalette, and if it is T and we're using a subrange of the existing palette, calculate the true ranges
+		// get fullPalette, and check whether it actually matters; if not, set it to false
 		bool fullPalette = fullPalette_value->LogicalAtIndex_NOCAST(0, nullptr);
+		bool existingRange_matches_original = false;
+		
+		// if the specified existing range is equal to the full range, fullPalette does not matter
+		if ((existingRange_start == existingFull_start) && (existingRange_end == existingFull_end))
+		{
+			fullPalette = false;
+			existingRange_matches_original = true;
+		}
+		
+		// if the specified existing range is the reverse of the full range, fullPalette does not matter
+		if ((existingRange_start == existingFull_end) && (existingRange_end == existingFull_start))
+		{
+			fullPalette = false;
+			existingRange_matches_original = true;
+		}
 		
 		// to get from the existing subrange to the rescaled subrange involves a translation and a scaling;
 		// we figure that out, so we can map any position on the existing palette to a rescaled position
@@ -1083,7 +1151,7 @@ static EidosValue_SP Eidos_Instantiate_EidosPalette(const std::vector<EidosValue
 		double rescaling_factor = rescaled_subrange_width / existing_subrange_width;
 		double translation_to_rescaled_start = rescaledRange_start;
 		
-		if (fullPalette && !existingRange_is_NULL)
+		if (fullPalette)
 		{
 			// use our remapping to remap the full existing range to the full rescaled range
 			double remapped_existingFull_start = (existingFull_start + translation_to_zero) * rescaling_factor + translation_to_rescaled_start;
@@ -1135,6 +1203,32 @@ static EidosValue_SP Eidos_Instantiate_EidosPalette(const std::vector<EidosValue
 			
 			objectElement->SetFixedValue(rescaled_fixed_value, fixed_r, fixed_g, fixed_b);
 		}
+		
+		// Set up the main range of the new palette.  If an existing range was given that was a subrange
+		// of the full range, and fullPalette=T caused the full palette to be copied, then the subrange
+		// given (which was remapped to the given rescaled range) is taken as the main range of the new
+		// palette.  If, on the other hand, fullPalette=F and the full range of the original palette was
+		// used -- the original palette was just stretched somehow -- then the main range of the original
+		// palette is preserved, transformed.
+		if (fullPalette)
+		{
+			objectElement->SetMainRange(original_rescaledRange_start, original_rescaledRange_end);
+		}
+		else if (existingPalette->HasMainRange() && existingRange_matches_original)
+		{
+			double main_range_start, main_range_end;
+			
+			existingPalette->MainRange(&main_range_start, &main_range_end);
+			
+			double rescaled_main_range_start = (main_range_start + translation_to_zero) * rescaling_factor + translation_to_rescaled_start;
+			double rescaled_main_range_end = (main_range_end + translation_to_zero) * rescaling_factor + translation_to_rescaled_start;
+			
+			// if the original palette got reversed, the main range will need to be reversed so that start < end
+			if (rescaled_main_range_end < rescaled_main_range_start)
+				std::swap(rescaled_main_range_start, rescaled_main_range_end);
+			
+			objectElement->SetMainRange(rescaled_main_range_start, rescaled_main_range_end);
+		}
 	}
 	else
 	{
@@ -1170,6 +1264,7 @@ std::vector<EidosPropertySignature_CSP> *EidosPalette_Class::Properties_MUTABLE(
 		
 		properties = new std::vector<EidosPropertySignature_CSP>(*super::Properties_MUTABLE());
 		
+		properties->emplace_back((EidosPropertySignature *)(new EidosPropertySignature(gEidosStr_mainRange,			true,	kEidosValueMaskFloat)));
 		properties->emplace_back((EidosPropertySignature *)(new EidosPropertySignature(gEidosStr_range,				true,	kEidosValueMaskFloat)));
 		
 		std::sort(properties->begin(), properties->end(), CompareEidosPropertySignatures);
@@ -1191,6 +1286,7 @@ const std::vector<EidosMethodSignature_CSP> *EidosPalette_Class::Methods(void) c
 		methods->emplace_back((EidosInstanceMethodSignature *)(new EidosInstanceMethodSignature(gEidosStr_addNode, kEidosValueMaskObject | kEidosValueMaskSingleton, gEidosPalette_Class))->AddNumeric("value")->AddFloatString("color")->AddString_O("transition", EidosValue_String_SP(new (gEidosValuePool->AllocateChunk()) EidosValue_String("linear")))->AddString_O("blend", EidosValue_String_SP(new (gEidosValuePool->AllocateChunk()) EidosValue_String("hsvShortest"))));
 		methods->emplace_back((EidosInstanceMethodSignature *)(new EidosInstanceMethodSignature(gEidosStr_colorForValue, kEidosValueMaskString))->AddNumeric("value"));
 		methods->emplace_back((EidosInstanceMethodSignature *)(new EidosInstanceMethodSignature(gEidosStr_setFixedPoint, kEidosValueMaskObject | kEidosValueMaskSingleton, gEidosPalette_Class))->AddNumeric_S("value"));
+		methods->emplace_back((EidosInstanceMethodSignature *)(new EidosInstanceMethodSignature(gEidosStr_setMainRange, kEidosValueMaskObject | kEidosValueMaskSingleton, gEidosPalette_Class))->AddNumeric("range"));
 		
 		std::sort(methods->begin(), methods->end(), CompareEidosCallSignatures);
 	}

@@ -1517,17 +1517,21 @@ The fifth variant constructs a new
 \f3\fs18 Palette
 \f4\fs20  object passed as 
 \f3\fs18 palette
-\f4\fs20 .  The existing palette can be stretched and shifted to span a new range of values.  To do this, a range in the existing palette is specified with 
+\f4\fs20 .  The existing palette can be stretched, shifted, and even reversed to span a new range of values.  To do this, a range in the existing palette is specified with 
 \f3\fs18 existingRange
-\f4\fs20 , and that range is stretched and shifted to become the range 
+\f4\fs20 , and that range is translated to become the range 
 \f3\fs18 rescaledRange
 \f4\fs20  in the new palette.  By default (if given the value 
 \f3\fs18 NULL
 \f4\fs20 ), 
 \f3\fs18 existingRange
-\f4\fs20  spans the entire range of the existing palette, and so the new palette will always contain the full range of colors from the existing palette.  If, instead, 
+\f4\fs20  spans the main range of the existing palette (or the full range, if the existing palette has no main range), so the main range of the existing palette will be translated to 
+\f3\fs18 rescaledRange
+\f4\fs20 .  If 
 \f3\fs18 existingRange
-\f4\fs20  is given a subrange of the existing palette\'92s range, there are two possibilities, controlled by the 
+\f4\fs20  is a subrange of the existing palette\'92s range (whether or not is was supplied as 
+\f3\fs18 NULL
+\f4\fs20 ), there are two possibilities, controlled by the 
 \f3\fs18 fullPalette
 \f4\fs20  parameter.  If 
 \f3\fs18 fullPalette
@@ -1535,7 +1539,9 @@ The fifth variant constructs a new
 \f3\fs18 T
 \f4\fs20  (the default), the entire existing palette will be used (and therefore the new palette\'92s range will extend beyond 
 \f3\fs18 rescaledRange
-\f4\fs20  to provide all of the existing palette\'92s colors; or if 
+\f4\fs20  to provide all of the existing palette\'92s colors); in this case, the main range of the new palette will be set to 
+\f3\fs18 rescaledRange
+\f4\fs20  to reflect that that range was the range that corresponds to the specified existing range of the original palette.  Alternatively, if 
 \f3\fs18 fullPalette
 \f4\fs20  is 
 \f3\fs18 F
@@ -1543,7 +1549,13 @@ The fifth variant constructs a new
 \f3\fs18 existingRange
 \f4\fs20  will be used, and so the new palette\'92s range will be 
 \f3\fs18 rescaledRange
-\f4\fs20 .  If the existing palette has a fixed point, and it is mapped to part of the new palette\'92s range, it will be preserved.\
+\f4\fs20 , and the new palette\'92s main range will not be set.  If 
+\f3\fs18 existingRange
+\f4\fs20  was 
+\f1\i not
+\f4\i0  a subset of the existing palette\'92s range, the value of 
+\f3\fs18 fullPalette
+\f4\fs20  is irrelevant, and the main range of the new palette will be set to the main range of the existing palette (if any), mapped to the new palette.  If the existing palette has a fixed point, and it is mapped to part of the new palette\'92s range, it will be preserved.\
 \pard\pardeftab720\ri720\sb120\sa60\partightenfactor0
 
 \f1\i\fs22 \cf2 5.5.1  
@@ -1551,7 +1563,17 @@ The fifth variant constructs a new
 \f1\fs22  properties\
 \pard\pardeftab397\li720\fi-446\ri720\sb180\sa60\partightenfactor0
 
-\f3\i0\fs18 \cf2 range => (float)\
+\f3\i0\fs18 \cf2 mainRange => (float)\
+\pard\pardeftab397\li547\ri720\sb60\sa60\partightenfactor0
+
+\f4\fs20 \cf2 The main range of values spanned by the palette.  By default this is the same as 
+\f3\fs18 range
+\f4\fs20 , but it can optionally be set to a (non-strict) subset of that with the 
+\f3\fs18 setMainRange()
+\f4\fs20  method, representing the portion of the range that is expected to be commonly used.  The main range does not affect the functioning of the palette itself; rather, it is a hint to users of the palette regarding the range of values to which it is expected to be applied.\
+\pard\pardeftab397\li720\fi-446\ri720\sb180\sa60\partightenfactor0
+
+\f3\fs18 \cf2 range => (float)\
 \pard\pardeftab397\li547\ri720\sb60\sa60\partightenfactor0
 
 \f4\fs20 \cf2 The range of values spanned by the palette\'92s nodes.  Values less than this range will map to the color of the first node; values greater than this range will map to the color of the last node.  The range will automatically expand to encompass the values of nodes added with 
@@ -1664,4 +1686,10 @@ The rationale for this method requires a bit of explanation.  Internally,
 \f4\fs20 , SLiMgui would not correctly display neutrality in its signature yellow.  You might wish to use 
 \f3\fs18 setFixedPoint()
 \f4\fs20  with your own custom palettes for the same reason.\
+\pard\pardeftab397\li720\fi-446\ri720\sb180\sa60\partightenfactor0
+
+\f3\fs18 \cf2 \'96\'a0(object<Palette>$)setMainRange(numeric\'a0range)\
+\pard\pardeftab397\li547\ri720\sb60\sa60\partightenfactor0
+
+\f4\fs20 \cf2 Sets the main range of the target palette.  This must be a vector of length two, providing the start and end of the desired main range.  The main range must be a (non-strict) subset of the palette\'92s range, representing the portion of the range that is expected to be commonly used.  The main range does not affect the functioning of the palette itself; rather, it is a hint to users of the palette regarding the range of values to which it is expected to be applied.\
 }

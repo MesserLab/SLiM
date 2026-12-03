@@ -88,6 +88,9 @@ protected:
 	double range_start_, range_end_;
 	std::vector<PaletteNode> nodes_;
 	
+	bool main_range_set_ = false;				// true if the main range has been set to be distinct from the range
+	double main_range_start_, main_range_end_;	// valid only if (main_range_set_ == true)
+	
 	bool immutable_ = false;	// if set, the Palette can no longer be modified; used to protect built-in palettes
 	
 	// for speed, we keep a cache of precalculated values that is large enough that we don't need to interpolate
@@ -127,6 +130,10 @@ public:
 	bool GetFixedValue(double *p_fixed_value, float *p_red, float *p_green, float *p_blue);
 	
 	inline __attribute__((always_inline)) void Range(double *start, double *end) { *start = range_start_; *end = range_end_; }
+	
+	inline bool HasMainRange(void) { return main_range_set_; }
+	inline void MainRange(double *start, double *end) { if (main_range_set_) { *start = main_range_start_; *end = main_range_end_; } else { *start = range_start_; *end = range_end_; } }
+	void SetMainRange(double p_main_range_start, double p_main_range_end);
 	
 	void CalculateColorForValue(double value, float *r, float *g, float *b);	// doesn't use the cache; slower
 	
@@ -208,6 +215,7 @@ public:
 	EidosValue_SP ExecuteMethod_addNode(EidosGlobalStringID p_method_id, const std::vector<EidosValue_SP> &p_arguments, EidosInterpreter &p_interpreter);
 	EidosValue_SP ExecuteMethod_colorForValue(EidosGlobalStringID p_method_id, const std::vector<EidosValue_SP> &p_arguments, EidosInterpreter &p_interpreter);
 	EidosValue_SP ExecuteMethod_setFixedPoint(EidosGlobalStringID p_method_id, const std::vector<EidosValue_SP> &p_arguments, EidosInterpreter &p_interpreter);
+	EidosValue_SP ExecuteMethod_setMainRange(EidosGlobalStringID p_method_id, const std::vector<EidosValue_SP> &p_arguments, EidosInterpreter &p_interpreter);
 };
 
 class EidosPalette_Class : public EidosDictionaryRetained_Class

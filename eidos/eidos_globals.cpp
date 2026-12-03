@@ -4213,9 +4213,11 @@ const std::string &gEidosStr_write = EidosRegisteredString("write", gEidosID_wri
 
 // strings for EidosPalette
 const std::string &gEidosStr_Palette = EidosRegisteredString("Palette", gEidosID_Palette);
+const std::string &gEidosStr_mainRange = EidosRegisteredString("mainRange", gEidosID_mainRange);
 const std::string &gEidosStr_addNode = EidosRegisteredString("addNode", gEidosID_addNode);
 const std::string &gEidosStr_colorForValue = EidosRegisteredString("colorForValue", gEidosID_colorForValue);
 const std::string &gEidosStr_setFixedPoint = EidosRegisteredString("setFixedPoint", gEidosID_setFixedPoint);
+const std::string &gEidosStr_setMainRange = EidosRegisteredString("setMainRange", gEidosID_setMainRange);
 
 // strings for parameters, function names, etc., that are needed as explicit registrations in a Context and thus have to be
 // explicitly registered by Eidos; see the comment in EidosStringRegistry::RegisterStringForGlobalID() below
