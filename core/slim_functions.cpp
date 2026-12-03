@@ -1456,6 +1456,11 @@ R"V0G0N({
 			width = 500;
 			height = 50;
 		}
+		
+		left = thing.range[0];
+		right = thing.range[1];
+		bottom = 0;
+		top = 1;
 	}
 	else if (elementType(thing) == "SpatialMap")
 	{
@@ -1467,6 +1472,11 @@ R"V0G0N({
 			height = thing.gridDimensions[1];
 			adjustSizeToFit = T;
 		}
+		
+		left = 0;
+		right = thing.gridDimensions[0] - 1;
+		bottom = 0;
+		top = thing.gridDimensions[1] - 1;
 	}
 	else if (elementType(thing) == "Image")
 	{
@@ -1475,6 +1485,11 @@ R"V0G0N({
 			height = thing.height;
 			adjustSizeToFit = T;
 		}
+		
+		left = 0;
+		right = thing.width;
+		bottom = 0;
+		top = thing.height;
 	}
 	else if (type(thing) == "object")
 	{
@@ -1490,6 +1505,11 @@ R"V0G0N({
 			height = dim(thing)[0];
 			adjustSizeToFit = T;
 		}
+		
+		left = 0;
+		right = dim(thing)[1];
+		bottom = 0;
+		top = dim(thing)[0];
 		
 		// for a matrix, we normalize the values to span [0, 1]
 		thing = (thing - min(thing)) / (max(thing) - min(thing));
@@ -1518,14 +1538,14 @@ R"V0G0N({
 	}
 	
 	// create the plot at the given/calculated size, and plot the thing
-	plot = slimgui.createPlot(title, xrange=c(0,1), yrange=c(0,1),
+	plot = slimgui.createPlot(title, xrange=c(left, right), yrange=c(bottom, top),
 		xlab="", ylab="", width=width, height=height, fullBox=F);
 	plot.setBorderless();
 	
 	if (type(thing) == "object")
-		plot.image(thing, 0, 0, 1, 1);
+		plot.image(thing, left, bottom, right, top);
 	else
-		plot.matrix(thing, 0, 0, 1, 1);
+		plot.matrix(thing, left, bottom, right, top);
 	
 	return plot;
 })V0G0N";

@@ -71,6 +71,7 @@ development head (in the master branch):
 		tweak the UI appearance of the Default Palettes window in SLiMgui
 		add Palette mainRange property and setMainRange() methods, representing the "main range" of a palette even if it has a long tail out to some more distant value
 		tweak the Palette() constructor from an existing Palette object to use the main range of the palette as the default existing range, rather than the full range (but with fullPalette=T by default)
+		fix the default plots from Plot() to use the range of the object/matrix as the range of the plot, to make it easier to annotate the created plots in the right coordinate system
 
 	MULTITRAIT CHANGES:
 	constant SLIM_MAX_TRAITS defines a max of 256 traits per species, but so far there is no actual need for this maximum
