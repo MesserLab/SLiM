@@ -983,8 +983,7 @@ The
 \f2\fs20  is assumed and must not be supplied.  See the 
 \f1\fs18 MutationType
 \f2\fs20  class documentation for discussion of the various DESs and their uses.\
-\pard\pardeftab543\li547\ri720\sb60\sa60\partightenfactor0
-\cf2 \expnd0\expndtw0\kerning0
+\expnd0\expndtw0\kerning0
 Note that by default in WF models, all mutations of a given mutation type will be converted into 
 \f1\fs18 Substitution
 \f2\fs20  objects when they reach fixation, for efficiency reasons.  If you need to disable this conversion, to keep mutations of a given type active in the simulation even after they have fixed, you can do so by setting the 
@@ -1376,7 +1375,6 @@ If
 \f1\fs18 initializeChromosome()
 \f2\fs20 , allowing a different mutation run count to be specified for each chromosome in multi-chromosome models.\expnd0\expndtw0\kerning0
 \
-\pard\pardeftab720\li547\ri720\sb60\sa60\partightenfactor0
 \cf0 \kerning1\expnd0\expndtw0 If 
 \f1\fs18 preventIncidentalSelfing
 \f2\fs20  is 
@@ -1456,7 +1454,6 @@ If
 \f2\fs20  for 
 \f1\fs18 checkInfiniteLoops
 \f2\fs20  to disable these checks.  There is no way to turn these checks on or off for individual loops; it is a global setting.\
-\pard\pardeftab720\li547\ri720\sb60\sa60\partightenfactor0
 \cf0 This function will likely be extended with further options in the future, added on to the end of the argument list.  Using named arguments with this call is recommended for readability.  Note that turning on optional features may increase the runtime and memory footprint of SLiM.\
 \pard\pardeftab720\li720\fi-446\ri720\sb180\sa60\partightenfactor0
 
@@ -1521,7 +1518,7 @@ The
 \f2\fs20 , SLiMgui will choose a default color.\
 \pard\pardeftab720\li720\fi-446\ri720\sb180\sa60\partightenfactor0
 
-\f1\fs18 \cf2 (object<Trait>$)initializeTrait(string$\'a0name, string$\'a0type, [Nf\'a0baselineOffset\'a0=\'a0NULL], [float$\'a0individualOffsetMean\'a0=\'a00.0], [float$\'a0individualOffsetSD\'a0=\'a00.0], [logical$\'a0directFitnessEffect\'a0=\'a0F], [logical$\'a0substitutionAccumulation\'a0=\'a0T])\
+\f1\fs18 \cf2 (object<Trait>$)initializeTrait(string$\'a0name, string$\'a0type, [Nf\'a0baselineOffset\'a0=\'a0NULL], [float$\'a0individualOffsetMean\'a0=\'a00.0], [float$\'a0individualOffsetSD\'a0=\'a00.0], [logical$\'a0directFitnessEffect\'a0=\'a0F], [logical$\'a0substitutionAccumulation\'a0=\'a0T], [Nif\'a0effectRange\'a0=\'a0NULL], [Nif\'a0phenotypeRange\'a0=\'a0NULL])\
 \pard\pardeftab720\li547\ri720\sb60\sa60\partightenfactor0
 
 \f2\fs20 \cf2 Calling this function, added in SLiM 6.0, configures a phenotypic trait in the species being initialized.  The new 
@@ -1641,7 +1638,7 @@ The
 \f2\fs20  in quantitative-genetics models where the sum of all mutation effects is a trait value that is then translated into a fitness effect through a fitness function.  It would also be 
 \f1\fs18 F
 \f2\fs20  for any trait that affects an aspect of the individual other than fitness \'96 dispersal distance, for example, or aggression.\
-Finally, the 
+The 
 \f1\fs18 substitutionAccumulation
 \f2\fs20  parameter specifies the behavior of the trait when fixed mutations are turned into 
 \f1\fs18 Substitution
@@ -1666,7 +1663,56 @@ Finally, the
 \f2\fs20  is set to 
 \f1\fs18 T
 \f2\fs20 ), which can make such models more efficient.\
-The use of the 
+\pard\pardeftab720\li547\ri720\sb60\sa60\partightenfactor0
+\cf2 Finally, the 
+\f1\fs18 effectRange
+\f2\fs20  and 
+\f1\fs18 phenotypeRange
+\f2\fs20  parameters provide SLiM with information about the range of values that mutation effects (for 
+\f1\fs18 effectRange
+\f2\fs20 ) and phenotypes (for 
+\f1\fs18 phenotypeRange
+\f2\fs20 ) are expected to take.  This information does not affect the simulation at all; it is used only by SLiMgui to provide better palettes for use when displaying information related to the trait.  More specifically, the trait\'92s 
+\f1\fs18 mutationEffectPalette
+\f2\fs20  property will be set up with a palette that spans 
+\f1\fs18 effectRange
+\f2\fs20 , and the trait\'92s 
+\f1\fs18 individualPhenotypePalette
+\f2\fs20  property will similarly be set up with a palette that spans 
+\f1\fs18 phenotypeRange
+\f2\fs20 .  The palettes used will be rescaled versions of the default palettes that can be obtained from the 
+\f1\fs18 defaultPalette()
+\f2\fs20  method of the 
+\f1\fs18 SLiMgui
+\f2\fs20  class; see section 26.14.2 for more information.  The rescaling will be done by translating the \'93main range\'94 of the default palette to the specified range; note that the \'93Show Default Palettes\'94 command in SLiMgui\'92s Help menu shows the default palettes themselves, including their main ranges.  The ranges provided do not need to span every possible value that could be seen; rather, they should just span the expected range of typical values, such that those typical values receive a color within the palette\'92s main range.  If 
+\f1\fs18 effectRange
+\f2\fs20  or 
+\f1\fs18 phenotypeRange
+\f2\fs20  is 
+\f1\fs18 NULL
+\f2\fs20  (the default), the corresponding default palette will be used unmodified, since SLiMgui then has no information about the expected range of values that the palette should span.  Of course, these palettes can always be customized by setting 
+\f1\fs18 mutationEffectPalette
+\f2\fs20  and 
+\f1\fs18 individualPhenotypePalette
+\f2\fs20  with a 
+\f1\fs18 Palette
+\f2\fs20  object directly; see the Eidos manual for information about the 
+\f1\fs18 Palette
+\f2\fs20  class and how you might construct your own custom palette.  If not 
+\f1\fs18 NULL
+\f2\fs20 , the 
+\f1\fs18 effectRange
+\f2\fs20  and 
+\f1\fs18 phenotypeRange
+\f2\fs20  parameters should be two-element vectors containing start and end values.  When not running in SLiMgui, these parameters will have no effect on SLiM whatsoever.  Note that 
+\f1\fs18 Species
+\f2\fs20  also has palette properties, 
+\f1\fs18 fitnessEffectPalette
+\f2\fs20  and 
+\f1\fs18 fitnessPalette
+\f2\fs20 , that are used when the display trait in SLiMgui is \'93fitness\'94; see section 26.16.1.\
+\pard\pardeftab720\li547\ri720\sb60\sa60\partightenfactor0
+\cf2 The use of the 
 \f1\fs18 initializeTrait()
 \f2\fs20  function is optional.  If it is not called, a new 
 \f1\fs18 Trait
@@ -2457,8 +2503,9 @@ The code for
 \f3\i F
 \f2\i0\fs13\fsmilli6667 \sub ST
 \fs20 \nosupersub  (but see below for further discussion and clarification):\
+\pard\pardeftab397\li547\ri720\sb60\sa60\partightenfactor0
 
-\f3\i F
+\f3\i \cf2 F
 \f2\i0\fs13\fsmilli6667 \sub ST
 \fs20 \expnd0\expndtw0\kerning0
 \nosupersub  = 1 - 
@@ -2470,7 +2517,8 @@ The code for
 \f2\i0\fs13\fsmilli6667 \kerning1\expnd0\expndtw0 \sub T
 \fs20 \expnd0\expndtw0\kerning0
 \nosupersub \
-\kerning1\expnd0\expndtw0 where 
+\pard\pardeftab397\li547\ri720\sb60\sa60\partightenfactor0
+\cf2 \kerning1\expnd0\expndtw0 where 
 \f3\i H
 \fs13\fsmilli6667 \sub S
 \f2\i0\fs20 \nosupersub  is the average heterozygosity in the two subpopulations, and 

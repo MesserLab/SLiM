@@ -119,6 +119,14 @@ static void ColorFromColorValue(EidosValue *p_color_value, int p_value_index, do
 #pragma mark EidosPalette
 #pragma mark -
 
+EidosPalette::EidosPalette(void)
+{
+	// this empty-palette constructor should be followed immediately by setting up an initial node,
+	// as in the next constructor; EidosPalette is not really designed to be in this empty state
+	range_start_ = std::numeric_limits<double>::infinity();
+	range_end_ = std::numeric_limits<double>::infinity();
+}
+
 EidosPalette::EidosPalette(double value, double r, double g, double b)
 {
 #if DEBUG
@@ -212,6 +220,148 @@ EidosPalette::EidosPalette(EidosValue *p_range, EidosValue *p_colors, const std:
 		{
 			AddNode(value, r, g, b, PaletteTransition::kLinear, PaletteBlend::kRGB);
 		}
+	}
+}
+
+EidosPalette::EidosPalette(EidosPalette *p_palette, double p_main_range_start, double p_main_range_end)
+{
+	// This creates a new palette based upon p_palette, with its main range rescaled to
+	// the range (p_main_range_start, p_main_range_end).  If p_palette has no main range,
+	// an error results.  This is used by initializeTrait() to make custom palettes.
+	if (!p_palette->HasMainRange())
+		EIDOS_TERMINATION << "ERROR (EidosPalette::EidosPalette): this Palette constructor requires a palette that has a main range." << EidosTerminate();
+	
+	double existingRange_start, existingRange_end;
+	p_palette->MainRange(&existingRange_start, &existingRange_end);
+	
+	CopyFromExistingPalette(p_palette, existingRange_start, existingRange_end, p_main_range_start, p_main_range_end, /* p_fullPalette */ true);
+}
+
+void EidosPalette::CopyFromExistingPalette(EidosPalette *p_existingPalette, double p_existingRange_start, double p_existingRange_end, double p_rescaledRange_start, double p_rescaledRange_end, bool p_fullPalette)
+{
+	if (immutable_)
+		EIDOS_TERMINATION << "ERROR (EidosPalette::CopyFromExistingPalette): (internal error) the palette cannot be changed, because it is immutable." << EidosTerminate();
+	
+	if (nodes_.size() != 0)
+		EIDOS_TERMINATION << "ERROR (EidosPalette::CopyFromExistingPalette): (internal error) this method requires an empty target palette." << EidosTerminate();
+	
+	double existingFull_start, existingFull_end;
+	p_existingPalette->Range(&existingFull_start, &existingFull_end);
+	
+	// save off the original rescaled range supplied by the user; this will become the main range of the
+	// new palette if the new palette spans a wider range (i.e., if fullPalette == T in the end)
+	double original_rescaledRange_start = p_rescaledRange_start;
+	double original_rescaledRange_end = p_rescaledRange_end;
+	bool existingRange_matches_original = false;
+	
+	// if the specified existing range is equal to the full range, fullPalette does not matter
+	if ((p_existingRange_start == existingFull_start) && (p_existingRange_end == existingFull_end))
+	{
+		p_fullPalette = false;
+		existingRange_matches_original = true;
+	}
+	
+	// if the specified existing range is the reverse of the full range, fullPalette does not matter
+	if ((p_existingRange_start == existingFull_end) && (p_existingRange_end == existingFull_start))
+	{
+		p_fullPalette = false;
+		existingRange_matches_original = true;
+	}
+	
+	// to get from the existing subrange to the rescaled subrange involves a translation and a scaling;
+	// we figure that out, so we can map any position on the existing palette to a rescaled position
+	double existing_subrange_width = p_existingRange_end - p_existingRange_start;
+	double rescaled_subrange_width = p_rescaledRange_end - p_rescaledRange_start;
+	
+	double translation_to_zero = -p_existingRange_start;
+	double rescaling_factor = rescaled_subrange_width / existing_subrange_width;
+	double translation_to_rescaled_start = p_rescaledRange_start;
+	
+	if (p_fullPalette)
+	{
+		// use our remapping to remap the full existing range to the full rescaled range
+		double remapped_existingFull_start = (existingFull_start + translation_to_zero) * rescaling_factor + translation_to_rescaled_start;
+		double remapped_existingFull_end = (existingFull_end + translation_to_zero) * rescaling_factor + translation_to_rescaled_start;
+		
+		p_rescaledRange_start = remapped_existingFull_start;
+		p_rescaledRange_end = remapped_existingFull_end;
+		
+		// and adopt the extended existing range; that is the range we will iterate over
+		p_existingRange_start = existingFull_start;
+		p_existingRange_end = existingFull_end;
+		
+		// the above code will result in a flipped rescaled range if the supplied existing range
+		// was flipped; sort that out by flipping both the rescaled range and the existing range,
+		// which is equivalent and lets us build the new palette from start to end as expected
+		if (p_rescaledRange_start > p_rescaledRange_end)
+		{
+			std::swap(p_rescaledRange_start, p_rescaledRange_end);
+			std::swap(p_existingRange_start, p_existingRange_end);
+		}
+	}
+	
+	// now generate the new palette
+	int color_count = 1024;	// arbitrary, but hopefully high enough to capture the details of the source palette even if it is complex
+	
+	for (int color_index = 0; color_index < color_count; ++color_index)
+	{
+		double r, g, b;
+		double existingValue = p_existingRange_start + (p_existingRange_end - p_existingRange_start) * (color_index / (double)(color_count - 1));
+		double rescaledValue = p_rescaledRange_start + (p_rescaledRange_end - p_rescaledRange_start) * (color_index / (double)(color_count - 1));
+		
+		p_existingPalette->ColorForValue(existingValue, &r, &g, &b);
+		
+		if (color_index == 0)
+		{
+			range_start_ = rescaledValue;
+			range_end_ = rescaledValue;
+			
+			// emplace the first node directly, since AddNode() would bounds-check us
+			nodes_.emplace_back(rescaledValue, r, g, b, PaletteTransition::kUndefined, PaletteBlend::kUndefined);
+		}
+		else
+		{
+			AddNode(rescaledValue, r, g, b, PaletteTransition::kLinear, PaletteBlend::kHSVShortest);
+		}
+	}
+	
+	// transfer the fixed point of the existing palette, if it is within range
+	double fixed_value;
+	float fixed_r, fixed_g, fixed_b;
+	bool hasFixedValue = p_existingPalette->GetFixedValue(&fixed_value, &fixed_r, &fixed_g, &fixed_b);
+	
+	if (hasFixedValue)
+	{
+		// use our remapping to remap the fixed value to the rescaled coordinate system
+		double rescaled_fixed_value = (fixed_value + translation_to_zero) * rescaling_factor + translation_to_rescaled_start;
+		
+		SetFixedValue(rescaled_fixed_value, fixed_r, fixed_g, fixed_b);
+	}
+	
+	// Set up the main range of the new palette.  If an existing range was given that was a subrange
+	// of the full range, and fullPalette=T caused the full palette to be copied, then the subrange
+	// given (which was remapped to the given rescaled range) is taken as the main range of the new
+	// palette.  If, on the other hand, fullPalette=F and the full range of the original palette was
+	// used -- the original palette was just stretched somehow -- then the main range of the original
+	// palette is preserved, transformed.
+	if (p_fullPalette)
+	{
+		SetMainRange(original_rescaledRange_start, original_rescaledRange_end);
+	}
+	else if (p_existingPalette->HasMainRange() && existingRange_matches_original)
+	{
+		double main_range_start, main_range_end;
+		
+		p_existingPalette->MainRange(&main_range_start, &main_range_end);
+		
+		double rescaled_main_range_start = (main_range_start + translation_to_zero) * rescaling_factor + translation_to_rescaled_start;
+		double rescaled_main_range_end = (main_range_end + translation_to_zero) * rescaling_factor + translation_to_rescaled_start;
+		
+		// if the original palette got reversed, the main range will need to be reversed so that start < end
+		if (rescaled_main_range_end < rescaled_main_range_start)
+			std::swap(rescaled_main_range_start, rescaled_main_range_end);
+		
+		SetMainRange(rescaled_main_range_start, rescaled_main_range_end);
 	}
 }
 
@@ -1091,9 +1241,6 @@ static EidosValue_SP Eidos_Instantiate_EidosPalette(const std::vector<EidosValue
 		EidosValue *fullPalette_value = p_arguments[3].get();
 		
 		EidosPalette *existingPalette = dynamic_cast<EidosPalette *>(palette_value->ObjectElementAtIndex_NOCAST(0, nullptr));
-		double existingFull_start, existingFull_end;
-		
-		existingPalette->Range(&existingFull_start, &existingFull_end);
 		
 		// get the rescaled range for the new palette
 		double rescaledRange_start = rescaledRange_value->FloatAtIndex_NOCAST(0, nullptr);
@@ -1101,11 +1248,6 @@ static EidosValue_SP Eidos_Instantiate_EidosPalette(const std::vector<EidosValue
 		
 		if (!std::isfinite(rescaledRange_start) || !std::isfinite(rescaledRange_end) || (rescaledRange_start > rescaledRange_end))
 			EIDOS_TERMINATION << "ERROR (Eidos_Instantiate_EidosPalette): for Palette() variant 5, rescaledRange must be a two-element float vector, [start, end], and start and end must be finite values with start < end." << EidosTerminate();
-		
-		// save off the original rescaled range supplied by the user; this will become the main range of the
-		// new palette if the new palette spans a wider range (i.e., if fullPalette == T in the end)
-		double original_rescaledRange_start = rescaledRange_start;
-		double original_rescaledRange_end = rescaledRange_end;
 		
 		// get the existing range in the existing palette
 		double existingRange_start, existingRange_end;
@@ -1128,109 +1270,10 @@ static EidosValue_SP Eidos_Instantiate_EidosPalette(const std::vector<EidosValue
 		
 		// get fullPalette, and check whether it actually matters; if not, set it to false
 		bool fullPalette = fullPalette_value->LogicalAtIndex_NOCAST(0, nullptr);
-		bool existingRange_matches_original = false;
 		
-		// if the specified existing range is equal to the full range, fullPalette does not matter
-		if ((existingRange_start == existingFull_start) && (existingRange_end == existingFull_end))
-		{
-			fullPalette = false;
-			existingRange_matches_original = true;
-		}
-		
-		// if the specified existing range is the reverse of the full range, fullPalette does not matter
-		if ((existingRange_start == existingFull_end) && (existingRange_end == existingFull_start))
-		{
-			fullPalette = false;
-			existingRange_matches_original = true;
-		}
-		
-		// to get from the existing subrange to the rescaled subrange involves a translation and a scaling;
-		// we figure that out, so we can map any position on the existing palette to a rescaled position
-		double existing_subrange_width = existingRange_end - existingRange_start;
-		double rescaled_subrange_width = rescaledRange_end - rescaledRange_start;
-		
-		double translation_to_zero = -existingRange_start;
-		double rescaling_factor = rescaled_subrange_width / existing_subrange_width;
-		double translation_to_rescaled_start = rescaledRange_start;
-		
-		if (fullPalette)
-		{
-			// use our remapping to remap the full existing range to the full rescaled range
-			double remapped_existingFull_start = (existingFull_start + translation_to_zero) * rescaling_factor + translation_to_rescaled_start;
-			double remapped_existingFull_end = (existingFull_end + translation_to_zero) * rescaling_factor + translation_to_rescaled_start;
-			
-			rescaledRange_start = remapped_existingFull_start;
-			rescaledRange_end = remapped_existingFull_end;
-			
-			// and adopt the extended existing range; that is the range we will iterate over
-			existingRange_start = existingFull_start;
-			existingRange_end = existingFull_end;
-			
-			// the above code will result in a flipped rescaled range if the supplied existing range
-			// was flipped; sort that out by flipping both the rescaled range and the existing range,
-			// which is equivalent and lets us build the new palette from start to end as expected
-			if (rescaledRange_start > rescaledRange_end)
-			{
-				std::swap(rescaledRange_start, rescaledRange_end);
-				std::swap(existingRange_start, existingRange_end);
-			}
-		}
-		
-		// now generate the new palette
-		int color_count = 1024;	// arbitrary, but hopefully high enough to capture the details of the source palette even if it is complex
-		
-		for (int color_index = 0; color_index < color_count; ++color_index)
-		{
-			double r, g, b;
-			double existingValue = existingRange_start + (existingRange_end - existingRange_start) * (color_index / (double)(color_count - 1));
-			double rescaledValue = rescaledRange_start + (rescaledRange_end - rescaledRange_start) * (color_index / (double)(color_count - 1));
-			
-			existingPalette->ColorForValue(existingValue, &r, &g, &b);
-			
-			if (color_index == 0)
-				objectElement = new EidosPalette(rescaledValue, r, g, b);
-			else
-				objectElement->AddNode(rescaledValue, r, g, b, PaletteTransition::kLinear, PaletteBlend::kHSVShortest);
-		}
-		
-		// transfer the fixed point of the existing palette, if it is within range
-		double fixed_value;
-		float fixed_r, fixed_g, fixed_b;
-		bool hasFixedValue = existingPalette->GetFixedValue(&fixed_value, &fixed_r, &fixed_g, &fixed_b);
-		
-		if (hasFixedValue)
-		{
-			// use our remapping to remap the fixed value to the rescaled coordinate system
-			double rescaled_fixed_value = (fixed_value + translation_to_zero) * rescaling_factor + translation_to_rescaled_start;
-			
-			objectElement->SetFixedValue(rescaled_fixed_value, fixed_r, fixed_g, fixed_b);
-		}
-		
-		// Set up the main range of the new palette.  If an existing range was given that was a subrange
-		// of the full range, and fullPalette=T caused the full palette to be copied, then the subrange
-		// given (which was remapped to the given rescaled range) is taken as the main range of the new
-		// palette.  If, on the other hand, fullPalette=F and the full range of the original palette was
-		// used -- the original palette was just stretched somehow -- then the main range of the original
-		// palette is preserved, transformed.
-		if (fullPalette)
-		{
-			objectElement->SetMainRange(original_rescaledRange_start, original_rescaledRange_end);
-		}
-		else if (existingPalette->HasMainRange() && existingRange_matches_original)
-		{
-			double main_range_start, main_range_end;
-			
-			existingPalette->MainRange(&main_range_start, &main_range_end);
-			
-			double rescaled_main_range_start = (main_range_start + translation_to_zero) * rescaling_factor + translation_to_rescaled_start;
-			double rescaled_main_range_end = (main_range_end + translation_to_zero) * rescaling_factor + translation_to_rescaled_start;
-			
-			// if the original palette got reversed, the main range will need to be reversed so that start < end
-			if (rescaled_main_range_end < rescaled_main_range_start)
-				std::swap(rescaled_main_range_start, rescaled_main_range_end);
-			
-			objectElement->SetMainRange(rescaled_main_range_start, rescaled_main_range_end);
-		}
+		// make the new palette and copy into it
+		objectElement = new EidosPalette();
+		objectElement->CopyFromExistingPalette(existingPalette, existingRange_start, existingRange_end, rescaledRange_start, rescaledRange_end, fullPalette);
 	}
 	else
 	{

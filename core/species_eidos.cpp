@@ -1637,7 +1637,7 @@ EidosValue_SP Species::ExecuteContextFunction_initializeSpecies(const std::strin
 	return gStaticEidosValueVOID;
 }
 
-//	*********************	(object<Trait>$)initializeTrait(string$ name, string$ type, [Nf baselineOffset = NULL], [f$ individualOffsetMean = 0.0], [f$ individualOffsetSD = 0.0], [l$ directFitnessEffect = F], [logical$ substitutionAccumulation = T])
+//	*********************	(object<Trait>$)initializeTrait(string$ name, string$ type, [Nf baselineOffset = NULL], [f$ individualOffsetMean = 0.0], [f$ individualOffsetSD = 0.0], [l$ directFitnessEffect = F], [logical$ substitutionAccumulation = T], [Nif effectRange = NULL], [Nif phenotypeRange = NULL])
 //
 EidosValue_SP Species::ExecuteContextFunction_initializeTrait(const std::string &p_function_name, const std::vector<EidosValue_SP> &p_arguments, EidosInterpreter &p_interpreter)
 {
@@ -1667,6 +1667,8 @@ EidosValue_SP Species::ExecuteContextFunction_initializeTrait(const std::string 
 	EidosValue *individualOffsetSD_value = p_arguments[4].get();
 	EidosValue *directFitnessEffect_value = p_arguments[5].get();
 	EidosValue *substitutionAccumulation_value = p_arguments[6].get();
+	EidosValue *effectRange_value = p_arguments[7].get();
+	EidosValue *phenotypeRange_value = p_arguments[8].get();
 	
 	// name
 	std::string name = name_value->StringAtIndex_NOCAST(0, nullptr);
@@ -1808,6 +1810,40 @@ EidosValue_SP Species::ExecuteContextFunction_initializeTrait(const std::string 
 	// substitutionAccumulation
 	bool substitutionAccumulation = substitutionAccumulation_value->LogicalAtIndex_NOCAST(0, nullptr);
 	
+	// effectRange
+	bool effectRange_isNULL = true;
+	double effectRange_start = 0, effectRange_end = 0;
+	
+	if (effectRange_value->Type() != EidosValueType::kValueNULL)
+	{
+		if (effectRange_value->Count() != 2)
+			EIDOS_TERMINATION << "ERROR (Species::ExecuteContextFunction_initializeTrait): initializeTrait() requires effectRange to be a vector of length 2 (or NULL)." << EidosTerminate();
+		
+		effectRange_start = effectRange_value->FloatAtIndex_CAST(0, nullptr);
+		effectRange_end = effectRange_value->FloatAtIndex_CAST(1, nullptr);
+		effectRange_isNULL = false;
+		
+		if (!std::isfinite(effectRange_start) || !std::isfinite(effectRange_end) || (effectRange_start >= effectRange_end))
+			EIDOS_TERMINATION << "ERROR (Species::ExecuteContextFunction_initializeTrait): initializeTrait() requires effectRange start < end." << EidosTerminate();
+	}
+	
+	// phenotypeRange
+	bool phenotypeRange_isNULL = true;
+	double phenotypeRange_start = 0, phenotypeRange_end = 0;
+	
+	if (phenotypeRange_value->Type() != EidosValueType::kValueNULL)
+	{
+		if (phenotypeRange_value->Count() != 2)
+			EIDOS_TERMINATION << "ERROR (Species::ExecuteContextFunction_initializeTrait): initializeTrait() requires phenotypeRange to be a vector of length 2 (or NULL)." << EidosTerminate();
+		
+		phenotypeRange_start = phenotypeRange_value->FloatAtIndex_CAST(0, nullptr);
+		phenotypeRange_end = phenotypeRange_value->FloatAtIndex_CAST(1, nullptr);
+		phenotypeRange_isNULL = false;
+		
+		if (!std::isfinite(phenotypeRange_start) || !std::isfinite(phenotypeRange_end) || (phenotypeRange_start >= phenotypeRange_end))
+			EIDOS_TERMINATION << "ERROR (Species::ExecuteContextFunction_initializeTrait): initializeTrait() requires phenotypeRange start < end." << EidosTerminate();
+	}
+	
 	// Set up the new trait object; it gets a retain count on it from EidosDictionaryRetained::EidosDictionaryRetained()
 	Trait *trait = new Trait(*this, name, type, logistic_post, individualOffsetMean, individualOffsetSD, directFitnessEffect, substitutionAccumulation);
 	EidosValue_SP result_SP = EidosValue_SP(new (gEidosValuePool->AllocateChunk()) EidosValue_Object(trait, gSLiM_Trait_Class));
@@ -1820,6 +1856,22 @@ EidosValue_SP Species::ExecuteContextFunction_initializeTrait(const std::string 
 	else
 	{
 		trait->_SetBaselineOffset_H(baselineOffset_H);
+	}
+	
+	if (!effectRange_isNULL)
+	{
+		EidosPalette *rescaled_palette = new EidosPalette(trait->MutationEffectPalette(), effectRange_start, effectRange_end);
+		
+		trait->SetMutationEffectPalette(rescaled_palette);
+		rescaled_palette->Release();	// let go of our retain from new
+	}
+	
+	if (!phenotypeRange_isNULL)
+	{
+		EidosPalette *rescaled_palette = new EidosPalette(trait->IndividualPhenotypePalette(), phenotypeRange_start, phenotypeRange_end);
+		
+		trait->SetIndividualPhenotypePalette(rescaled_palette);
+		rescaled_palette->Release();	// let go of our retain from new
 	}
 	
 	// Add it to our registry; AddTrait() takes its retain count

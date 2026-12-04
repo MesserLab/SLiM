@@ -117,12 +117,15 @@ public:
 	EidosPalette(const EidosPalette &p_original) = delete;	// no copy-construct
 	EidosPalette& operator=(const EidosPalette&) = delete;	// no copying
 	
+	explicit EidosPalette(void);
 	EidosPalette(double value, double r, double g, double b);
 	EidosPalette(std::vector<double> &&values, std::vector<std::string> &&colors, PaletteTransition transition, PaletteBlend blend);
 	EidosPalette(EidosValue *p_value_range, EidosValue *p_colors, const std::string &p_code_name, const std::string &p_eidos_name);
+	EidosPalette(EidosPalette *p_palette, double p_main_range_start, double p_main_range_end);
 	virtual ~EidosPalette(void) override;
 	
 	EidosPalette *AddNode(double value, double r, double g, double b, PaletteTransition transition, PaletteBlend blend);
+	void CopyFromExistingPalette(EidosPalette *p_existingPalette, double p_existingRange_start, double p_existingRange_end, double p_rescaledRange_start, double p_rescaledRange_end, bool p_fullPalette);
 	inline EidosPalette *MakeImmutable(void) { immutable_ = true; return this; }
 	
 	EidosPalette *SetFixedValue(double value);
