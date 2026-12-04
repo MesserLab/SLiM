@@ -1737,45 +1737,45 @@ void SLiM_ConfigureContext(void)
 EidosPalette *gEidos_Palette_IndividualFitness =
     (new EidosPalette(std::vector<double>{-0.25, 0.375, 1.0, 2.25, 10.0},
                       std::vector<std::string>{"#000000", "red", "yellow", "#00CC00", "#CCCCCC"},
-                      PaletteTransition::kLinear, PaletteBlend::kRGB))->SetFixedValue(1.0)->MakeImmutable();
+                      PaletteTransition::kLinear, PaletteBlend::kRGB))->SetFixedValue(1.0)->SetMainRange(0.0, 2.0)->MakeImmutable();
 
 EidosPalette *gEidos_Palette_MutationFitnessEffect =
     (new EidosPalette(std::vector<double>{-0.5, 0.5, 0.875, 0.925, 0.99999, 1.0, 1.00001, 1.075, 1.125, 1.5, 2.5},
                       std::vector<std::string>{"#7F007F", "#9F00FF", "#FF006F", "#FF0000", "#FFCC00", "#FFFF00", "#CCCC00", "#00CC00", "#00CCFF", "#0000FF", "#BFBFFF"},
-                      PaletteTransition::kLinear, PaletteBlend::kRGB))->SetFixedValue(1.0)->MakeImmutable();
+                      PaletteTransition::kLinear, PaletteBlend::kRGB))->SetFixedValue(1.0)->SetMainRange(0.5, 1.5)->MakeImmutable();
 
 // These are used for coloring on a multiplicative trait scale
 EidosPalette *gEidos_Palette_IndividualMultiplicativePhenotype =
     (new EidosPalette(std::vector<double>{-0.25, 0.375, 1.0, 2.25, 10.0},
                       std::vector<std::string>{"#000000", "red", "yellow", "#00CC00", "#CCCCCC"},
-                      PaletteTransition::kLinear, PaletteBlend::kRGB))->SetFixedValue(1.0)->MakeImmutable();
+                      PaletteTransition::kLinear, PaletteBlend::kRGB))->SetFixedValue(1.0)->SetMainRange(0.0, 2.0)->MakeImmutable();
 
 EidosPalette *gEidos_Palette_MutationMultiplicativeEffect =
     (new EidosPalette(std::vector<double>{-0.5, 0.5, 0.875, 0.925, 0.99999, 1.0, 1.00001, 1.075, 1.125, 1.5, 2.5},
                       std::vector<std::string>{"#7F007F", "#9F00FF", "#FF006F", "#FF0000", "#FFCC00", "#FFFF00", "#CCCC00", "#00CC00", "#00CCFF", "#0000FF", "#BFBFFF"},
-                      PaletteTransition::kLinear, PaletteBlend::kRGB))->SetFixedValue(1.0)->MakeImmutable();
+                      PaletteTransition::kLinear, PaletteBlend::kRGB))->SetFixedValue(1.0)->SetMainRange(0.5, 1.5)->MakeImmutable();
 
 // These are used for coloring on an additive trait scale
 EidosPalette *gEidos_Palette_IndividualAdditivePhenotype =
     (new EidosPalette(std::vector<double>{-1.25, -0.625, 0.0, 1.25, 9.0},
                       std::vector<std::string>{"#000000", "red", "yellow", "#00CC00", "#CCCCCC"},
-                      PaletteTransition::kLinear, PaletteBlend::kRGB))->SetFixedValue(0.0)->MakeImmutable();
+                      PaletteTransition::kLinear, PaletteBlend::kRGB))->SetFixedValue(0.0)->SetMainRange(-1.0, 1.0)->MakeImmutable();
 
 EidosPalette *gEidos_Palette_MutationAdditiveEffect =
     (new EidosPalette(std::vector<double>{-1.5, -0.5, -0.125, -0.075, -0.00001, 0.0, 0.00001, 0.075, 0.125, 0.5, 1.5},
                       std::vector<std::string>{"#7F007F", "#9F00FF", "#FF006F", "#FF0000", "#FFCC00", "#FFFF00", "#CCCC00", "#00CC00", "#00CCFF", "#0000FF", "#BFBFFF"},
-                      PaletteTransition::kLinear, PaletteBlend::kRGB))->SetFixedValue(0.0)->MakeImmutable();
+                      PaletteTransition::kLinear, PaletteBlend::kRGB))->SetFixedValue(0.0)->SetMainRange(-0.5, 0.5)->MakeImmutable();
 
 // These are used for coloring on a logistic trait scale
 EidosPalette *gEidos_Palette_IndividualLogisticPhenotype =
     (new EidosPalette(std::vector<double>{-0.25, 0.25, 0.5, 0.75, 1.25},
                       std::vector<std::string>{"#000000", "red", "yellow", "#00CC00", "#CCCCCC"},
-                      PaletteTransition::kLinear, PaletteBlend::kRGB))->SetFixedValue(0.5)->MakeImmutable();
+                      PaletteTransition::kLinear, PaletteBlend::kRGB))->SetFixedValue(0.5)->SetMainRange(0.0, 1.0)->MakeImmutable();
 
 EidosPalette *gEidos_Palette_MutationLogisticEffect =
     (new EidosPalette(std::vector<double>{-1.5, -0.5, -0.125, -0.075, -0.00001, 0.0, 0.00001, 0.075, 0.125, 0.5, 1.5},
                       std::vector<std::string>{"#7F007F", "#9F00FF", "#FF006F", "#FF0000", "#FFCC00", "#FFFF00", "#CCCC00", "#00CC00", "#00CCFF", "#0000FF", "#BFBFFF"},
-                      PaletteTransition::kLinear, PaletteBlend::kRGB))->SetFixedValue(0.0)->MakeImmutable();
+                      PaletteTransition::kLinear, PaletteBlend::kRGB))->SetFixedValue(0.0)->SetMainRange(-0.5, 0.5)->MakeImmutable();
 
 
 // *************************************
