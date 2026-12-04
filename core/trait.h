@@ -32,6 +32,7 @@
 class Community;
 class Species;
 class Substitution;
+class EidosPalette;
 
 #include "eidos_globals.h"
 #include "slim_globals.h"
@@ -230,6 +231,11 @@ public:
 	
 	inline __attribute__((always_inline)) bool HasDirectFitnessEffect(void) const { return directFitnessEffect_; }
 	inline __attribute__((always_inline)) bool SubstitutionAccumulationEnabled(void) const { return substitutionAccumulation_; }
+	
+	inline EidosPalette *MutationEffectPalette(void) { return mutation_effect_palette_; }
+	inline EidosPalette *IndividualPhenotypePalette(void) { return individual_phenotype_palette_; }
+	void SetMutationEffectPalette(EidosPalette *p_palette);
+	void SetIndividualPhenotypePalette(EidosPalette *p_palette);
 	
 #if DEBUG
 	void CheckTraitIntegrity(void) const;

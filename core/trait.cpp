@@ -13,6 +13,7 @@
 #include "subpopulation.h"
 #include "individual.h"
 #include "substitution.h"
+#include "eidos_class_Palette.h"
 
 #include <limits>
 #include <string>
@@ -538,6 +539,38 @@ void Trait::AccumulateSubstitutionOffset(const Substitution *p_substitution, con
 	}
 }
 
+void Trait::SetMutationEffectPalette(EidosPalette *p_palette)
+{
+	if (!p_palette)
+		EIDOS_TERMINATION << "ERROR (Trait::SetMutationEffectPalette): (internal error) palette is nullptr." << EidosTerminate();
+	
+	p_palette->Retain();
+	
+	if (mutation_effect_palette_)
+		mutation_effect_palette_->Release();
+	
+	mutation_effect_palette_ = p_palette;
+	
+	// FIXME: tell the community about the change so SLiMgui can redisplay
+	//species_.community_.trait_changed_;
+}
+
+void Trait::SetIndividualPhenotypePalette(EidosPalette *p_palette)
+{
+	if (!p_palette)
+		EIDOS_TERMINATION << "ERROR (Trait::SetIndividualPhenotypePalette): (internal error) palette is nullptr." << EidosTerminate();
+	
+	p_palette->Retain();
+	
+	if (individual_phenotype_palette_)
+		individual_phenotype_palette_->Release();
+	
+	individual_phenotype_palette_ = p_palette;
+	
+	// FIXME: tell the community about the change so SLiMgui can redisplay
+	//species_.community_.trait_changed_;
+}
+
 #if DEBUG
 void Trait::CheckTraitIntegrity(void) const
 {
@@ -870,34 +903,18 @@ void Trait::SetProperty(EidosGlobalStringID p_property_id, const EidosValue &p_v
 		}
 		case gID_individualPhenotypePalette:
 		{
-			if (individual_phenotype_palette_) {
-				individual_phenotype_palette_->Release();
-				individual_phenotype_palette_ = nullptr;
-			}
-			
 			EidosObject *obj = p_value.ObjectElementAtIndex_NOCAST(0, nullptr);
+			EidosPalette *palette_obj = dynamic_cast<EidosPalette *>(obj);
 			
-			individual_phenotype_palette_ = dynamic_cast<EidosPalette *>(obj);
-			individual_phenotype_palette_->Retain();
-			
-			// FIXME: tell the community about the change so SLiMgui can redisplay
-			//species_.community_.trait_changed_;
+			SetIndividualPhenotypePalette(palette_obj);
 			return;
 		}
 		case gID_mutationEffectPalette:
 		{
-			if (mutation_effect_palette_) {
-				mutation_effect_palette_->Release();
-				mutation_effect_palette_ = nullptr;
-			}
-			
 			EidosObject *obj = p_value.ObjectElementAtIndex_NOCAST(0, nullptr);
+			EidosPalette *palette_obj = dynamic_cast<EidosPalette *>(obj);
 			
-			mutation_effect_palette_ = dynamic_cast<EidosPalette *>(obj);
-			mutation_effect_palette_->Retain();
-			
-			// FIXME: tell the community about the change so SLiMgui can redisplay
-			//species_.community_.trait_changed_;
+			SetMutationEffectPalette(palette_obj);
 			return;
 		}
 		case gID_tag:
