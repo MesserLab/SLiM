@@ -265,7 +265,7 @@ EidosPalette *EidosPalette::AddNode(double value, double r, double g, double b, 
 	return this;
 }
 
-void EidosPalette::SetMainRange(double p_main_range_start, double p_main_range_end)
+EidosPalette *EidosPalette::SetMainRange(double p_main_range_start, double p_main_range_end)
 {
 	if ((p_main_range_start < range_start_) || (p_main_range_end > range_end_))
 		EIDOS_TERMINATION << "ERROR (EidosPalette::SetMainRange): (internal error) the main range of the palette must be a (non-strict) subset of its range." << EidosTerminate();
@@ -276,6 +276,8 @@ void EidosPalette::SetMainRange(double p_main_range_start, double p_main_range_e
 	main_range_set_ = true;
 	main_range_start_ = p_main_range_start;
 	main_range_end_ = p_main_range_end;
+	
+	return this;
 }
 
 EidosPalette *EidosPalette::SetFixedValue(double value)

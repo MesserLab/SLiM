@@ -133,7 +133,7 @@ public:
 	
 	inline bool HasMainRange(void) { return main_range_set_; }
 	inline void MainRange(double *start, double *end) { if (main_range_set_) { *start = main_range_start_; *end = main_range_end_; } else { *start = range_start_; *end = range_end_; } }
-	void SetMainRange(double p_main_range_start, double p_main_range_end);
+	EidosPalette *SetMainRange(double p_main_range_start, double p_main_range_end);
 	
 	void CalculateColorForValue(double value, float *r, float *g, float *b);	// doesn't use the cache; slower
 	
