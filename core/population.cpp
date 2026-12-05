@@ -809,6 +809,8 @@ slim_popsize_t Population::ApplyMateChoiceCallbacks(slim_popsize_t p_parent1_ind
 			}
 			
 			// The callback is active, so we need to execute it; we start a block here to manage the lifetime of the symbol table
+			// BCH 12/5/2026: this could be optimized with a stack-allocated buffer and deferred construction, but since
+			// it is just an EidosValue_Float constant the overhead is not large enough to justify it for now, I think...
 			EidosValue_Float_SP local_weights;
 			bool redraw_mating = false;
 			

@@ -1334,6 +1334,8 @@ double InteractionType::ApplyInteractionCallbacks(Individual *p_receiver, Indivi
 			else
 			{
 				// local variables for the callback parameters that we might need to allocate here, and thus need to free below
+				// BCH 12/5/2026: these could be optimized with a stack-allocated buffer and deferred construction, but since
+				// they are just EidosValue_Float constants the overhead is not large enough to justify it for now, I think...
 				EidosValue_Float local_distance(p_distance);
 				EidosValue_Float local_strength(p_strength);
 				

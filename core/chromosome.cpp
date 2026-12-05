@@ -1118,9 +1118,20 @@ Mutation *Chromosome::ApplyMutationCallbacks(Mutation *p_mut, Haplosome *p_haplo
 				
 				// The callback is active and matches the mutation type id of the mutation, so we need to execute it
 				// This code is similar to Population::ExecuteScript, but we set up an additional symbol table, and we use the return value
-				EidosValue_Object local_mut(p_mut, gSLiM_Mutation_Class);
-				EidosValue_Int local_originalNuc(p_original_nucleotide);
-				EidosValue_Object local_originalMuts(gSLiM_Mutation_Class);
+				
+				// Local variables for the callback parameters that we might need to allocate here, and thus need
+				// to free below.  The goal is to have these be stack-allocated to avoid overhead, while avoiding
+				// construction setup overhead for them unless they are actually used by the callback; we want to
+				// create stack-based storage here, and then construct in that storage only if needed.  The main
+				// drawback to this approach is that we have to be quite careful about destruction.
+				alignas(EidosValue_Object) uint8_t local_mut_buffer[sizeof(EidosValue_Object)];
+				EidosValue_Object *local_mut = nullptr;
+				
+				alignas(EidosValue_Int) uint8_t local_originalNuc_buffer[sizeof(EidosValue_Int)];
+				EidosValue_Int *local_originalNuc = nullptr;
+				
+				alignas(EidosValue_Object) uint8_t local_originalMuts_buffer[sizeof(EidosValue_Object)];
+				EidosValue_Object *local_originalMuts = nullptr;
 				
 				// We need to actually execute the script; we start a block here to manage the lifetime of the symbol table
 				{
@@ -1143,8 +1154,9 @@ Mutation *Chromosome::ApplyMutationCallbacks(Mutation *p_mut, Haplosome *p_haplo
 					// BCH 11/7/2025: note these symbols are now protected in SLiM_ConfigureContext()
 					if (mutation_callback->contains_mut_)
 					{
-						local_mut.StackAllocated();			// prevent Eidos_intrusive_ptr from trying to delete this
-						callback_symbols.InitializeConstantSymbolEntry(gID_mut, EidosValue_SP(&local_mut));
+						local_mut = new (local_mut_buffer) EidosValue_Object(p_mut, gSLiM_Mutation_Class);
+						local_mut->StackAllocated();			// prevent Eidos_intrusive_ptr from trying to delete this
+						callback_symbols.InitializeConstantSymbolEntry(gID_mut, EidosValue_SP(local_mut));
 					}
 					if (mutation_callback->contains_parent_)
 						callback_symbols.InitializeConstantSymbolEntry(gID_parent, p_haplosome->OwningIndividual()->CachedEidosValue());
@@ -1156,8 +1168,9 @@ Mutation *Chromosome::ApplyMutationCallbacks(Mutation *p_mut, Haplosome *p_haplo
 						callback_symbols.InitializeConstantSymbolEntry(gID_subpop, p_haplosome->OwningIndividual()->subpopulation_->SymbolTableEntry().second);
 					if (mutation_callback->contains_originalNuc_)
 					{
-						local_originalNuc.StackAllocated();		// prevent Eidos_intrusive_ptr from trying to delete this
-						callback_symbols.InitializeConstantSymbolEntry(gID_originalNuc, EidosValue_SP(&local_originalNuc));
+						local_originalNuc = new (local_originalNuc_buffer) EidosValue_Int(p_original_nucleotide);
+						local_originalNuc->StackAllocated();		// prevent Eidos_intrusive_ptr from trying to delete this
+						callback_symbols.InitializeConstantSymbolEntry(gID_originalNuc, EidosValue_SP(local_originalNuc));
 					}
 					if (mutation_callback->contains_originalMuts_)
 					{
@@ -1170,6 +1183,7 @@ Mutation *Chromosome::ApplyMutationCallbacks(Mutation *p_mut, Haplosome *p_haplo
 						// mutation() callbacks are defined for the same mutation type, we might end up doing
 						// it more than once within this call, too.  Those scenarios seem unlikely, though,
 						// and it would be complex to try to cache this information outside and pass it in.
+						local_originalMuts = new (local_originalMuts_buffer) EidosValue_Object(gSLiM_Mutation_Class);
 						
 						slim_position_t position = p_mut->position_;
 						int64_t stack_group = p_mut->mutation_type_ptr_->stack_group_;
@@ -1187,7 +1201,7 @@ Mutation *Chromosome::ApplyMutationCallbacks(Mutation *p_mut, Haplosome *p_haplo
 							{
 								if (walker_mut->mutation_type_ptr_->stack_group_ == stack_group)
 								{
-									local_originalMuts.push_object_element_RR(walker_mut);
+									local_originalMuts->push_object_element_RR(walker_mut);
 								}
 								
 								walker.NextMutation();
@@ -1198,8 +1212,8 @@ Mutation *Chromosome::ApplyMutationCallbacks(Mutation *p_mut, Haplosome *p_haplo
 							}
 						}
 						
-						local_originalMuts.StackAllocated();		// prevent Eidos_intrusive_ptr from trying to delete this
-						callback_symbols.InitializeConstantSymbolEntry(gID_originalMuts, EidosValue_SP(&local_originalMuts));
+						local_originalMuts->StackAllocated();		// prevent Eidos_intrusive_ptr from trying to delete this
+						callback_symbols.InitializeConstantSymbolEntry(gID_originalMuts, EidosValue_SP(local_originalMuts));
 					}
 					
 					try
@@ -1285,16 +1299,39 @@ Mutation *Chromosome::ApplyMutationCallbacks(Mutation *p_mut, Haplosome *p_haplo
 							
 							p_mut->state_ = MutationState::kEmptyBomb;
 							mutation_accepted = true;
-							break;		// no more callbacks should be called
+							
+							// no more callbacks should be called; breaking out requires freeing local objects
+							if (local_mut)
+								local_mut->~EidosValue_Object();
+							if (local_originalNuc)
+								local_originalNuc->~EidosValue_Int();
+							if (local_originalMuts)
+								local_originalMuts->~EidosValue_Object();
+							
+							break;
 						}
 						else
 							EIDOS_TERMINATION << "ERROR (Chromosome::ApplyMutationCallbacks): mutation() callbacks must provide a return value that is either a singleton logical value, a singleton Mutation object, or NULL." << EidosTerminate(mutation_callback->identifier_token_);
 					}
 					catch (...)
 					{
+						if (local_mut)
+							local_mut->~EidosValue_Object();
+						if (local_originalNuc)
+							local_originalNuc->~EidosValue_Int();
+						if (local_originalMuts)
+							local_originalMuts->~EidosValue_Object();
+						
 						throw;
 					}
 				}
+				
+				if (local_mut)
+					local_mut->~EidosValue_Object();
+				if (local_originalNuc)
+					local_originalNuc->~EidosValue_Int();
+				if (local_originalMuts)
+					local_originalMuts->~EidosValue_Object();
 				
 				if (!mutation_accepted)
 					break;

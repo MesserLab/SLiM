@@ -1840,10 +1840,19 @@ slim_effect_t Subpopulation::ApplyMutationEffectCallbacks(MutationIndex p_mutati
 			}
 			else
 			{
-				// local variables for the callback parameters that we might need to allocate here, and thus need to free below
-				EidosValue_Object local_mut(mut_block_ptr + p_mutation, gSLiM_Mutation_Class);
-				EidosValue_Object local_trait(p_trait, gSLiM_Trait_Class);
-				EidosValue_Float local_effect((double)p_effect);
+				// Local variables for the callback parameters that we might need to allocate here, and thus need
+				// to free below.  The goal is to have these be stack-allocated to avoid overhead, while avoiding
+				// construction setup overhead for them unless they are actually used by the callback; we want to
+				// create stack-based storage here, and then construct in that storage only if needed.  The main
+				// drawback to this approach is that we have to be quite careful about destruction.
+				alignas(EidosValue_Object) uint8_t local_mut_buffer[sizeof(EidosValue_Object)];
+				EidosValue_Object *local_mut = nullptr;
+				
+				alignas(EidosValue_Float) uint8_t local_effect_buffer[sizeof(EidosValue_Float)];
+				EidosValue_Float *local_effect = nullptr;
+				
+				alignas(EidosValue_Object) uint8_t local_trait_buffer[sizeof(EidosValue_Object)];
+				EidosValue_Object *local_trait = nullptr;
 				
 				// We need to actually execute the script; we start a block here to manage the lifetime of the symbol table
 				{
@@ -1866,18 +1875,21 @@ slim_effect_t Subpopulation::ApplyMutationEffectCallbacks(MutationIndex p_mutati
 					// BCH 11/7/2025: note these symbols are now protected in SLiM_ConfigureContext()
 					if (mutationEffect_callback->contains_mut_)
 					{
-						local_mut.StackAllocated();			// prevent Eidos_intrusive_ptr from trying to delete this
-						callback_symbols.InitializeConstantSymbolEntry(gID_mut, EidosValue_SP(&local_mut));
+						local_mut = new (local_mut_buffer) EidosValue_Object(mut_block_ptr + p_mutation, gSLiM_Mutation_Class);
+						local_mut->StackAllocated();			// prevent Eidos_intrusive_ptr from trying to delete this
+						callback_symbols.InitializeConstantSymbolEntry(gID_mut, EidosValue_SP(local_mut));
 					}
 					if (mutationEffect_callback->contains_trait_)
 					{
-						local_trait.StackAllocated();		// prevent Eidos_intrusive_ptr from trying to delete this
-						callback_symbols.InitializeConstantSymbolEntry(gID_trait, EidosValue_SP(&local_trait));
+						local_trait = new (local_trait_buffer) EidosValue_Object(p_trait, gSLiM_Trait_Class);
+						local_trait->StackAllocated();		// prevent Eidos_intrusive_ptr from trying to delete this
+						callback_symbols.InitializeConstantSymbolEntry(gID_trait, EidosValue_SP(local_trait));
 					}
 					if (mutationEffect_callback->contains_effect_)
 					{
-						local_effect.StackAllocated();		// prevent Eidos_intrusive_ptr from trying to delete this
-						callback_symbols.InitializeConstantSymbolEntry(gID_effect, EidosValue_SP(&local_effect));
+						local_effect = new (local_effect_buffer) EidosValue_Float((double)p_effect);
+						local_effect->StackAllocated();		// prevent Eidos_intrusive_ptr from trying to delete this
+						callback_symbols.InitializeConstantSymbolEntry(gID_effect, EidosValue_SP(local_effect));
 					}
 					if (mutationEffect_callback->contains_individual_)
 						callback_symbols.InitializeConstantSymbolEntry(gID_individual, p_individual->CachedEidosValue());
@@ -1913,10 +1925,24 @@ slim_effect_t Subpopulation::ApplyMutationEffectCallbacks(MutationIndex p_mutati
 					}
 					catch (...)
 					{
+						if (local_mut)
+							local_mut->~EidosValue_Object();
+						if (local_effect)
+							local_effect->~EidosValue_Float();
+						if (local_trait)
+							local_trait->~EidosValue_Object();
+						
 						throw;
 					}
 					
 				}
+				
+				if (local_mut)
+					local_mut->~EidosValue_Object();
+				if (local_effect)
+					local_effect->~EidosValue_Float();
+				if (local_trait)
+					local_trait->~EidosValue_Object();
 			}
 			
 			// Note that we deliberately do *not* clip the effect to a minimum of 0.0 for multiplicative
@@ -4960,6 +4986,8 @@ bool Subpopulation::ApplySurvivalCallbacks(const std::vector<SLiMEidosBlock*> &p
 			// This code is similar to Population::ExecuteScript, but we set up an additional symbol table, and we use the return value
 			{
 				// local variables for the callback parameters that we might need to allocate here, and thus need to free below
+				// BCH 12/5/2026: these could be optimized with a stack-allocated buffer and deferred construction, but since
+				// they are just EidosValue_Float constants the overhead is not large enough to justify it for now, I think...
 				EidosValue_Float local_fitness((double)p_fitness);
 				EidosValue_Float local_draw(p_draw);
 				
