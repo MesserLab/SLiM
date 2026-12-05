@@ -85,7 +85,7 @@ class TestMarkedMutations:
             for tsl in result.get_ts():
                 for chrom_id in tsl:
                     ts = tsl[chrom_id]
-                    assert ts.num_mutations > 0
+                    assert ts.num_mutations > 0, ts.metadata['SLiM']['this_chromosome']
                     # this is a dictionary of SLiM -> msprime ID (from metadata in nodes)
                     slim = result.marked_mutation_output(ts)[chrom_id]
                     pos = 0
