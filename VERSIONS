@@ -75,6 +75,7 @@ development head (in the master branch):
 		add [numeric effectRange = NULL] and [numeric phenotypeRange = NULL] parameters to initializeTrait() to express good palette ranges, defaulting to the main range of the default palettes for the trait
 		revise recipe 13.5 to show how to set the ranges for a trait and get better display of the trait in SLiMgui (rather than changing its Palette explicitly, as the recipe does now)
 	optimize mutation() and mutationEffect() callbacks for lazy setup of callback pseudo-parameters
+	tweak recipe 14.3 to use createMutation()
 
 	MULTITRAIT CHANGES:
 	constant SLIM_MAX_TRAITS defines a max of 256 traits per species, but so far there is no actual need for this maximum
