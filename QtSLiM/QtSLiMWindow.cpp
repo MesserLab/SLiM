@@ -5476,6 +5476,18 @@ QtSLiMGraphView_CustomPlot *QtSLiMWindow::eidos_createPlot(QString title, double
     QWidget *graphWindow = nullptr;
     bool createdWindow = false;
     
+    // width/height are 0 if they were NULL in the Eidos call; supply the default size here
+    if (width == 0)
+        width = 300;
+    
+    if (height == 0)
+        height = 300;
+    
+    if (width < 100)
+        EIDOS_TERMINATION << "ERROR (SLiMgui::ExecuteMethod_createPlot): createPlot() requires the window width to be at least 100 pixels." << EidosTerminate(nullptr);
+    if (height < 10)
+        EIDOS_TERMINATION << "ERROR (SLiMgui::ExecuteMethod_createPlot): createPlot() requires the window height to be at least 10 pixels." << EidosTerminate(nullptr);
+    
     if (graphView)
     {
         customPlot = dynamic_cast<QtSLiMGraphView_CustomPlot *>(graphView);
@@ -5484,22 +5496,18 @@ QtSLiMGraphView_CustomPlot *QtSLiMWindow::eidos_createPlot(QString title, double
             EIDOS_TERMINATION << "ERROR (SLiMgui::ExecuteMethod_createPlot): a plot window exists with the given title, but it is not a custom plot window." << EidosTerminate(nullptr);
         
         graphWindow = graphView->window();
+        
+        // this window might not be the requested size, if the user has changed the requested size; let's fix that up front
+        // note that down below we check for the possibility that the window size is different from the requested size, too
+        double current_width = customPlot->width(), current_height = customPlot->height();
+        double trim_width = graphWindow->width() - current_width, trim_height = graphWindow->height() - current_height;
+        
+        if ((current_width != width) || (current_height != height))
+            graphWindow->resize(width + trim_width, height + trim_height);
     }
     else
     {
         customPlot = new QtSLiMGraphView_CustomPlot(this, this);
-        
-        // width/height are 0 if they were NULL in the Eidos call; supply the default size here
-        if (width == 0)
-            width = 300;
-        
-        if (height == 0)
-            height = 300;
-        
-        if (width < 100)
-            EIDOS_TERMINATION << "ERROR (SLiMgui::ExecuteMethod_createPlot): createPlot() requires the window width to be at least 100 pixels." << EidosTerminate(nullptr);
-        if (height < 10)
-            EIDOS_TERMINATION << "ERROR (SLiMgui::ExecuteMethod_createPlot): createPlot() requires the window height to be at least 10 pixels." << EidosTerminate(nullptr);
         
         graphWindow = graphWindowWithView(customPlot, /* windowWidth */ width, /* windowHeight */ height, /* minWidth */ 100, /* minHeight */ 10);
         createdWindow = true;
