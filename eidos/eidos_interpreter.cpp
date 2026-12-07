@@ -1488,7 +1488,7 @@ std::vector<EidosValue_SP> *EidosInterpreter::_ProcessArgumentList_CREATE(const 
 			{
 				// if an error is caught, we just move silently on to trying the next variant; but we
 				// need to clean up the mess we made above first, to reset to the uninitialized state
-				free(p_node->argument_cache_);
+				delete p_node->argument_cache_;
 				p_node->argument_cache_ = nullptr;
 				
 				// accumulate the error message for this variant into variant_errors
@@ -1545,7 +1545,7 @@ std::vector<EidosValue_SP> *EidosInterpreter::_ProcessArgumentList_CREATE(const 
 				{
 					// if an error is caught, we just move silently on to trying the next variant; but we
 					// need to clean up the mess we made above first, to reset to the uninitialized state
-					free(p_node->argument_cache_);
+					delete p_node->argument_cache_;
 					p_node->argument_cache_ = nullptr;
 					argument_cache = nullptr;
 					argument_buffer = nullptr;
