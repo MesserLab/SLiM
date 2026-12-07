@@ -79,7 +79,14 @@ void Substitution::_CheckHemizygousAccumulation(void)
 				associated_chromosome->hemi_sub_accumulation_occurred_ = true;
 				
 				if (associated_chromosome->null_haplosome_observed_)
+				{
+					// This gets called onle from inside Substitution constructors; if we raise,
+					// we need to free allocated resources that are not RAII or they leak.
+					free(trait_info_);
+					trait_info_ = nullptr;
+					
 					EIDOS_TERMINATION << "ERROR (Substitution::_CheckHemizygousAccumulation): " << "substitution accumulation cannot occur for mutations that (1) are non-neutral for a given trait, and (2) are associated with a given autosome, IF (3) the given trait has a hemizygous dominance coefficient != 1.0, and (4) the given autosome is represented by a null haplosome in any individual.  Under these conditions, the effect of the substitution cannot be reliably represented by the trait's substitution offset(s).  To fix this error, you must change your model so that one of the four preconditions for this error is no longer met, OR -- most commonly -- you must turn off substitution for the mutation type(s) that trigger this problem by setting their convertToSubstitution property to F.  (Note that turning off substitution accumulation is typically NOT a valid fix, since then substitution will cause trait values to omit the trait effects of the mutations that get substituted, unless you compensate for that yourself in script.)" << EidosTerminate();
+				}
 			}
 		}
 	}
