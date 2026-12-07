@@ -9324,6 +9324,13 @@ void Species::DerivedStatesFromMetadata(tsk_table_collection_t *p_tables)
 	assert(mutation_table.metadata != nullptr);
 	assert(mutation_table.metadata_offset != nullptr);
 	
+//	std::cout << "Species::DerivedStatesFromMetadata() BEFORE:" << std::endl;
+//	std::cout << "   mutation_table.derived_state == " << (void *)mutation_table.derived_state << std::endl;
+//	std::cout << "   mutation_table.derived_state_offset == " << (void *)mutation_table.derived_state_offset << std::endl;
+//	std::cout << "   mutation_table.metadata == " << (void *)mutation_table.metadata << std::endl;
+//	std::cout << "   mutation_table.metadata_offset == " << (void *)mutation_table.metadata_offset << std::endl;
+//	std::cout << "   mutation_table.metadata_schema == " << (void *)mutation_table.metadata_schema << std::endl;
+	
 	// Swap the derived state column and the metadata column; after this, binary derived states will be in the
 	// derived state column and ASCII derived states will be in the metadata column.
 	std::swap(mutation_table.derived_state_length, mutation_table.metadata_length);
@@ -9360,6 +9367,18 @@ void Species::DerivedStatesFromMetadata(tsk_table_collection_t *p_tables)
 	std::swap(temp_mutation_table.max_metadata_length_increment, mutation_table.max_metadata_length_increment);
 	std::swap(temp_mutation_table.metadata, mutation_table.metadata);
 	std::swap(temp_mutation_table.metadata_offset, mutation_table.metadata_offset);
+	
+//	std::cout << "Species::DerivedStatesFromMetadata() AFTER:" << std::endl;
+//	std::cout << "   mutation_table.derived_state == " << (void *)mutation_table.derived_state << std::endl;
+//	std::cout << "   mutation_table.derived_state_offset == " << (void *)mutation_table.derived_state_offset << std::endl;
+//	std::cout << "   mutation_table.metadata == " << (void *)mutation_table.metadata << std::endl;
+//	std::cout << "   mutation_table.metadata_offset == " << (void *)mutation_table.metadata_offset << std::endl;
+//	std::cout << "   mutation_table.metadata_schema == " << (void *)mutation_table.metadata_schema << std::endl;
+//	
+//	std::cout << "Species::DerivedStatesFromMetadata() FREEING:" << std::endl;
+//	std::cout << "   temp_mutation_table.metadata == " << (void *)temp_mutation_table.metadata << std::endl;
+//	std::cout << "   temp_mutation_table.metadata_offset == " << (void *)temp_mutation_table.metadata_offset << std::endl;
+//	std::cout << "   temp_mutation_table.metadata_schema == " << (void *)temp_mutation_table.metadata_schema << std::endl;
 	
 	// WE DO NOT DO:
 	// tsk_mutation_table_free(&temp_mutation_table);
@@ -9433,6 +9452,13 @@ void Species::DerivedStatesToMetadata(tsk_table_collection_t *p_tables)
 	assert(mutation_table.metadata_offset != nullptr);
 	assert(mutation_table.metadata_length == 0);		// should be no existing metadata
 	
+//	std::cout << "Species::DerivedStatesToMetadata():" << std::endl;
+//	std::cout << "   mutation_table.derived_state == " << (void *)mutation_table.derived_state << std::endl;
+//	std::cout << "   mutation_table.derived_state_offset == " << (void *)mutation_table.derived_state_offset << std::endl;
+//	std::cout << "   mutation_table.metadata == " << (void *)mutation_table.metadata << std::endl;
+//	std::cout << "   mutation_table.metadata_offset == " << (void *)mutation_table.metadata_offset << std::endl;
+//	std::cout << "   mutation_table.metadata_schema == " << (void *)mutation_table.metadata_schema << std::endl;
+	
 	// Generate the ASCII derived state column, for use on disk, and put it into a malloced buffer.
 	// This could be made much faster, and with a lower memory high-water mark, by appending directly into
 	// a preallocated char buffer sufficiently large to hold all the values.  Have a look at this repo:
@@ -9494,9 +9520,21 @@ void Species::DerivedStatesToMetadata(tsk_table_collection_t *p_tables)
 	std::swap(temp_mutation_table.metadata, mutation_table.metadata);
 	std::swap(temp_mutation_table.metadata_offset, mutation_table.metadata_offset); // identical already, actually
 	
+//	std::cout << "Species::DerivedStatesToMetadata() AFTER:" << std::endl;
+//	std::cout << "   mutation_table.derived_state == " << (void *)mutation_table.derived_state << std::endl;
+//	std::cout << "   mutation_table.derived_state_offset == " << (void *)mutation_table.derived_state_offset << std::endl;
+//	std::cout << "   mutation_table.metadata == " << (void *)mutation_table.metadata << std::endl;
+//	std::cout << "   mutation_table.metadata_offset == " << (void *)mutation_table.metadata_offset << std::endl;
+//	std::cout << "   mutation_table.metadata_schema == " << (void *)mutation_table.metadata_schema << std::endl;
+//	
+//	std::cout << "Species::DerivedStatesToMetadata() FREEING:" << std::endl;
+//	std::cout << "   temp_mutation_table.metadata == " << (void *)temp_mutation_table.metadata << std::endl;
+//	std::cout << "   temp_mutation_table.metadata_schema == " << (void *)temp_mutation_table.metadata_schema << std::endl;
+	
 	// WE DO NOT DO:
 	// tsk_mutation_table_free(&temp_mutation_table);
 	// INSTEAD WE DO:
+	tsk_safe_free(temp_mutation_table.metadata);			// free the metadata buffer that we replaced
 	tsk_safe_free(temp_mutation_table.metadata_schema);		// free the schema from tsk_mutation_table_init()
 	// AND THEN WE JUST LET IT GO OUT OF SCOPE AND DISAPPEAR.
 	
