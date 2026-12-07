@@ -212,19 +212,28 @@ public:
 		
 		std::vector<EidosASTNode_ArgumentFill> &fill_info = argument_cache->fill_info_;
 		
-		// Now our argument cache is all ready to use; we just need to fill and type-check arguments
-		for (const EidosASTNode_ArgumentFill &fill : fill_info)
+		try {
+			// Now our argument cache is all ready to use; we just need to fill and type-check arguments
+			for (const EidosASTNode_ArgumentFill &fill : fill_info)
+			{
+				//std::cout << "for call to " << p_call_signature->call_name_ << "() filling argument at index " << fill.fill_index_ << ", signature position " << (int)(fill.signature_index_) << std::endl;
+				
+				// Get the argument value by evaluating the AST node responsible for providing it
+				EidosValue_SP arg_value = FastEvaluateNode(fill.fill_node_);
+				
+				// Type-check the value; note that default/constant arguments are type-checked during signature construction
+				p_call_signature->CheckArgument(arg_value.get(), fill.signature_index_);
+				
+				// Move the argument value into the argument buffer
+				(*argument_buffer)[fill.fill_index_] = std::move(arg_value);
+			}
+		}
+		catch (...)
 		{
-			//std::cout << "for call to " << p_call_signature->call_name_ << "() filling argument at index " << fill.fill_index_ << ", signature position " << (int)(fill.signature_index_) << std::endl;
-			
-			// Get the argument value by evaluating the AST node responsible for providing it
-			EidosValue_SP arg_value = FastEvaluateNode(fill.fill_node_);
-			
-			// Type-check the value; note that default/constant arguments are type-checked during signature construction
-			p_call_signature->CheckArgument(arg_value.get(), fill.signature_index_);
-			
-			// Move the argument value into the argument buffer
-			(*argument_buffer)[fill.fill_index_] = std::move(arg_value);
+			// BCH 12/7/2026: Adding the try/catch and _DeprocessArgumentList() call here to fix a leak that
+			// occurred for recursive function calls, for which argument_buffer is heap-allocated.
+			_DeprocessArgumentList(p_node, argument_buffer);
+			throw;
 		}
 		
 		// call CheckArguments() to double-check for errors when in DEBUG; this can be removed eventually, it's just for the transition to the new argument buffers
