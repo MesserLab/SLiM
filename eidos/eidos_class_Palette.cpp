@@ -28,6 +28,7 @@
 #include <string>
 #include <vector>
 #include <utility>
+#include <limits>
 
 
 PaletteTransition PaletteTransitionFromString(const std::string string)
