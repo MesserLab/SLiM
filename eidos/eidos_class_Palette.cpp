@@ -1153,15 +1153,23 @@ static EidosValue_SP Eidos_Instantiate_EidosPalette(const std::vector<EidosValue
 				PaletteTransition transition;
 				PaletteBlend blend;
 				
-				if (transition_singleton)
-					transition = singleton_transition;
-				else
-					transition = PaletteTransitionFromString(((EidosValue_String *)transition_value)->StringRefAtIndex_NOCAST(value_index - 1, nullptr));
-				
-				if (blend_singleton)
-					blend = singleton_blend;
-				else
-					blend = PaletteBlendFromString(((EidosValue_String *)blend_value)->StringRefAtIndex_NOCAST(value_index - 1, nullptr));
+				try
+				{
+					if (transition_singleton)
+						transition = singleton_transition;
+					else
+						transition = PaletteTransitionFromString(((EidosValue_String *)transition_value)->StringRefAtIndex_NOCAST(value_index - 1, nullptr));
+					
+					if (blend_singleton)
+						blend = singleton_blend;
+					else
+						blend = PaletteBlendFromString(((EidosValue_String *)blend_value)->StringRefAtIndex_NOCAST(value_index - 1, nullptr));
+				}
+				catch (...)
+				{
+					delete objectElement;
+					throw;
+				}
 				
 				objectElement->AddNode(value, r, g, b, transition, blend);
 			}
