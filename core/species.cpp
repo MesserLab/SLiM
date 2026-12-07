@@ -10340,6 +10340,10 @@ void Species::WriteTreeSequenceMetadata(tsk_table_collection_t *p_tables, EidosD
 	if (ret != 0)
 		handle_error("tsk_table_collection_set_metadata", ret);
 	
+	// now we're done with our metadata buffer; tskit has copied it
+	free(metadata_buffer);
+	metadata_buffer = nullptr;
+	
 	// And finally, generate the bipartite schema for the json+struct metadata chunk:
 	//
 	// NOTE: As above, we maybe ought to edit the metadata schema adding our keys,
