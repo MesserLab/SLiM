@@ -3011,7 +3011,11 @@ EidosValue_SP Haplosome_Class::ExecuteMethod_addNewMutation(EidosGlobalStringID 
 	int target_size = p_target->Count();
 	
 	if (target_size == 0)
-		return gStaticEidosValueNULLInvisible;	// this is almost an error condition, since a mutation was expected to be added and none was
+	{
+		EidosValue_Object_SP retval(new (gEidosValuePool->AllocateChunk()) EidosValue_Object(gSLiM_Mutation_Class));
+		
+		return retval;
+	}
 	
 	std::string method_name = EidosStringRegistry::StringForGlobalStringID(p_method_id);
 	method_name.append("()");
@@ -3521,7 +3525,7 @@ EidosValue_SP Haplosome_Class::ExecuteMethod_addNewMutation(EidosGlobalStringID 
 		}
 	
 	if (all_traits_invalidated)
-		return gStaticEidosValueVOID;
+		return retval;
 	
 	for (int haplosome_index = 0; haplosome_index < target_size; ++haplosome_index)
 	{
