@@ -45,7 +45,7 @@ class SLiMEidosBlock;
 
 
 // SLiM version: see also Info.plist and QtSLiM.pro
-#define SLIM_VERSION_STRING	("6.0b1")
+#define SLIM_VERSION_STRING	("6.0")
 #define SLIM_VERSION_FLOAT	(6.0)
 
 

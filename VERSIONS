@@ -6,6 +6,9 @@ Note that not every commit will be logged here; that is what the Github commit h
 
 
 development head (in the master branch):
+
+
+version 6.0 (Eidos version 5.0):
 	add a rmultinom() function to draw from a multinomial distribution, matching rmultinom() in R
 	update to tskit 1.0.3, kastore 0.3.5, to get final changes for the json_struct codec stuff (no longer directly supported in C)
 	extend the Eidos deleteFile() and fileExists() functions to support passing in a vector of file paths
@@ -292,7 +295,6 @@ development head (in the master branch):
 	extend VCF input/output methods (outputHaplosomesToVCF(), readHaplosomesFromVCF(), outputIndividualsToVCF(), readIndividualsFromVCF(), outputVCFSample()) to support multiple traits and hemizygous dominance coefficients
 		policy change: the INFO field for effect sizes has changed from "S" (selection coefficient) to "EFF" (effect size); "S" is still supported for reading, for now
 		policy change: the INFO field "GO" (generation of origin), which was deprecated in SLiM 4 in favor of "TO" (tick of origin), is no longer supported
-
 
 version 5.2 (Eidos version 4.2):
 	add cppcheck support in our cmake config, for development testing purposes
