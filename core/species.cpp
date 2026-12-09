@@ -13733,6 +13733,8 @@ void Species::__TabulateMutationsFromTables(std::unordered_map<slim_mutationid_t
 					EIDOS_TERMINATION << "ERROR (Species::__TabulateMutationsFromTables): mutation id " << mut_id << " referenced by a derived state that is not in the mutation metadata table.  (Do you need to run pyslim.add_mutation_metdata()?)" << EidosTerminate();
 				
 				mut_info->metadata = metadata_iter->second;
+				
+				//std::cout << "adding p_mutMap entry for mut_id == " << mut_id << ", position " << position << ", with mut_info " << mut_info << ", metadata " << metadata_iter->second << std::endl;
 			}
 			else
 			{
@@ -13873,9 +13875,19 @@ void Species::__CreateMutationsFromTabulation(std::unordered_map<slim_mutationid
 	for (size_t row_index = 0; row_index < row_count; ++row_index)
 	{
 		slim_mutationid_t mutation_id = ((MutationTableMetadataRec *)(mutation_table_buffer + row_index * row_size))->mutation_id_;
-		const ts_mut_info &mut_info = p_mutInfoMap[mutation_id];
+		auto mut_info_iter = p_mutInfoMap.find(mutation_id);
+		
+		// If there is a mutation metadata table entry that is not referenced by any mutation table entry,
+		// we ignore it.  Peter and I discussed this, and it seems fine.  In SLiM 6 it used to crash, which
+		// was not fine.  See https://github.com/MesserLab/SLiM/issues/696
+		if (mut_info_iter == p_mutInfoMap.end())
+			continue;
+		
+		const ts_mut_info &mut_info = mut_info_iter->second;
 		MutationTableMetadataRec *metadata_ptr = mut_info.metadata;
 		slim_position_t position = mut_info.position;
+		
+		//std::cout << "creating mutation for mutation_id == " << mutation_id << ", position " << position << ", with mut_info " << (void *)(&mut_info) << ", metadata " << metadata_ptr << std::endl;
 		
 		// BCH 4 Feb 2020: bump the next mutation ID counter as needed here, so that this happens in all cases – even if
 		// the mutation in the mutation table is fixed (so we will create a Substitution) or absent (so we will create

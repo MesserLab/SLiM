@@ -6,6 +6,7 @@ Note that not every commit will be logged here; that is what the Github commit h
 
 
 development head (in the master branch):
+	fix #696, "segfault when reading in a .trees file"; this happened when entries were present in the mutation metadata table that did not correspond to any entry in the mutation table
 
 
 version 6.0 (Eidos version 5.0):
