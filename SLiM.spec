@@ -25,7 +25,7 @@
 %endif
 
 Name:           SLiM
-Version:        6.0
+Version:        6.0.1
 Release:        1%{?dist}
 Summary:        an evolutionary simulation framework
 
@@ -119,6 +119,10 @@ cmake --install %_vpath_builddir --prefix %{buildroot}/usr
 %{_datadir}/mime/packages/org.messerlab.slimgui-mime.xml
 
 %changelog
+* Tue Dec 10 2026 Ben Haller <bhaller@mac.com> - 6.0-1
+- No changes to the package have been made since the last release.
+- Final candidate 1 for 6.0.1 release
+
 * Tue Dec 08 2026 Ben Haller <bhaller@mac.com> - 6.0-1
 - No changes to the package have been made since the last release.
 - Final candidate 1 for 6.0 release
