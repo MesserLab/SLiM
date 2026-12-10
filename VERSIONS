@@ -7,7 +7,7 @@ Note that not every commit will be logged here; that is what the Github commit h
 
 development head (in the master branch):
 	fix #696, "segfault when reading in a .trees file"; this happened when entries were present in the mutation metadata table that did not correspond to any entry in the mutation table
-
+	fix #697, "SLiM 6.0 inherited mutations may depend on the number of mutation runs"; this happened with a recombination rate of 0.5 only, but could produce incorrect results in narrow cases
 
 version 6.0 (Eidos version 5.0):
 	add a rmultinom() function to draw from a multinomial distribution, matching rmultinom() in R

@@ -4785,9 +4785,8 @@ void Population::HaplosomeCrossed_R05(Chromosome &p_chromosome, Haplosome &p_chi
 						
 						if (STRAND_CHOICE_AT_POSITION_IS_1(current_pos))
 						{
-							// copy mutations at this position from 2
+							// skip mutations at this position from 2
 							do {
-								child_mutrun->emplace_back(mut2index);
 								if (++parent2_iter == parent2_iter_max)
 									goto parent1only_2;	// only done with parent2
 								
@@ -4797,8 +4796,9 @@ void Population::HaplosomeCrossed_R05(Chromosome &p_chromosome, Haplosome &p_chi
 						}
 						else
 						{
-							// skip mutations at this position from 2
+							// copy mutations at this position from 2
 							do {
+								child_mutrun->emplace_back(mut2index);
 								if (++parent2_iter == parent2_iter_max)
 									goto parent1only_2;	// only done with parent2
 								
@@ -5121,6 +5121,17 @@ void Population::HaplosomeCrossed_R05(Chromosome &p_chromosome, Haplosome &p_chi
 						
 						if (STRAND_CHOICE_AT_POSITION_IS_1(current_pos))
 						{
+							// skip mutations at this position from 2
+							do {
+								if (++parent2_iter == parent2_iter_max)
+									goto parent1only_3;	// only done with parent2
+								
+								mut2index = *parent2_iter;
+								mut2pos = (mut_block_ptr + mut2index)->position_;
+							} while (f_stackingPresent && (mut2pos == current_pos));
+						}
+						else
+						{
 							// copy mutations at this position from 2
 							do {
 								child_mutrun->emplace_back(mut2index);
@@ -5135,17 +5146,6 @@ void Population::HaplosomeCrossed_R05(Chromosome &p_chromosome, Haplosome &p_chi
 							
 							if (parent2_iter == parent2_iter_max)
 								goto parent1only_3;	// only done with parent2
-						}
-						else
-						{
-							// skip mutations at this position from 2
-							do {
-								if (++parent2_iter == parent2_iter_max)
-									goto parent1only_3;	// only done with parent2
-								
-								mut2index = *parent2_iter;
-								mut2pos = (mut_block_ptr + mut2index)->position_;
-							} while (f_stackingPresent && (mut2pos == current_pos));
 						}
 					}
 				}
