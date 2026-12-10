@@ -265,13 +265,17 @@ and no-one else is using the top-level metadata yet.
 ## Reading in tree sequences
 
 In addition to the various things mentioned above,
-To read in a tree sequence, SLiM requires that:
+to read in a tree sequence, SLiM requires that:
 
 1. the two nodes corresponding to haplosomes of a given individual are adjacent in the node table,
     and sorted by haplosome ID.
 
 This is because of how `__TabulateSubpopulationsFromTreeSequence` works;
 probably it could be made more general, but it isn't.
+
+When reading in a tree sequence, SLiM will drop any entries
+in top-level mutation metadata that are not referred to by a mutation in
+the mutation table.
 
 ## Multiple chromosomes and multiple tree sequences
 
