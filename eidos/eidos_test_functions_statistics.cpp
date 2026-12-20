@@ -111,6 +111,45 @@ void _RunFunctionStatisticsTests_a_through_p(void)
 	EidosAssertScriptSuccess_L("r = cov(matrix(c(3,5), ncol=1), matrix(c(3,5), ncol=1)); (nrow(r) == 1) & (ncol(r) == 1) & all(abs(r - matrix(2.0)) < 1e-14);", true);
 	EidosAssertScriptSuccess_L("identical(cov(matrix(c(3,5), nrow=1), matrix(c(3,5), nrow=1)), matrix(rep(NAN, 4), nrow=2));", true);
 	
+	// cov() with population normalization; matrix rows are observations
+	EidosAssertScriptSuccess_F("cov(c(0, 2), c(0, 4));", 4.0);
+	EidosAssertScriptSuccess_F("cov(c(0, 2), c(0, 4), population=F);", 4.0);
+	EidosAssertScriptSuccess_F("cov(c(0, 2), c(0, 4), population=T);", 2.0);
+	EidosAssertScriptSuccess_F("cov(c(0, 2), c(0, 4), T);", 2.0);
+	EidosAssertScriptSuccess_F("cov(c(0.0, 2.0), c(0, 4), population=T);", 2.0);
+	EidosAssertScriptSuccess_F("cov(c(0, 2), c(0.0, 4.0), population=T);", 2.0);
+	EidosAssertScriptSuccess_F("cov(c(0.0, 2.0), c(0.0, 4.0), population=T);", 2.0);
+	EidosAssertScriptSuccess_F("cov(c(0, 2), c(4, 0), population=T);", -2.0);
+	EidosAssertScriptSuccess_F("cov(c(3, 3, 3), c(0, 2, 4), population=T);", 0.0);
+	EidosAssertScriptSuccess_L(matrices + "identical(cov(m1), cov(m1));", true);
+	EidosAssertScriptSuccess_L(matrices + "identical(cov(m1, population=F), cov(m1));", true);
+	EidosAssertScriptSuccess_L(matrices + "identical(cov(m1, population=T), matrix(c(1.25, 1.75, 1.75, 2.5), nrow=2));", true);
+	EidosAssertScriptSuccess_L(matrices + "identical(cov(m1, NULL, T), matrix(c(1.25, 1.75, 1.75, 2.5), nrow=2));", true);
+	EidosAssertScriptSuccess_L(matrices + "identical(cov(m1, m2, population=T), matrix(c(1.625, 2.25, -1.625, -2.25), nrow=2));", true);
+	EidosAssertScriptSuccess_L(matrices + "identical(cov(m1, c, population=T), matrix(c(1.625, 2.25), ncol=1));", true);
+	EidosAssertScriptSuccess_L(matrices + "identical(cov(c, m1, population=T), matrix(c(1.625, 2.25), nrow=1));", true);
+	EidosAssertScriptSuccess_L("identical(cov(matrix(c(0.0, 2.0)), population=T), matrix(1.0));", true);
+	EidosAssertScriptSuccess("cov(3, 5);", gStaticEidosValue_FloatNAN);
+	EidosAssertScriptSuccess_F("cov(3, 5, population=T);", 0.0);
+	EidosAssertScriptSuccess_F("cov(3.5, 5.5, population=T);", 0.0);
+	EidosAssertScriptSuccess_L("identical(cov(matrix(c(3, 5), nrow=1), population=T), matrix(rep(0.0, 4), nrow=2));", true);
+	EidosAssertScriptSuccess_L("identical(cov(matrix(c(3, 5), nrow=1), matrix(7), population=T), matrix(c(0.0, 0.0), ncol=1));", true);
+	EidosAssertScriptSuccess_L("identical(cov(matrix(c(3, 5), nrow=1), 7, population=T), matrix(c(0.0, 0.0), ncol=1));", true);
+	EidosAssertScriptSuccess_L("identical(cov(7, matrix(c(3, 5), nrow=1), population=T), matrix(c(0.0, 0.0), nrow=1));", true);
+	EidosAssertScriptSuccess("cov(integer(0), integer(0), population=T);", gStaticEidosValue_FloatNAN);
+	EidosAssertScriptSuccess("cov(float(0), float(0), population=T);", gStaticEidosValue_FloatNAN);
+	EidosAssertScriptSuccess("cov(NAN, 3.0, population=T);", gStaticEidosValue_FloatNAN);
+	EidosAssertScriptSuccess("cov(3.0, INF, population=T);", gStaticEidosValue_FloatNAN);
+	EidosAssertScriptSuccess("cov(c(0.0, NAN), c(0.0, 4.0), population=T);", gStaticEidosValue_FloatNAN);
+	EidosAssertScriptSuccess_L("identical(cov(matrix(c(3.0, NAN), nrow=1), population=T), matrix(c(0.0, NAN, NAN, NAN), nrow=2));", true);
+	EidosAssertScriptSuccess_L("identical(cov(matrix(c(3.0, INF), nrow=1), population=T), matrix(c(0.0, NAN, NAN, NAN), nrow=2));", true);
+	EidosAssertScriptRaise("cov(1:3, 1:2, population=T);", 0, "the same size");
+	EidosAssertScriptRaise("cov(matrix(1:4, nrow=2), matrix(1:3), population=T);", 0, "incompatible dimensions");
+	EidosAssertScriptRaise("cov(1:3, 1:3, population=1);", 0, "cannot be type");
+	EidosAssertScriptRaise("cov(1:3, 1:3, population=NULL);", 0, "cannot be type");
+	EidosAssertScriptRaise("cov(1:3, 1:3, population=c(T, F));", 0, "must be a singleton");
+	EidosAssertScriptRaise("cov(matrix(1:3), population=logical(0));", 0, "must be a singleton");
+
 	// filter()
 	EidosAssertScriptRaise("filter(1.0:10, float(0));", 0, "within the interval [1,");
 	EidosAssertScriptRaise("filter(1.0:10, 1.0:2);", 0, "length that is odd");
@@ -520,6 +559,29 @@ void _RunFunctionStatisticsTests_q_through_z(void)
 	EidosAssertScriptSuccess("sd(float(0));", gStaticEidosValue_FloatNAN);
 	EidosAssertScriptRaise("sd(string(0));", 0, "cannot be type");
 	
+	// sd() with population normalization
+	EidosAssertScriptSuccess_F("sd(c(2, 3, 2, 8, 0));", 3.0);
+	EidosAssertScriptSuccess_F("sd(c(2, 3, 2, 8, 0), population=F);", 3.0);
+	EidosAssertScriptSuccess_F("sd(c(0, 2), population=T);", 1.0);
+	EidosAssertScriptSuccess_F("sd(c(0.0, 2.0), T);", 1.0);
+	EidosAssertScriptSuccess_L("abs(sd(c(2, 3, 2, 8, 0), population=T) - sqrt(7.2)) < 1e-14;", true);
+	EidosAssertScriptSuccess_F("sd(c(3, 3, 3), population=T);", 0.0);
+	EidosAssertScriptSuccess("sd(3);", gStaticEidosValue_FloatNAN);
+	EidosAssertScriptSuccess("sd(3, population=F);", gStaticEidosValue_FloatNAN);
+	EidosAssertScriptSuccess_F("sd(3, population=T);", 0.0);
+	EidosAssertScriptSuccess_F("sd(3.5, population=T);", 0.0);
+	EidosAssertScriptSuccess_F("sd(matrix(c(0, 2)), population=T);", 1.0);
+	EidosAssertScriptSuccess("sd(integer(0), population=T);", gStaticEidosValue_FloatNAN);
+	EidosAssertScriptSuccess("sd(float(0), population=T);", gStaticEidosValue_FloatNAN);
+	EidosAssertScriptSuccess("sd(NAN, population=T);", gStaticEidosValue_FloatNAN);
+	EidosAssertScriptSuccess("sd(INF, population=T);", gStaticEidosValue_FloatNAN);
+	EidosAssertScriptSuccess("sd(c(0.0, NAN), population=T);", gStaticEidosValue_FloatNAN);
+	EidosAssertScriptSuccess_L("x = c(2.0, 3.0, 2.0, 8.0, 0.0); abs(sd(x, population=T)^2 - var(x, population=T)) < 1e-14;", true);
+	EidosAssertScriptRaise("sd(1:3, population=1);", 0, "cannot be type");
+	EidosAssertScriptRaise("sd(1:3, population=NULL);", 0, "cannot be type");
+	EidosAssertScriptRaise("sd(1:3, population=c(T, F));", 0, "must be a singleton");
+	EidosAssertScriptRaise("sd(1:3, population=logical(0));", 0, "must be a singleton");
+
 	// ttest()
 	EidosAssertScriptRaise("ttest(1:5.0);", 0, "either y or mu to be non-NULL");
 	EidosAssertScriptRaise("ttest(1:5.0, 1:5.0, 5.0);", 0, "either y or mu to be NULL");
@@ -552,6 +614,28 @@ void _RunFunctionStatisticsTests_q_through_z(void)
 	EidosAssertScriptSuccess("var(integer(0));", gStaticEidosValue_FloatNAN);
 	EidosAssertScriptSuccess("var(float(0));", gStaticEidosValue_FloatNAN);
 	EidosAssertScriptRaise("var(string(0));", 0, "cannot be type");
+
+	// var() with population normalization
+	EidosAssertScriptSuccess_F("var(c(0, 2));", 2.0);
+	EidosAssertScriptSuccess_F("var(c(0, 2), population=F);", 2.0);
+	EidosAssertScriptSuccess_F("var(c(0, 2), population=T);", 1.0);
+	EidosAssertScriptSuccess_F("var(c(0.0, 2.0), T);", 1.0);
+	EidosAssertScriptSuccess_L("abs(var(c(2, 3, 2, 8, 0), population=T) - 7.2) < 1e-14;", true);
+	EidosAssertScriptSuccess_F("var(c(3, 3, 3), population=T);", 0.0);
+	EidosAssertScriptSuccess("var(3);", gStaticEidosValue_FloatNAN);
+	EidosAssertScriptSuccess("var(3, population=F);", gStaticEidosValue_FloatNAN);
+	EidosAssertScriptSuccess_F("var(3, population=T);", 0.0);
+	EidosAssertScriptSuccess_F("var(3.5, population=T);", 0.0);
+	EidosAssertScriptSuccess("var(integer(0), population=T);", gStaticEidosValue_FloatNAN);
+	EidosAssertScriptSuccess("var(float(0), population=T);", gStaticEidosValue_FloatNAN);
+	EidosAssertScriptSuccess("var(NAN, population=T);", gStaticEidosValue_FloatNAN);
+	EidosAssertScriptSuccess("var(INF, population=T);", gStaticEidosValue_FloatNAN);
+	EidosAssertScriptSuccess("var(c(0.0, NAN), population=T);", gStaticEidosValue_FloatNAN);
+	EidosAssertScriptRaise("var(matrix(c(0, 2)), population=T);", 0, "does not support a matrix/array argument");
+	EidosAssertScriptRaise("var(1:3, population=1);", 0, "cannot be type");
+	EidosAssertScriptRaise("var(1:3, population=NULL);", 0, "cannot be type");
+	EidosAssertScriptRaise("var(1:3, population=c(T, F));", 0, "must be a singleton");
+	EidosAssertScriptRaise("var(1:3, population=logical(0));", 0, "must be a singleton");
 }
 
 #pragma mark distributions

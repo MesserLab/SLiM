@@ -740,7 +740,14 @@ void _RunSpeciesTests(const std::string &temp_path)
 	
 	// Test Community - (object<LogFile>$)createLogFile(string$ filePath, [Ns initialContents = NULL], [logical$ append = F], [logical$ compress = F], [string$ sep = ","], [Ni$ logInterval = NULL], [Ni$ flushInterval = NULL])
 	if (Eidos_TemporaryDirectoryExists())
+	{
 		SLiMAssertScriptSuccess(gen1_setup_p1p2p3 + "1 late() { path = '" + temp_path + "/slimLogFileTest.txt'; log = community.createLogFile(path, initialContents='# HEADER COMMENT', logInterval=1); log.addTick(); log.addCycle(); log.addSubpopulationSize(p1); } 10 late() { }", __LINE__);
+
+		// addMeanSDColumns() calls sd() directly and must retain sample normalization.
+		std::string log_mean_sd = gen1_setup_p1 + "1 late() { path = '" + temp_path + "/slimLogFileMeanSDTest.txt'; log = community.createLogFile(path); ";
+		SLiMAssertScriptStop(log_mean_sd + "log.addMeanSDColumns('x', 'c(2, 4, 6);'); log.logRow(); if (identical(log.getValue('x_mean'), 4.0) & identical(log.getValue('x_sd'), 2.0)) stop(); }", __LINE__);
+		SLiMAssertScriptStop(log_mean_sd + "log.addMeanSDColumns('x', 'c(2.5, 4.5, 6.5);'); log.logRow(); if (identical(log.getValue('x_mean'), 4.5) & identical(log.getValue('x_sd'), 2.0)) stop(); }", __LINE__);
+	}
 	
 	// Test Community - (void)simulationFinished(void)
 	SLiMAssertScriptStop(gen1_setup_p1 + "11 early() { stop(); }", __LINE__);

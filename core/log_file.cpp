@@ -296,6 +296,8 @@ void LogFile::_GeneratedValues_CustomMeanAndSD(const LogFileGeneratorInfo &p_gen
 			else
 			{
 				*p_generated_value_1 = Eidos_ExecuteFunction_mean(argument_vec, interpreter);
+				// Direct calls must supply sd()'s default population=F argument explicitly.
+				argument_vec.emplace_back(gStaticEidosValue_LogicalF);
 				*p_generated_value_2 = Eidos_ExecuteFunction_sd(argument_vec, interpreter);
 			}
 		}

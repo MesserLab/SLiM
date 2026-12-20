@@ -3188,7 +3188,8 @@ If a single trait is used, the result is a singleton
 \f1\fs18 float
 \f2\fs20  providing the additive genetic variance for that trait.  If more than one trait is used, the result is a 
 \f1\fs18 float
-\f2\fs20  variance-covariance matrix across the specified traits.\
+\f2\fs20  variance-covariance matrix across the specified traits.  The matrix has one row and column per trait, in the order specified by \f1\fs18 traits\f2\fs20 , with individuals as observations.\
+The result uses the population divisor \f3\i n\f2\i0 , where \f3\i n\f2\i0  is the number of supplied individuals (or all individuals in the species when \f1\fs18 individuals\f2\fs20  is \f1\fs18 NULL\f2\fs20 ), rather than the sample divisor \f3\i n\f2\i0 \uc0\u8722 1.  A single individual with finite values gives \f1\fs18 0.0\f2\fs20  for one trait or a zero matrix for multiple traits.  A zero-length \f1\fs18 individuals\f2\fs20  vector, which is allowed only in single-species models, gives \f1\fs18 NAN\f2\fs20  for one trait or a matrix of \f1\fs18 NAN\f2\fs20  values, because there are no observations.  When \f1\fs18 muts\f2\fs20  is empty (including when \f1\fs18 muts=NULL\f2\fs20  and the species has no mutations), the function instead returns \f1\fs18 NAN\f2\fs20  for one trait or a matrix of \f1\fs18 NAN\f2\fs20  values with one row and column per trait, regardless of the number of individuals.\
 The implementation of 
 \f1\fs18 calcVA()
 \f2\fs20  is viewable with 
@@ -3237,7 +3238,8 @@ If a single trait is used, the result is a singleton
 \f1\fs18 float
 \f2\fs20  providing the dominance genetic variance for that trait.  If more than one trait is used, the result is a 
 \f1\fs18 float
-\f2\fs20  variance-covariance matrix across the specified traits.\
+\f2\fs20  variance-covariance matrix across the specified traits.  The matrix has one row and column per trait, in the order specified by \f1\fs18 traits\f2\fs20 , with individuals as observations.\
+The result uses the population divisor \f3\i n\f2\i0 , where \f3\i n\f2\i0  is the number of supplied individuals (or all individuals in the species when \f1\fs18 individuals\f2\fs20  is \f1\fs18 NULL\f2\fs20 ), rather than the sample divisor \f3\i n\f2\i0 \uc0\u8722 1.  A single individual with finite values gives \f1\fs18 0.0\f2\fs20  for one trait or a zero matrix for multiple traits.  A zero-length \f1\fs18 individuals\f2\fs20  vector, which is allowed only in single-species models, gives \f1\fs18 NAN\f2\fs20  for one trait or a matrix of \f1\fs18 NAN\f2\fs20  values, because there are no observations.  When \f1\fs18 muts\f2\fs20  is empty (including when \f1\fs18 muts=NULL\f2\fs20  and the species has no mutations), the function instead returns \f1\fs18 NAN\f2\fs20  for one trait or a matrix of \f1\fs18 NAN\f2\fs20  values with one row and column per trait, regardless of the number of individuals.\
 The implementation of 
 \f1\fs18 calcVD()
 \f2\fs20  is viewable with 
@@ -3286,7 +3288,8 @@ If a single trait is used, the result is a singleton
 \f1\fs18 float
 \f2\fs20  providing the total genetic variance for that trait.  If more than one trait is used, the result is a 
 \f1\fs18 float
-\f2\fs20  variance-covariance matrix across the specified traits.\
+\f2\fs20  variance-covariance matrix across the specified traits.  The matrix has one row and column per trait, in the order specified by \f1\fs18 traits\f2\fs20 , with individuals as observations.\
+The result uses the population divisor \f3\i n\f2\i0 , where \f3\i n\f2\i0  is the number of supplied individuals (or all individuals in the species when \f1\fs18 individuals\f2\fs20  is \f1\fs18 NULL\f2\fs20 ), rather than the sample divisor \f3\i n\f2\i0 \uc0\u8722 1.  A single individual with finite values gives \f1\fs18 0.0\f2\fs20  for one trait or a zero matrix for multiple traits.  A zero-length \f1\fs18 individuals\f2\fs20  vector, which is allowed only in single-species models, gives \f1\fs18 NAN\f2\fs20  for one trait or a matrix of \f1\fs18 NAN\f2\fs20  values, because there are no observations.\
 Note that the implementation of 
 \f1\fs18 calcVG()
 \f2\fs20  uses 
@@ -3348,7 +3351,8 @@ If a single trait is used, the result is a singleton
 \f1\fs18 float
 \f2\fs20  providing the phenotypic variance for that trait.  If more than one trait is used, the result is a 
 \f1\fs18 float
-\f2\fs20  variance-covariance matrix across the specified traits.\
+\f2\fs20  variance-covariance matrix across the specified traits.  The matrix has one row and column per trait, in the order specified by \f1\fs18 traits\f2\fs20 , with individuals as observations.\
+The result uses the population divisor \f3\i n\f2\i0 , where \f3\i n\f2\i0  is the number of supplied individuals (or all individuals in the species when \f1\fs18 individuals\f2\fs20  is \f1\fs18 NULL\f2\fs20 ), rather than the sample divisor \f3\i n\f2\i0 \uc0\u8722 1.  A single individual with finite values gives \f1\fs18 0.0\f2\fs20  for one trait or a zero matrix for multiple traits.  A zero-length \f1\fs18 individuals\f2\fs20  vector, which is allowed only in single-species models, gives \f1\fs18 NAN\f2\fs20  for one trait or a matrix of \f1\fs18 NAN\f2\fs20  values, because there are no observations.\
 Note that the implementation of 
 \f1\fs18 calcVP()
 \f2\fs20  uses 

@@ -2736,12 +2736,13 @@ void _RunNucleotideMethodTests(void)
 	
 	// nucleotide & nucleotideValue
 	std::string nuc_highmut("initialize() { initializeSLiMOptions(nucleotideBased=T); initializeAncestralNucleotides(randomNucleotides(1e2)); initializeMutationTypeNuc('m1', 0.5, 'f', 0.0); initializeGenomicElementType('g1', m1, 1.0, mmJukesCantor(1e-2)); initializeGenomicElement(g1, 0, 1e2-1); initializeRecombinationRate(1e-8); } 1 early() { sim.addSubpop('p1', 10); } ");
-	std::string nuc_fixmut("initialize() { initializeSLiMOptions(nucleotideBased=T); initializeAncestralNucleotides(randomNucleotides(1e2)); initializeMutationTypeNuc('m1', 0.5, 'f', 0.0); initializeGenomicElementType('g1', m1, 1.0, mmJukesCantor(1e-2)); initializeGenomicElement(g1, 0, 1e2-1); initializeRecombinationRate(1e-8); } 1 early() { sim.addSubpop('p1', 10); } 10 early() { sim.mutations[0].setEffectSizeForTrait(0, 5000.0); sim.recalculateFitness(); } ");
+	// Add the same mutation to every haplosome so fixation does not depend on random drift or selection.
+	std::string nuc_fixmut("initialize() { initializeSLiMOptions(nucleotideBased=T); initializeAncestralNucleotides(rep('A', 100)); initializeMutationTypeNuc('m1', 0.5, 'f', 0.0); initializeGenomicElementType('g1', m1, 1.0, mmJukesCantor(0.0)); initializeGenomicElement(g1, 0, 99); initializeRecombinationRate(0.0); } 1 early() { sim.addSubpop('p1', 10); p1.haplosomes.addNewMutation(m1, 0.0, 50, nucleotide='C'); } ");
 	
 	SLiMAssertScriptStop(nuc_highmut + "10 early() { mut = sim.mutations[0]; mut.nucleotide; stop(); }", __LINE__);
 	SLiMAssertScriptStop(nuc_highmut + "10 early() { mut = sim.mutations[0]; mut.nucleotideValue; stop(); }", __LINE__);
-	SLiMAssertScriptStop(nuc_fixmut + "30 early() { sub = sim.substitutions[0]; sub.nucleotide; stop(); }", __LINE__);
-	SLiMAssertScriptStop(nuc_fixmut + "30 early() { sub = sim.substitutions[0]; sub.nucleotideValue; stop(); }", __LINE__);
+	SLiMAssertScriptStop(nuc_fixmut + "2 early() { sub = sim.substitutions; if (size(sub) == 1) { if (identical(sub[0].nucleotide, 'C')) stop(); } }", __LINE__);
+	SLiMAssertScriptStop(nuc_fixmut + "2 early() { sub = sim.substitutions; if (size(sub) == 1) { if (identical(sub[0].nucleotideValue, 1)) stop(); } }", __LINE__);
 	
 	// addNewDrawnMutation()
 	SLiMAssertScriptRaise(nuc_model_init + "1 early() { sim.addSubpop(1, 10); p1.haplosomes[0].addNewDrawnMutation(m1, 10); }", "nucleotide to be non-NULL", __LINE__);
@@ -2917,8 +2918,108 @@ initialize() {
 
 	Note that this section only tests for correct bounds-checking and errors and such; we do not
 	check for numerical correctness.  Doing that is tricky and not yet implemented.  FIXME
+	
+	The calcV*() tests below also check numerical results against hand-calculated population variances and covariances.
  */
 	
+	// Population normalization of calcVA(), calcVD(), calcVG(), and calcVP().
+	// One mutation has dosages x=(0,0,1,2), so Var(x)=11/16 and Var(x==1)=3/16.
+	// q1 and q2 have (a,h)=(1,1) and (2,0); q3 and q4 use independent dominance.
+	// Expected values use the current sums of allelic effects and deviations from additivity.
+	std::string calcv_setup = R"V0G0N(
+initialize() {
+	initializeTrait("q1", "additive");
+	initializeTrait("q2", "additive");
+	initializeTrait("q3", "additive");
+	initializeTrait("q4", "additive");
+	initializeMutationType("m1", 1.0);
+	m1.setDefaultDominanceForTrait(c("q1", "q2", "q3", "q4"), c(1.0, 0.0, NAN, NAN));
+	initializeGenomicElementType("g1", m1, 1.0);
+	initializeGenomicElement(g1, 0, 1);
+	initializeMutationRate(0.0);
+	initializeRecombinationRate(0.0);
+}
+1 late() {
+	sim.addSubpop("p1", 4);
+	inds = p1.individuals;
+	mut = inds[2].haplosomes[0].addNewMutation(m1, c(1.0, 2.0, 3.0, -1.0), 0);
+	inds[3].haplosomes.addMutations(mut);
+	inds.setOffsetForTrait("q1", c(0.0, 1.0, 0.0, 1.0));
+	inds.setOffsetForTrait("q2", c(0.0, 0.0, 1.0, 1.0));
+	inds.setOffsetForTrait("q3", c(1.0, 0.0, 0.0, 0.0));
+	)V0G0N";
+
+	// Scalar results: the q1 genetic values are (0,0,2,2), and phenotypes are (0,1,2,3).
+	SLiMAssertScriptStop(calcv_setup + "if (allClose(calcVA(traits='q1'), 0.6875)) stop(); }", __LINE__);
+	SLiMAssertScriptStop(calcv_setup + "if (allClose(calcVD(traits='q1'), 0.1875)) stop(); }", __LINE__);
+	SLiMAssertScriptStop(calcv_setup + "if (allClose(calcVG(traits='q1'), 1.0)) stop(); }", __LINE__);
+	SLiMAssertScriptStop(calcv_setup + "if (allClose(calcVP(traits='q1'), 1.25)) stop(); }", __LINE__);
+
+	// Covariances in requested trait order; the q2 genetic values are (0,0,0,4), and phenotypes are (0,0,1,5).
+	SLiMAssertScriptStop(calcv_setup + "v=calcVA(traits=c('q2','q1')); if (identical(dim(v), c(2,2)) & allClose(v, matrix(c(2.75,1.375,1.375,0.6875), nrow=2))) stop(); }", __LINE__);
+	SLiMAssertScriptStop(calcv_setup + "v=calcVD(traits=c('q2','q1')); if (identical(dim(v), c(2,2)) & allClose(v, matrix(c(0.75,-0.375,-0.375,0.1875), nrow=2))) stop(); }", __LINE__);
+	SLiMAssertScriptStop(calcv_setup + "v=calcVG(traits=c('q2','q1')); if (identical(dim(v), c(2,2)) & allClose(v, matrix(c(3.0,1.0,1.0,1.0), nrow=2))) stop(); }", __LINE__);
+	SLiMAssertScriptStop(calcv_setup + "v=calcVP(traits=c('q2','q1')); if (identical(dim(v), c(2,2)) & allClose(v, matrix(c(4.25,2.0,2.0,1.25), nrow=2))) stop(); }", __LINE__);
+
+	// The divisor is the number of supplied individuals, including when mutations are supplied explicitly.
+	SLiMAssertScriptStop(calcv_setup + "if (allClose(calcVA(inds[c(0,2)], mut, 'q1'), 0.25)) stop(); }", __LINE__);
+	SLiMAssertScriptStop(calcv_setup + "if (allClose(calcVD(inds[c(0,2)], mut, 'q1'), 0.25)) stop(); }", __LINE__);
+	SLiMAssertScriptStop(calcv_setup + "if (allClose(calcVG(inds[c(0,2)], mut, 'q1'), 1.0)) stop(); }", __LINE__);
+	SLiMAssertScriptStop(calcv_setup + "if (allClose(calcVP(inds[c(0,2)], mut, 'q1'), 1.0)) stop(); }", __LINE__);
+
+	// Independent-dominance shortcuts, and matrices combining independent and non-independent traits.
+	SLiMAssertScriptStop(calcv_setup + "if (allClose(calcVA(traits='q3'), 6.1875) & identical(calcVD(traits='q3'), 0.0)) stop(); }", __LINE__);
+	SLiMAssertScriptStop(calcv_setup + "v=calcVA(traits=c('q4','q3')); if (identical(dim(v), c(2,2)) & allClose(v, matrix(c(0.6875,-2.0625,-2.0625,6.1875), nrow=2))) stop(); }", __LINE__);
+	SLiMAssertScriptStop(calcv_setup + "v=calcVA(muts=mut, traits=c('q4','q3')); if (identical(dim(v), c(2,2)) & allClose(v, matrix(c(0.6875,-2.0625,-2.0625,6.1875), nrow=2))) stop(); }", __LINE__);
+	SLiMAssertScriptStop(calcv_setup + "if (identical(calcVD(traits=c('q4','q3')), matrix(rep(0.0, 4), nrow=2))) stop(); }", __LINE__);
+	SLiMAssertScriptStop(calcv_setup + "v=calcVA(traits=c('q2','q3','q4')); if (identical(dim(v), c(3,3)) & allClose(v, matrix(c(4.0,6.0,-2.0,6.0,9.0,-3.0,-2.0,-3.0,1.0)*0.6875, nrow=3))) stop(); }", __LINE__);
+
+	// A finite singleton has zero variance and a zero covariance matrix of the requested dimensions.
+	SLiMAssertScriptStop(calcv_setup + "if (identical(calcVA(inds[2], traits='q1'), 0.0)) stop(); }", __LINE__);
+	SLiMAssertScriptStop(calcv_setup + "if (identical(calcVD(inds[2], traits='q1'), 0.0)) stop(); }", __LINE__);
+	SLiMAssertScriptStop(calcv_setup + "if (identical(calcVG(inds[2], traits='q1'), 0.0)) stop(); }", __LINE__);
+	SLiMAssertScriptStop(calcv_setup + "if (identical(calcVP(inds[2], traits='q1'), 0.0)) stop(); }", __LINE__);
+	SLiMAssertScriptStop(calcv_setup + "if (identical(calcVA(inds[2], traits=c('q2','q1')), matrix(rep(0.0, 4), nrow=2))) stop(); }", __LINE__);
+	SLiMAssertScriptStop(calcv_setup + "if (identical(calcVD(inds[2], traits=c('q2','q1')), matrix(rep(0.0, 4), nrow=2))) stop(); }", __LINE__);
+	SLiMAssertScriptStop(calcv_setup + "if (identical(calcVG(inds[2], traits=c('q2','q1')), matrix(rep(0.0, 4), nrow=2))) stop(); }", __LINE__);
+	SLiMAssertScriptStop(calcv_setup + "if (identical(calcVP(inds[2], traits=c('q2','q1')), matrix(rep(0.0, 4), nrow=2))) stop(); }", __LINE__);
+	SLiMAssertScriptStop(calcv_setup + "if (identical(calcVA(inds[2], traits=c('q4','q3')), matrix(rep(0.0, 4), nrow=2))) stop(); }", __LINE__);
+	SLiMAssertScriptStop(calcv_setup + "if (identical(calcVA(inds[2], muts=mut, traits=c('q4','q3')), matrix(rep(0.0, 4), nrow=2))) stop(); }", __LINE__);
+	SLiMAssertScriptStop(calcv_setup + "if (identical(calcVA(inds[2], traits=c('q2','q3','q4')), matrix(rep(0.0, 9), nrow=3))) stop(); }", __LINE__);
+
+	// An empty mutation vector gives NAN, including for a singleton; matrix dimensions are preserved.
+	SLiMAssertScriptStop(calcv_setup + "v=calcVA(inds[2], muts=sim.mutations[integer(0)], traits=c('q2','q1')); if (identical(dim(v), c(2,2)) & all(isNAN(v))) stop(); }", __LINE__);
+	SLiMAssertScriptStop(calcv_setup + "v=calcVD(inds[2], muts=sim.mutations[integer(0)], traits=c('q2','q1')); if (identical(dim(v), c(2,2)) & all(isNAN(v))) stop(); }", __LINE__);
+	SLiMAssertScriptStop(calcv_setup + "if (isNAN(calcVA(muts=sim.mutations[integer(0)], traits='q1'))) stop(); }", __LINE__);
+	SLiMAssertScriptStop(calcv_setup + "if (isNAN(calcVD(muts=sim.mutations[integer(0)], traits='q1'))) stop(); }", __LINE__);
+	SLiMAssertScriptStop(calcv_setup + "v=calcVA(muts=sim.mutations[integer(0)], traits=c('q2','q1')); if (identical(dim(v), c(2,2)) & all(isNAN(v))) stop(); }", __LINE__);
+	SLiMAssertScriptStop(calcv_setup + "v=calcVD(muts=sim.mutations[integer(0)], traits=c('q2','q1')); if (identical(dim(v), c(2,2)) & all(isNAN(v))) stop(); }", __LINE__);
+
+	// With the default muts=NULL, no mutations also gives NAN even when there is exactly one individual.
+	std::string calcv_no_mutations = "initialize() { initializeTrait('q1', 'additive'); initializeTrait('q2', 'additive'); initializeMutationType('m1', 0.5); initializeGenomicElementType('g1', m1, 1.0); initializeGenomicElement(g1, 0, 1); initializeMutationRate(0.0); initializeRecombinationRate(0.0); } 1 late() { sim.addSubpop('p1', 1); ";
+	SLiMAssertScriptStop(calcv_no_mutations + "if (isNAN(calcVA(traits='q1'))) stop(); }", __LINE__);
+	SLiMAssertScriptStop(calcv_no_mutations + "if (isNAN(calcVD(traits='q1'))) stop(); }", __LINE__);
+	SLiMAssertScriptStop(calcv_no_mutations + "v=calcVA(); if (identical(dim(v), c(2,2)) & all(isNAN(v))) stop(); }", __LINE__);
+	SLiMAssertScriptStop(calcv_no_mutations + "v=calcVD(); if (identical(dim(v), c(2,2)) & all(isNAN(v))) stop(); }", __LINE__);
+
+	// Zero-length individuals are allowed in a single-species model, and give NAN because there are no observations.
+	// This includes the independent-dominance shortcut in calcVD(), which would otherwise return zero.
+	for (std::string fn : {"calcVA", "calcVD", "calcVG", "calcVP"})
+	{
+		SLiMAssertScriptStop(calcv_setup + "if (isNAN(" + fn + "(inds[integer(0)], traits='q1'))) stop(); }", __LINE__);
+		SLiMAssertScriptStop(calcv_setup + "if (isNAN(" + fn + "(inds[inds.index > 10], muts=mut, traits='q1'))) stop(); }", __LINE__);
+		SLiMAssertScriptStop(calcv_setup + "v=" + fn + "(inds[integer(0)], traits=c('q2','q1')); if (identical(dim(v), c(2,2)) & all(isNAN(v))) stop(); }", __LINE__);
+		SLiMAssertScriptStop(calcv_setup + "v=" + fn + "(inds[integer(0)], traits=c('q4','q3')); if (identical(dim(v), c(2,2)) & all(isNAN(v))) stop(); }", __LINE__);
+	}
+
+	// In a multispecies model, zero-length individuals are an error, and errors name the function that raised them.
+	std::string calcv_multispecies = "species fox initialize() { initializeSpecies(avatar='F'); initializeTrait('q1', 'additive'); initializeMutationType('m1', 0.5); initializeGenomicElementType('g1', m1, 1.0); initializeGenomicElement(g1, 0, 1); initializeMutationRate(0.0); initializeRecombinationRate(0.0); } species mouse initialize() { initializeSpecies(avatar='M'); initializeTrait('q2', 'additive'); initializeMutationType('m2', 0.5); initializeGenomicElementType('g2', m2, 1.0); initializeGenomicElement(g2, 0, 1); initializeMutationRate(0.0); initializeRecombinationRate(0.0); } ticks all 1 late() { fox.addSubpop('p1', 2); mouse.addSubpop('p2', 2); mut = p2.individuals[0].haplosomes[0].addNewMutation(m2, 0.1, 0); ";
+	for (std::string fn : {"calcVA", "calcVD", "calcVG", "calcVP"})
+	{
+		SLiMAssertScriptRaise(calcv_multispecies + fn + "(p1.individuals[integer(0)]); }", "ERROR (" + fn + "): individuals cannot be zero-length in a multispecies model", __LINE__, true, /* p_error_is_in_stop */ true);
+		SLiMAssertScriptRaise(calcv_multispecies + fn + "(p1.individuals, muts=mut); }", "ERROR (" + fn + "): all mutations must belong to the same species", __LINE__, true, /* p_error_is_in_stop */ true);
+	}
+
 	std::string base_script = "initialize() { initializeMutationType('m1', 0.5, 'n', 0.0, 0.001); initializeGenomicElementType('g1', m1, 1.0); chr = initializeChromosome(1, 5e5); initializeMutationRate(1e-7); initializeGenomicElement(g1, 0, 5e5-1); initializeRecombinationRate(1e-8); defineConstant('CHR1', chr); chr = initializeChromosome(2, 1e6); initializeMutationRate(1e-7); initializeGenomicElement(g1, 0, 1e6-1); initializeRecombinationRate(1e-8); defineConstant('CHR2', chr); } 1 late() { sim.addSubpop('p1', 50); sim.addSubpop('p2', 50); p1.setMigrationRates(p2, 0.01); p2.setMigrationRates(p1, 0.01); } 1:100 late() { h0 = p1.haplosomes[integer(0)]; h_p1_ch1 = p1.haplosomesForChromosomes(1)[0]; h_p2_ch1 = p2.haplosomesForChromosomes(1)[0]; h_p1_ch2 = p1.haplosomesForChromosomes(2)[0]; h_p2_ch2 = p2.haplosomesForChromosomes(2)[0]; muts_ch1 = sim.subsetMutations(chromosome=1); muts_ch2 = sim.subsetMutations(chromosome=2); ";
 	
 	SLiMAssertScriptRaise(base_script + "calcDxy(h0, h0); }", "must both be non-empty", __LINE__, true, /* p_error_is_in_stop */ true);
