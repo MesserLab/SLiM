@@ -580,7 +580,7 @@ for (iter in 1:100)
 
 // ***********************************************************************************************
 
-// (float$)sd(numeric x)
+// (float$)sd(numeric x, [logical$ population = F])
 function (f$)sd_func(numeric x)
 {
 	ss = sum((x - mean(x)) ^ 2);

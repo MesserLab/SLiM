@@ -936,77 +936,44 @@ It is also legal to call
 \pard\pardeftab720\li720\fi-446\ri720\sb180\sa60\partightenfactor0
 
 \f1\fs18 \cf2 \expnd0\expndtw0\kerning0
-(float)cov(numeric\'a0x, \kerning1\expnd0\expndtw0 [Nif\'a0y\'a0=\'a0NULL]\expnd0\expndtw0\kerning0
-)\
+(float)cov(numeric\'a0x, [Nif\'a0y\'a0=\'a0NULL], [logical$\'a0population\'a0=\'a0F])\
 \pard\pardeftab720\li547\ri720\sb60\sa60\partightenfactor0
 
-\f3\fs20 \cf2 \kerning1\expnd0\expndtw0 Returns the 
-\f0\b corrected sample covariance
-\f3\b0  between vectors 
-\f1\fs18 x
-\f3\fs20  and 
-\f1\fs18 y
-\f3\fs20 .  If 
-\f1\fs18 y
-\f3\fs20  is 
-\f1\fs18 NULL
-\f3\fs20 , it is considered to have the same value as 
-\f1\fs18 x
-\f3\fs20 ; for vector 
-\f1\fs18 x
-\f3\fs20  this is equivalent to calling 
-\f1\fs18 var(x)
-\f3\fs20 , but it is more useful for calculating a variance-covariance matrix using the columns of 
-\f1\fs18 x
-\f3\fs20  (see below).  The sizes of 
-\f1\fs18 x
-\f3\fs20  and 
-\f1\fs18 y
-\f3\fs20  must be identical.  If 
-\f1\fs18 x
-\f3\fs20  and 
-\f1\fs18 y
-\f3\fs20  have a size of 
-\f1\fs18 0
-\f3\fs20  or 
-\f1\fs18 1
-\f3\fs20 , 
-\f1\fs18 NAN
-\f3\fs20  will be returned (a change in behavior from Eidos 4.0; it used to return 
-\f1\fs18 NULL
-\f3\fs20 ).  The return value will be a singleton 
-\f1\fs18 float
+\f3\fs20 \cf2 \kerning1\expnd0\expndtw0 Returns the \f0\b covariance
+\f3\b0  between vectors \f1\fs18 x
+\f3\fs20  and \f1\fs18 y
+\f3\fs20 . With \f1\fs18 population=F
+\f3\fs20  (the default), this is the sample covariance: the sum of centered products divided by \f7\i n
+\f3\i0 \uc0\u8722 1. With \f1\fs18 population=T
+\f3\fs20 , the divisor is \f7\i n
+\f3\i0 , giving the covariance of the supplied population. Here \f7\i n
+\f3\i0  is the number of paired observations. Both vectors must be supplied and have the same size; the return value is a singleton \f1\fs18 float
 \f3\fs20 .\
-It is also legal to call 
-\f1\fs18 cov()
-\f3\fs20  with matrix 
-\f1\fs18 x
-\f3\fs20  and/or 
-\f1\fs18 y
-\f3\fs20 .  In this case the return value will be a covariance matrix between x and y.  Each column of 
-\f1\fs18 x
-\f3\fs20  will be represented by one row of the result (or if 
-\f1\fs18 x
-\f3\fs20  is a vector, the result will simply have one row representing 
-\f1\fs18 x
-\f3\fs20 ), and each column of 
-\f1\fs18 y
-\f3\fs20  will be represented by one column of the result (or if 
-\f1\fs18 y
-\f3\fs20  is a vector, the result will simply have one column representing 
-\f1\fs18 y
-\f3\fs20 ).  Each element in the result matrix will therefore represent the covariance between a column of matrix 
-\f1\fs18 x
-\f3\fs20  (or the entirety of vector 
-\f1\fs18 x
-\f3\fs20 ) and a column of matrix 
-\f1\fs18 y
-\f3\fs20  (or the entirety of vector y).  Calling 
-\f1\fs18 cov(x, x)
-\f3\fs20 , or equivalently 
-\f1\fs18 cov(x)
-\f3\fs20 , thus produces a symmetric variance-covariance matrix among the columns of 
-\f1\fs18 x
+It is also legal to call \f1\fs18 cov()
+\f3\fs20  with matrix \f1\fs18 x
+\f3\fs20  and/or \f1\fs18 y
+\f3\fs20 . In this case the return value is a covariance matrix. Each column of \f1\fs18 x
+\f3\fs20  is represented by one row of the result (or if \f1\fs18 x
+\f3\fs20  is a vector, the result has one row representing \f1\fs18 x
+\f3\fs20 ), and each column of \f1\fs18 y
+\f3\fs20  is represented by one column of the result (or if \f1\fs18 y
+\f3\fs20  is a vector, the result has one column representing \f1\fs18 y
+\f3\fs20 ). Each result element is the covariance between the corresponding columns or vectors. The number of rows of each matrix, or the length of each vector, must match; this is the number of observations \f7\i n
+\f3\i0  used in the divisor. If \f1\fs18 y
+\f3\fs20  is \f1\fs18 NULL
+\f3\fs20 , \f1\fs18 x
+\f3\fs20  must be a matrix and its columns are compared with each other. Thus \f1\fs18 cov(x)
+\f3\fs20  produces a symmetric variance-covariance matrix among the columns of matrix \f1\fs18 x
+\f3\fs20 , and \f1\fs18 cov(x, population=T)
+\f3\fs20  uses divisor \f7\i n
+\f3\i0  for that matrix.\
+Empty vectors return \f1\fs18 NAN
+\f3\fs20 . With one paired observation, the default result is \f1\fs18 NAN
+\f3\fs20 ; with \f1\fs18 population=T
+\f3\fs20 , the result is \f1\fs18 0.0
+\f3\fs20  when both values are finite. Matrices with one row of finite observations likewise produce a correctly sized matrix of \f1\fs18 NAN
+\f3\fs20  by default, or of zeros with \f1\fs18 population=T
+\f3\fs20 . Nonfinite values are not omitted and can produce \f1\fs18 NAN
 \f3\fs20 .\
 \pard\pardeftab720\li720\fi-446\ri720\sb180\sa60\partightenfactor0
 
@@ -1430,29 +1397,28 @@ The result for all of these
 \f3\i0 .\
 \pard\pardeftab397\li720\fi-446\ri720\sb180\sa60\partightenfactor0
 
-\f1\fs18 \cf0 (float$)sd(numeric
-\f2 \'a0
-\f1 x)\
+\f1\fs18 \cf0 (float$)sd(numeric\'a0x, [logical$\'a0population\'a0=\'a0F])\
 \pard\pardeftab543\li547\ri720\sb60\sa60\partightenfactor0
 
-\f3\fs20 \cf2 Returns the 
-\f0\b corrected sample standard deviation
-\f3\b0  of 
-\f1\fs18 x
-\f3\fs20 .  If 
-\f1\fs18 x
-\f3\fs20  has a size of 
-\f1\fs18 0
-\f3\fs20  or 
-\f1\fs18 1
-\f3\fs20 , 
-\f1\fs18 NAN
-\f3\fs20  will be returned (a change in behavior from Eidos 4.0; it used to return 
-\f1\fs18 NULL
-\f3\fs20 ).  Matrix/array dimensions are ignored by 
-\f1\fs18 sd()
-\f3\fs20 ; it simply uses all of the elements of 
-\f1\fs18 x
+\f3\fs20 \cf2 \kerning1\expnd0\expndtw0 Returns the \f0\b standard deviation
+\f3\b0  of \f1\fs18 x
+\f3\fs20 . With \f1\fs18 population=F
+\f3\fs20  (the default), this is the square root of the sample variance, calculated using divisor \f7\i n
+\f3\i0 \uc0\u8722 1. With \f1\fs18 population=T
+\f3\fs20 , the divisor inside the square root is \f7\i n
+\f3\i0 , giving the standard deviation of the supplied population. Here \f7\i n
+\f3\i0  is the number of elements of \f1\fs18 x
+\f3\fs20 . For a vector, this is the square root of the variance calculated by \f1\fs18 var()
+\f3\fs20  with the same \f1\fs18 population
+\f3\fs20  setting.\
+An empty \f1\fs18 x
+\f3\fs20  returns \f1\fs18 NAN
+\f3\fs20 . For one finite element, the default result is \f1\fs18 NAN
+\f3\fs20 , while \f1\fs18 population=T
+\f3\fs20  returns \f1\fs18 0.0
+\f3\fs20 . Nonfinite values are not omitted and can produce \f1\fs18 NAN
+\f3\fs20 . Matrix/array dimensions are ignored by \f1\fs18 sd()
+\f3\fs20 ; it uses all of the elements of \f1\fs18 x
 \f3\fs20  for its calculation.\
 \pard\pardeftab543\li720\fi-446\ri720\sb180\sa60\partightenfactor0
 
@@ -1508,29 +1474,28 @@ The result for all of these
 \pard\pardeftab543\li720\fi-446\ri720\sb180\sa60\partightenfactor0
 
 \f1\fs18 \cf2 \expnd0\expndtw0\kerning0
-(float$)var(numeric\'a0x)\
+(float$)var(numeric\'a0x, [logical$\'a0population\'a0=\'a0F])\
 \pard\pardeftab543\li547\ri720\sb60\sa60\partightenfactor0
 
-\f3\fs20 \cf2 \kerning1\expnd0\expndtw0 Returns the 
-\f0\b corrected sample variance
-\f3\b0  of 
-\f1\fs18 x
-\f3\fs20 .  If 
-\f1\fs18 x
-\f3\fs20  has a size of 
-\f1\fs18 0
-\f3\fs20  or 
-\f1\fs18 1
-\f3\fs20 , 
-\f1\fs18 NAN
-\f3\fs20  will be returned (a change in behavior from Eidos 4.0; it used to return 
-\f1\fs18 NULL
-\f3\fs20 ).  This is the square of the standard deviation calculated by 
-\f1\fs18 sd()
-\f3\fs20 .  It is illegal to call 
-\f1\fs18 var()
-\f3\fs20  with a matrix or array argument; use 
-\f1\fs18 cov()
+\f3\fs20 \cf2 \kerning1\expnd0\expndtw0 Returns the \f0\b variance
+\f3\b0  of \f1\fs18 x
+\f3\fs20 . With \f1\fs18 population=F
+\f3\fs20  (the default), this is the sample variance: the sum of squared deviations from the mean divided by \f7\i n
+\f3\i0 \uc0\u8722 1. With \f1\fs18 population=T
+\f3\fs20 , the divisor is \f7\i n
+\f3\i0 , giving the variance of the supplied population. Here \f7\i n
+\f3\i0  is the number of elements of \f1\fs18 x
+\f3\fs20 . This is the square of the standard deviation calculated by \f1\fs18 sd()
+\f3\fs20  with the same \f1\fs18 population
+\f3\fs20  setting.\
+An empty \f1\fs18 x
+\f3\fs20  returns \f1\fs18 NAN
+\f3\fs20 . For one finite element, the default result is \f1\fs18 NAN
+\f3\fs20 , while \f1\fs18 population=T
+\f3\fs20  returns \f1\fs18 0.0
+\f3\fs20 . Nonfinite values are not omitted and can produce \f1\fs18 NAN
+\f3\fs20 . It is illegal to call \f1\fs18 var()
+\f3\fs20  with a matrix or array argument; use \f1\fs18 cov()
 \f3\fs20  to calculate a variance-covariance matrix.\
 \pard\pardeftab397\ri720\sb360\sa60\partightenfactor0
 

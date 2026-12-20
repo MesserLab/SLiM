@@ -164,33 +164,34 @@ EidosValue_SP Eidos_ExecuteFunction_cor(const std::vector<EidosValue_SP> &p_argu
 	return result_SP;
 }
 
-static double _Eidos_CalcCovariance(size_t count, EidosValue *x_value, EidosValue *y_value, size_t x_offset, size_t y_offset)
+static double _Eidos_CalcCovariance(size_t count, EidosValue *x_value, EidosValue *y_value, size_t x_offset, size_t y_offset, bool population)
 {
 	// A thin wrapper for Eidos_Covariance() that can be used with both integer and float EidosValues,
 	// and takes an offset for x and y that allow a particular column of a matrix to be selected
 	if (x_value->Type() == EidosValueType::kValueInt)
 	{
 		if (y_value->Type() == EidosValueType::kValueInt)
-			return Eidos_Covariance<const int64_t, const int64_t>(x_value->IntData() + x_offset, y_value->IntData() + y_offset, count);
+			return Eidos_Covariance<const int64_t, const int64_t>(x_value->IntData() + x_offset, y_value->IntData() + y_offset, count, population);
 		else				// EidosValueType::kValueFloat
-			return Eidos_Covariance<const int64_t, const double>(x_value->IntData() + x_offset, y_value->FloatData() + y_offset, count);
+			return Eidos_Covariance<const int64_t, const double>(x_value->IntData() + x_offset, y_value->FloatData() + y_offset, count, population);
 	}
 	else					// EidosValueType::kValueFloat
 	{
 		if (y_value->Type() == EidosValueType::kValueInt)
-			return Eidos_Covariance<const double, const int64_t>(x_value->FloatData() + x_offset, y_value->IntData() + y_offset, count);
+			return Eidos_Covariance<const double, const int64_t>(x_value->FloatData() + x_offset, y_value->IntData() + y_offset, count, population);
 		else				// EidosValueType::kValueFloat
-			return Eidos_Covariance<const double, const double>(x_value->FloatData() + x_offset, y_value->FloatData() + y_offset, count);
+			return Eidos_Covariance<const double, const double>(x_value->FloatData() + x_offset, y_value->FloatData() + y_offset, count, population);
 	}
 }
 
-//	(float)cov(numeric x, [Nif y = NULL])
+//	(float)cov(numeric x, [Nif y = NULL], [logical$ population = F])
 EidosValue_SP Eidos_ExecuteFunction_cov(const std::vector<EidosValue_SP> &p_arguments, __attribute__((unused)) EidosInterpreter &p_interpreter)
 {
 	EidosValue_SP result_SP(nullptr);
 	
 	EidosValue *x_value = p_arguments[0].get();
 	EidosValue *y_value = p_arguments[1].get();
+	bool population = p_arguments[2]->LogicalAtIndex_NOCAST(0, nullptr);
 	bool x_is_matrix = x_value->IsMatrixOrArray();
 	bool y_is_matrix = y_value->IsMatrixOrArray();
 	
@@ -239,7 +240,7 @@ EidosValue_SP Eidos_ExecuteFunction_cov(const std::vector<EidosValue_SP> &p_argu
 					{
 						size_t x_offset = row * vec_length;
 						size_t y_offset = col * vec_length;
-						double cov = _Eidos_CalcCovariance(vec_length, x_value, y_value, x_offset, y_offset);
+						double cov = _Eidos_CalcCovariance(vec_length, x_value, y_value, x_offset, y_offset, population);
 						
 						result_data[col * nrows + row] = cov;
 						result_data[row * nrows + col] = cov;
@@ -256,7 +257,7 @@ EidosValue_SP Eidos_ExecuteFunction_cov(const std::vector<EidosValue_SP> &p_argu
 				{
 					size_t x_offset = row * vec_length;
 					size_t y_offset = col * vec_length;
-					double cov = _Eidos_CalcCovariance(vec_length, x_value, y_value, x_offset, y_offset);
+					double cov = _Eidos_CalcCovariance(vec_length, x_value, y_value, x_offset, y_offset, population);
 					
 					result_data[col * nrows + row] = cov;
 				}
@@ -276,11 +277,11 @@ EidosValue_SP Eidos_ExecuteFunction_cov(const std::vector<EidosValue_SP> &p_argu
 		
 		if (count != y_value->Count())
 			EIDOS_TERMINATION << "ERROR (Eidos_ExecuteFunction_cov): function cov() requires that x and y be the same size." << EidosTerminate(nullptr);
-		if (count <= 1)
+		if ((count == 0) || (!population && (count == 1)))
 			return gStaticEidosValue_FloatNAN;
 		
 		// calculate covariance between x and y
-		double cov = _Eidos_CalcCovariance(count, x_value, y_value, 0, 0);
+		double cov = _Eidos_CalcCovariance(count, x_value, y_value, 0, 0, population);
 		
 		result_SP = EidosValue_SP(new (gEidosValuePool->AllocateChunk()) EidosValue_Float(cov));
 	}
@@ -1546,25 +1547,26 @@ EidosValue_SP Eidos_ExecuteFunction_range(const std::vector<EidosValue_SP> &p_ar
 	return result_SP;
 }
 
-//	(float$)sd(numeric x)
+//	(float$)sd(numeric x, [logical$ population = F])
 EidosValue_SP Eidos_ExecuteFunction_sd(const std::vector<EidosValue_SP> &p_arguments, __attribute__((unused)) EidosInterpreter &p_interpreter)
 {
 	// Note that this function ignores matrix/array attributes, and always returns a vector, by design
 	// This is different from the behavior of var(), cor(), and cov(), but follows R
 	EidosValue *x_value = p_arguments[0].get();
+	bool population = p_arguments[1]->LogicalAtIndex_NOCAST(0, nullptr);
 	int x_count = x_value->Count();
 	
-	if (x_count <= 1)
+	if ((x_count == 0) || (!population && (x_count == 1)))
 		return gStaticEidosValue_FloatNAN;
 	
 	double sd;
 	
 	if (x_value->Type() == EidosValueType::kValueFloat)
-		sd = Eidos_StandardDeviation(x_value->FloatData(), x_count);
+		sd = Eidos_StandardDeviation(x_value->FloatData(), x_count, population);
 	else if (x_value->Type() == EidosValueType::kValueInt)
-		sd = Eidos_StandardDeviation(x_value->IntData(), x_count);
+		sd = Eidos_StandardDeviation(x_value->IntData(), x_count, population);
 	else // EidosValueType::kValueLogical
-		sd = Eidos_StandardDeviation(x_value->LogicalData(), x_count);
+		sd = Eidos_StandardDeviation(x_value->LogicalData(), x_count, population);
 	
 	return EidosValue_SP(new (gEidosValuePool->AllocateChunk()) EidosValue_Float(sd));
 }
@@ -1619,21 +1621,22 @@ EidosValue_SP Eidos_ExecuteFunction_ttest(const std::vector<EidosValue_SP> &p_ar
 	return result_SP;
 }
 
-//	(float$)var(numeric x)
+//	(float$)var(numeric x, [logical$ population = F])
 EidosValue_SP Eidos_ExecuteFunction_var(const std::vector<EidosValue_SP> &p_arguments, __attribute__((unused)) EidosInterpreter &p_interpreter)
 {
 	EidosValue *x_value = p_arguments[0].get();
+	bool population = p_arguments[1]->LogicalAtIndex_NOCAST(0, nullptr);
 	
 	if (x_value->IsMatrixOrArray())
 		EIDOS_TERMINATION << "ERROR (Eidos_ExecuteFunction_var): function var() does not support a matrix/array argument; use cov() to calculate variance-covariance matrices." << EidosTerminate(nullptr);
 	
 	int x_count = x_value->Count();
 	
-	if (x_count <= 1)
+	if ((x_count == 0) || (!population && (x_count == 1)))
 		return gStaticEidosValue_FloatNAN;
 	
 	// calculate variance of x (covariance between x and itself)
-	double cov = _Eidos_CalcCovariance(x_count, x_value, x_value, 0, 0);
+	double cov = _Eidos_CalcCovariance(x_count, x_value, x_value, 0, 0, population);
 	
 	return EidosValue_SP(new (gEidosValuePool->AllocateChunk()) EidosValue_Float(cov));
 }
