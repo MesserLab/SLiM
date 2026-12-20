@@ -6,6 +6,11 @@ Note that not every commit will be logged here; that is what the Github commit h
 
 
 development head (in the master branch):
+	fix #701: calcVA(), calcVD(), calcVG(), and calcVP() now use population variance/covariance (divisor n, the number of individuals) instead of sample variance/covariance (divisor n-1)
+		correct the orientation of calcVA() covariance matrices for multiple independent-dominance traits, and return zero variance/covariance for a single individual with finite values
+		calcVA(), calcVD(), calcVG(), and calcVP() now return NAN for zero-length individuals in single-species models instead of erroring, and calcVG()/calcVP() error messages now name the correct function
+	fix #700: add an optional population=F argument to Eidos var(), cov(), and sd(); the default retains sample normalization (divisor n-1), while population=T uses population normalization (divisor n)
+		with population=T, a single finite observation returns zero variance, covariance, or standard deviation
 
 
 version 6.0.1 (Eidos version 5.0.1):

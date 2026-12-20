@@ -302,13 +302,19 @@ R"V0G0N({
 	}
 	else
 	{
-		if ((length(individuals) == 0) & (length(species) > 1))
-			stop("ERROR (calcVA): individuals cannot be zero-length in a multispecies model.");
-		
-		species = individuals[0].subpopulation.species;
-		
-		if (any(individuals.subpopulation.species != species))
-			stop("ERROR (calcVA): all individuals must belong to the same species.");
+		if (length(individuals) == 0)
+		{
+			// with no individuals we cannot infer the species, so this is only allowed with a single species
+			if (length(species) > 1)
+				stop("ERROR (calcVA): individuals cannot be zero-length in a multispecies model.");
+		}
+		else
+		{
+			species = individuals[0].subpopulation.species;
+			
+			if (any(individuals.subpopulation.species != species))
+				stop("ERROR (calcVA): all individuals must belong to the same species.");
+		}
 	}
 	
 	mutsIsNULL = isNULL(muts);  // we need to know this later on
@@ -332,6 +338,13 @@ R"V0G0N({
 		stop("ERROR (calcVA): at least one additive trait is required.");
 	if (length(traits) != length(unique(traits, preserveOrder=F)))
 		stop("ERROR (calcVA): traits may not contain duplicate entries.");  // so match() below works
+	
+	// with no individuals there are no observations, so the variance is undefined
+	if (length(individuals) == 0)
+		if (length(traits) == 1)
+			return NAN;
+		else
+			return matrix(rep(NAN, length(traits)*length(traits)), nrow=length(traits));
 	
 	// Eidos doesn't support matrices with a dimension of zero, so the code below errors with no mutations
 	if (length(muts) == 0)
@@ -378,6 +391,10 @@ R"V0G0N({
 			// if a subset of mutations, then recalculate phenotype based on them
 			df_polygenicScores_IndDom = individuals.calculatePhenotype(muts, trait=traits_IndDom, useBaselineOffset=F, useSubstitutionOffset=F, useIndividualOffset=F);
 		}
+
+		// Multiple-trait phenotypes have traits in rows; put individuals in rows for covariance.
+		if (length(traits_IndDom) > 1)
+			df_polygenicScores_IndDom = t(df_polygenicScores_IndDom);
 	}
 	else
 	{
@@ -392,9 +409,9 @@ R"V0G0N({
 		df_polygenicScores = df_polygenicScores[, match(traits.name, c(traits_IndDom, traits_NotIndDom).name)];
 	
 	if (length(traits) == 1)
-		return var(drop(df_polygenicScores));  // return a scalar for a single trait
+		return var(drop(df_polygenicScores), population=T);  // return a scalar for a single trait
 	else
-		return cov(df_polygenicScores);        // return a variance-covariance matrix for multiple traits
+		return cov(df_polygenicScores, population=T);        // return a variance-covariance matrix for multiple traits
 })V0G0N";
 
 #pragma mark (float)calcVD([No<Individual> individuals = NULL], [No<Mutation> muts = NULL], [Niso<Trait> traits = NULL])
@@ -412,13 +429,19 @@ R"V0G0N({
 	}
 	else
 	{
-		if ((length(individuals) == 0) & (length(species) > 1))
-			stop("ERROR (calcVD): individuals cannot be zero-length in a multispecies model.");
-		
-		species = individuals[0].subpopulation.species;
-		
-		if (any(individuals.subpopulation.species != species))
-			stop("ERROR (calcVD): all individuals must belong to the same species.");
+		if (length(individuals) == 0)
+		{
+			// with no individuals we cannot infer the species, so this is only allowed with a single species
+			if (length(species) > 1)
+				stop("ERROR (calcVD): individuals cannot be zero-length in a multispecies model.");
+		}
+		else
+		{
+			species = individuals[0].subpopulation.species;
+			
+			if (any(individuals.subpopulation.species != species))
+				stop("ERROR (calcVD): all individuals must belong to the same species.");
+		}
 	}
 	
 	if (isNULL(muts))
@@ -439,6 +462,13 @@ R"V0G0N({
 		stop("ERROR (calcVD): all traits must be additive.");
 	if (length(traits) == 0)
 		stop("ERROR (calcVD): at least one additive trait is required.");
+	
+	// with no individuals there are no observations, so the variance is undefined
+	if (length(individuals) == 0)
+		if (length(traits) == 1)
+			return NAN;
+		else
+			return matrix(rep(NAN, length(traits)*length(traits)), nrow=length(traits));
 	
 	// Eidos doesn't support matrices with a dimension of zero, so the code below errors with no mutations
 	if (length(muts) == 0)
@@ -487,9 +517,9 @@ R"V0G0N({
 	df_hetDeviation = matrixMult(t(hetMuts), muts_d_het) + matrixMult(t(hemiMuts), muts_d_hemi); // rows are individuals, columns are traits
 	
 	if (length(traits) == 1)
-		return var(drop(df_hetDeviation));   // return a scalar for a single trait
+		return var(drop(df_hetDeviation), population=T);   // return a scalar for a single trait
 	else
-		return cov(df_hetDeviation);         // return a variance-covariance matrix for multiple traits
+		return cov(df_hetDeviation, population=T);         // return a variance-covariance matrix for multiple traits
 })V0G0N";
 
 #pragma mark (float)calcVG([No<Individual> individuals = NULL], [No<Mutation> muts = NULL], [Niso<Trait> traits = NULL])
@@ -507,18 +537,24 @@ R"V0G0N({
 	}
 	else
 	{
-		if ((length(individuals) == 0) & (length(species) > 1))
-			stop("ERROR (calcVG): individuals cannot be zero-length in a multispecies model.");
-		
-		species = individuals[0].subpopulation.species;
-		
-		if (any(individuals.subpopulation.species != species))
-			stop("ERROR (calcVG): all individuals must belong to the same species.");
+		if (length(individuals) == 0)
+		{
+			// with no individuals we cannot infer the species, so this is only allowed with a single species
+			if (length(species) > 1)
+				stop("ERROR (calcVG): individuals cannot be zero-length in a multispecies model.");
+		}
+		else
+		{
+			species = individuals[0].subpopulation.species;
+			
+			if (any(individuals.subpopulation.species != species))
+				stop("ERROR (calcVG): all individuals must belong to the same species.");
+		}
 	}
 	
 	if (!isNULL(muts))
 		if (any(muts.chromosome.species != species))
-			stop("ERROR (calcVD): all mutations must belong to the same species as the individuals.");
+			stop("ERROR (calcVG): all mutations must belong to the same species as the individuals.");
 	
 	if (isNULL(traits))
 		traits = species.traits; // VG can be calculated across all trait types
@@ -531,6 +567,13 @@ R"V0G0N({
 	
 	if (length(traits) == 0)
 		stop("ERROR (calcVG): at least one trait is required.");
+	
+	// with no individuals there are no observations, so the variance is undefined
+	if (length(individuals) == 0)
+		if (length(traits) == 1)
+			return NAN;
+		else
+			return matrix(rep(NAN, length(traits)*length(traits)), nrow=length(traits));
 	
 	df_genValue = c(); // rows are individuals, columns are traits
 	for (trait in traits)
@@ -552,9 +595,9 @@ R"V0G0N({
 	}
 	
 	if (length(traits) == 1)
-		return var(drop(df_genValue));   // return a scalar for a single trait
+		return var(drop(df_genValue), population=T);   // return a scalar for a single trait
 	else
-		return cov(df_genValue);         // return a variance-covariance matrix for multiple traits
+		return cov(df_genValue, population=T);         // return a variance-covariance matrix for multiple traits
 })V0G0N";
 
 #pragma mark (float)calcVP([No<Individual> individuals = NULL], [No<Mutation> muts = NULL], [Niso<Trait> traits = NULL])
@@ -572,17 +615,24 @@ R"V0G0N({
 	}
 	else
 	{
-		if ((length(individuals) == 0) & (length(species) > 1))
-			stop("ERROR (calcVP): individuals cannot be zero-length in a multispecies model.");
-		
-		species = individuals[0].subpopulation.species;
-		if (any(individuals.subpopulation.species != species))
-			stop("ERROR (calcVP): all individuals must belong to the same species.");
+		if (length(individuals) == 0)
+		{
+			// with no individuals we cannot infer the species, so this is only allowed with a single species
+			if (length(species) > 1)
+				stop("ERROR (calcVP): individuals cannot be zero-length in a multispecies model.");
+		}
+		else
+		{
+			species = individuals[0].subpopulation.species;
+			
+			if (any(individuals.subpopulation.species != species))
+				stop("ERROR (calcVP): all individuals must belong to the same species.");
+		}
 	}
 	
 	if (!isNULL(muts))
 		if (any(muts.chromosome.species != species))
-			stop("ERROR (calcVD): all mutations must belong to the same species as the individuals.");
+			stop("ERROR (calcVP): all mutations must belong to the same species as the individuals.");
 	
 	if (isNULL(traits))
 		traits = species.traits;   // VP can be calculated across all trait types
@@ -596,6 +646,13 @@ R"V0G0N({
 	if (length(traits) == 0)
 		stop("ERROR (calcVP): at least one trait is required.");
 	
+	// with no individuals there are no observations, so the variance is undefined
+	if (length(individuals) == 0)
+		if (length(traits) == 1)
+			return NAN;
+		else
+			return matrix(rep(NAN, length(traits)*length(traits)), nrow=length(traits));
+	
 	df_traitValue = c();   // rows are individuals, columns are traits
 	for (trait in traits)
 	{
@@ -604,9 +661,9 @@ R"V0G0N({
 	}
 	
 	if (length(traits) == 1)
-		return var(drop(df_traitValue));  // return a scalar for a single trait
+		return var(drop(df_traitValue), population=T);  // return a scalar for a single trait
 	else
-		return cov(df_traitValue);        // return a variance-covariance matrix for multiple traits
+		return cov(df_traitValue, population=T);        // return a variance-covariance matrix for multiple traits
 })V0G0N";
 
 #pragma mark (float)calcLD_D(object<Mutation>$ mut1, [No<Mutation> mut2 = NULL], [No<Haplosome> haplosomes = NULL])
