@@ -2736,12 +2736,13 @@ void _RunNucleotideMethodTests(void)
 	
 	// nucleotide & nucleotideValue
 	std::string nuc_highmut("initialize() { initializeSLiMOptions(nucleotideBased=T); initializeAncestralNucleotides(randomNucleotides(1e2)); initializeMutationTypeNuc('m1', 0.5, 'f', 0.0); initializeGenomicElementType('g1', m1, 1.0, mmJukesCantor(1e-2)); initializeGenomicElement(g1, 0, 1e2-1); initializeRecombinationRate(1e-8); } 1 early() { sim.addSubpop('p1', 10); } ");
-	std::string nuc_fixmut("initialize() { initializeSLiMOptions(nucleotideBased=T); initializeAncestralNucleotides(randomNucleotides(1e2)); initializeMutationTypeNuc('m1', 0.5, 'f', 0.0); initializeGenomicElementType('g1', m1, 1.0, mmJukesCantor(1e-2)); initializeGenomicElement(g1, 0, 1e2-1); initializeRecombinationRate(1e-8); } 1 early() { sim.addSubpop('p1', 10); } 10 early() { sim.mutations[0].setEffectSizeForTrait(0, 5000.0); sim.recalculateFitness(); } ");
+	// Add the same mutation to every haplosome so fixation does not depend on random drift or selection.
+	std::string nuc_fixmut("initialize() { initializeSLiMOptions(nucleotideBased=T); initializeAncestralNucleotides(rep('A', 100)); initializeMutationTypeNuc('m1', 0.5, 'f', 0.0); initializeGenomicElementType('g1', m1, 1.0, mmJukesCantor(0.0)); initializeGenomicElement(g1, 0, 99); initializeRecombinationRate(0.0); } 1 early() { sim.addSubpop('p1', 10); p1.haplosomes.addNewMutation(m1, 0.0, 50, nucleotide='C'); } ");
 	
 	SLiMAssertScriptStop(nuc_highmut + "10 early() { mut = sim.mutations[0]; mut.nucleotide; stop(); }", __LINE__);
 	SLiMAssertScriptStop(nuc_highmut + "10 early() { mut = sim.mutations[0]; mut.nucleotideValue; stop(); }", __LINE__);
-	SLiMAssertScriptStop(nuc_fixmut + "30 early() { sub = sim.substitutions[0]; sub.nucleotide; stop(); }", __LINE__);
-	SLiMAssertScriptStop(nuc_fixmut + "30 early() { sub = sim.substitutions[0]; sub.nucleotideValue; stop(); }", __LINE__);
+	SLiMAssertScriptStop(nuc_fixmut + "2 early() { sub = sim.substitutions; if (size(sub) == 1) { if (identical(sub[0].nucleotide, 'C')) stop(); } }", __LINE__);
+	SLiMAssertScriptStop(nuc_fixmut + "2 early() { sub = sim.substitutions; if (size(sub) == 1) { if (identical(sub[0].nucleotideValue, 1)) stop(); } }", __LINE__);
 	
 	// addNewDrawnMutation()
 	SLiMAssertScriptRaise(nuc_model_init + "1 early() { sim.addSubpop(1, 10); p1.haplosomes[0].addNewDrawnMutation(m1, 10); }", "nucleotide to be non-NULL", __LINE__);
