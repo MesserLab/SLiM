@@ -713,12 +713,14 @@ void Eidos_WriteToFile(const std::string &p_file_path, const std::vector<const s
 #define EIDOS_BZERO(s, n) memset((s), 0, (n))
 
 // Standard deviation of a vector of values.  The math is done in double, regardless of the type T.
+// Use divisor count for a population, or count - 1 for a sample (the default).
 template <typename T>
-double Eidos_StandardDeviation(T *x, size_t count)
+double Eidos_StandardDeviation(T *x, size_t count, bool population = false)
 {
-	if (count < 2)
+	if ((count == 0) || (!population && (count == 1)))
 		return std::numeric_limits<double>::quiet_NaN();
 	
+	const size_t divisor = population ? count : count - 1;
 	double mean = 0;
 	double sd = 0;
 	
@@ -733,7 +735,7 @@ double Eidos_StandardDeviation(T *x, size_t count)
 		sd += temp * temp;
 	}
 	
-	return sqrt(sd / (count - 1));		// note: sample sd, not population sd
+	return sqrt(sd / divisor);
 }
 
 // Correlation between two vectors x and y of equal length; int64_t or double are used, and can be mixed
@@ -782,13 +784,16 @@ double Eidos_Correlation(T1 *x, T2 *y, size_t count)
 }
 
 // Covariance between two vectors x and y of equal length; int64_t or double are used, and can be mixed
+// Use divisor count for a population, or count - 1 for a sample.
 template <typename T1, typename T2>
-double Eidos_Covariance(T1 *x, T2 *y, size_t count)
+double Eidos_Covariance(T1 *x, T2 *y, size_t count, bool population)
 {
-	// when the covariance is undefined because there are too few values, R returns NA; we return NAN
-	if (count <= 1)
+	// Population covariance is defined for one finite observation; sample covariance is not.
+	if ((count == 0) || (!population && (count == 1)))
 		return std::numeric_limits<double>::quiet_NaN();
 	
+	const size_t divisor = population ? count : count - 1;
+
 	if (static_cast<const void *>(x) == static_cast<const void *>(y))
 	{
 		// if x == y, we're being asked to calculate variance, which can be done more efficiently
@@ -811,8 +816,8 @@ double Eidos_Covariance(T1 *x, T2 *y, size_t count)
 			var += d * d;
 		}
 		
-		// calculate correlation
-		return (var / (count - 1));
+		// normalize variance
+		return (var / divisor);
 	}
 	else
 	{
@@ -839,8 +844,8 @@ double Eidos_Covariance(T1 *x, T2 *y, size_t count)
 			cov += dx * dy;
 		}
 		
-		// calculate correlation
-		return (cov / (count - 1));
+		// normalize covariance
+		return (cov / divisor);
 	}
 }
 
