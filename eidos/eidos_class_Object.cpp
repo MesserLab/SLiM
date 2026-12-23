@@ -154,6 +154,10 @@ EidosValue_SP EidosObject::ExecuteMethod_str(EidosGlobalStringID p_method_id, co
 	for (const EidosPropertySignature_CSP &property_sig : *properties)
 	{
 		const std::string &property_name = property_sig->property_name_;
+		
+		if (property_name.substr(0, 1).compare("_") == 0)
+			continue;	// skip internal properties that start with an underscore
+		
 		EidosGlobalStringID property_id = property_sig->property_id_;
 		EidosValue_SP property_value;
 		bool oldSuppressWarnings = gEidosSuppressWarnings;
@@ -685,9 +689,9 @@ EidosValue_SP EidosClass::ExecuteMethod_propertySignature(EidosGlobalStringID p_
 	Eidos_EraseProgress();
 	
 	std::ostream &output_stream = p_interpreter.ExecutionOutputStream();
-	bool has_match_string = (p_arguments[0]->Type() == EidosValueType::kValueString);
+	bool property_name_specified = (p_arguments[0]->Type() == EidosValueType::kValueString);
 	EidosValue *propertyName_value = (EidosValue *)p_arguments[0].get();
-	const std::string &match_string = (has_match_string ? ((EidosValue_String *)propertyName_value)->StringRefAtIndex_NOCAST(0, nullptr) : gEidosStr_empty_string);
+	const std::string &match_string = (property_name_specified ? ((EidosValue_String *)propertyName_value)->StringRefAtIndex_NOCAST(0, nullptr) : gEidosStr_empty_string);
 	const std::vector<EidosPropertySignature_CSP> *properties = Properties();
 	bool signature_found = false;
 	
@@ -695,15 +699,18 @@ EidosValue_SP EidosClass::ExecuteMethod_propertySignature(EidosGlobalStringID p_
 	{
 		const std::string &property_name = property_sig->property_name_;
 		
-		if (has_match_string && (property_name.compare(match_string) != 0))
+		if (property_name_specified && (property_name.compare(match_string) != 0))
 			continue;
+		
+		if (!property_name_specified && (property_name.substr(0, 1).compare("_") == 0))
+			continue;	// skip internal properties that start with an underscore, unless specifically requested
 		
 		output_stream << property_name << " " << property_sig->PropertySymbol() << " (" << StringForEidosValueMask(property_sig->value_mask_, property_sig->value_class_, "", nullptr) << ")" << std::endl;
 		
 		signature_found = true;
 	}
 	
-	if (has_match_string && !signature_found)
+	if (property_name_specified && !signature_found)
 		output_stream << "No property found for '" << match_string << "'." << std::endl;
 	
 	return gStaticEidosValueVOID;
